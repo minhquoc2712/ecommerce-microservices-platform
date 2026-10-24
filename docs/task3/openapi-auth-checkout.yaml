@@ -1,0 +1,283 @@
+openapi: 3.0.3
+info:
+  title: E-commerce API - Auth & Checkout
+  version: 1.0.0
+  description: API specification for Authentication, Checkout, Mock Payment, and Inventory update flows.
+servers:
+  - url: /api/v1
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          example: "VALIDATION_FAILED"
+        message:
+          type: string
+          example: "Invalid request data."
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              issue:
+                type: string
+        requestId:
+          type: string
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          type: number
+          format: double
+          example: 199.99
+        currency:
+          type: string
+          enum: [USD]
+          example: "USD"
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+          example: "John Doe"
+        email:
+          type: string
+          format: email
+          example: "john.doe@example.com"
+        password:
+          type: string
+          format: password
+          example: "StrongP@ssw0rd!"
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            email:
+              type: string
+        token:
+          type: string
+          description: "JWT token for authenticating subsequent requests"
+    CheckoutRequest:
+      type: object
+      required: [items, shippingAddress, paymentMethod]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [variantId, quantity]
+            properties:
+              variantId:
+                type: string
+              quantity:
+                type: integer
+        shippingAddress:
+          type: string
+          example: "123 Main St, New York, NY 10001, USA"
+        paymentMethod:
+          type: string
+          enum: [COD, MOCK_GATEWAY]
+    CheckoutResponse:
+      type: object
+      properties:
+        orderId:
+          type: string
+        totalAmount:
+          $ref: '#/components/schemas/Money'
+        paymentUrl:
+          type: string
+          description: "Redirect URL to the mock payment gateway if MOCK_GATEWAY is selected"
+    PaymentConfirmRequest:
+      type: object
+      required: [orderId, status, transactionId]
+      properties:
+        orderId:
+          type: string
+        status:
+          type: string
+          enum: [SUCCESS, FAILED]
+        transactionId:
+          type: string
+    InventoryUpdateRequest:
+      type: object
+      required: [variantId, quantityChange, idempotencyKey]
+      properties:
+        variantId:
+          type: string
+        quantityChange:
+          type: integer
+          description: "Quantity change: negative when an order is placed, positive when restocked"
+        idempotencyKey:
+          type: string
+          description: "Key to ensure the update is processed only once on retries"
+
+paths:
+  /auth/register:
+    post:
+      summary: Register a new user account
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Account created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Bad Request (Invalid data or email already exists)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/login:
+    post:
+      summary: Log in to the system
+      tags: [Authentication]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful, returns JWT Token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Unauthorized (Incorrect email or password)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /checkout:
+    post:
+      summary: Confirm cart, create order, and get payment info (Checkout)
+      tags: [Checkout]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '200':
+          description: Order initialized successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutResponse'
+        '400':
+          description: Bad Request (Empty cart or out-of-stock items)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized (Invalid or expired token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /payment/confirm:
+    post:
+      summary: Confirm result from Mock Payment Gateway
+      tags: [Payment]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentConfirmRequest'
+      responses:
+        '200':
+          description: Payment status updated successfully
+        '400':
+          description: Bad Request (Transaction data mismatch)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /inventory/update:
+    patch:
+      summary: Update inventory quantity (reserve or restock)
+      tags: [Inventory]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InventoryUpdateRequest'
+      responses:
+        '200':
+          description: Inventory updated successfully
+        '400':
+          description: Bad Request (Insufficient stock quantity)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Forbidden (Lacks permission)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict (Duplicate request based on idempotencyKey)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
