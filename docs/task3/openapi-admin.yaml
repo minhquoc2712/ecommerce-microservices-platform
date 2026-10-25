@@ -1,0 +1,669 @@
+openapi: 3.0.3
+info:
+  title: E-commerce API - Catalog Management & Order Processing (Admin)
+  version: 0.2.0
+  description: |
+    Seller/Admin endpoints for Task 3.4 (UC8 Manage Catalog, UC9 Process Orders, UC11 Update Inventory).
+    Field names, enums and the error format are aligned with `mongodb-schema.md`, the Task 2 class diagram,
+    `openapi-catalog-read.yaml` and `openapi-auth-checkout.yaml`.
+
+    Design decisions this spec follows:
+    - **Variant is a separate collection**, referenced by `productId`. Price and stock live on the Variant.
+    - Variant options are a flexible `attributes` object (e.g. `{ "size": "M", "color": "Black" }`).
+    - Product info and stock are edited through **different endpoints**, so editing a product never overwrites stock.
+    - **Deleting is archiving** when the product/variant already appears in an order (UC8 exception 3b).
+      It is only physically removed if it was never ordered. Archived items have `isArchived = true`.
+    - **Order status lifecycle** (OrderStatusEnum): `PENDING -> SHIPPED -> DELIVERED`, and `PENDING -> CANCELLED`.
+      An order can only be shipped after its payment succeeded.
+    - Cancelling restores stock for every item in **one transaction** (InventoryService.restoreStock) and is
+      guarded against duplicate restock.
+    - Every endpoint requires a JWT with role `SELLER_ADMIN` (RoleEnum). Currency is USD (`Money`).
+servers:
+  - url: /api/v1
+tags:
+  - name: Products
+  - name: Variants
+  - name: Orders
+
+security:
+  - bearerAuth: []
+
+paths:
+  /products:
+    post:
+      tags: [Products]
+      summary: Create a product (optionally with variants)
+      description: Creates the product document and, if `variants` is given, each variant in the variants collection.
+      operationId: createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductCreate' }
+            example:
+              name: Classic Cotton T-Shirt
+              description: 100% cotton, regular fit.
+              category: Clothing
+              images: ["https://cdn.example.com/tshirt-1.jpg"]
+              variants:
+                - sku: TSHIRT-M-BLK
+                  attributes: { size: M, color: Black }
+                  price: { amount: 19.99, currency: USD }
+                  stock: 50
+                - sku: TSHIRT-L-WHT
+                  attributes: { size: L, color: White }
+                  price: { amount: 21.5, currency: USD }
+                  stock: 30
+      responses:
+        '201':
+          description: Product created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminProductDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: Duplicate SKU
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { code: DUPLICATE_SKU, message: SKU TSHIRT-M-BLK already exists. }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /admin/products:
+    get:
+      tags: [Products]
+      summary: List products for management (can include archived)
+      operationId: adminListProducts
+      parameters:
+        - name: isArchived
+          in: query
+          description: Omit to return both active and archived products.
+          schema: { type: boolean }
+        - name: q
+          in: query
+          description: Search by product name
+          schema: { type: string }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paged list of products
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page, limit, total]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/AdminProductSummary' }
+                  page: { type: integer }
+                  limit: { type: integer }
+                  total: { type: integer }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /products/{productId}:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    patch:
+      tags: [Products]
+      summary: Update product information
+      description: |
+        Updates only descriptive fields and the archive flag. **Never touches price or stock**;
+        use the variant endpoints for those. Set `isArchived: false` to restore an archived product.
+      operationId: updateProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductUpdate' }
+      responses:
+        '200':
+          description: Product updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminProductDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    delete:
+      tags: [Products]
+      summary: Delete a product, or archive it if it was ordered before
+      description: |
+        - No order references any variant of the product: product and variants are removed (`204`).
+        - Some order references it (UC8 exception 3b): the product and all its variants get `isArchived = true`
+          instead, hidden from customers, order history stays valid (`200`).
+      operationId: deleteProduct
+      responses:
+        '200':
+          description: Product had order history, so it was archived instead of deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminProductSummary' }
+        '204':
+          description: Product permanently deleted (never ordered)
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /products/{productId}/variants:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+    get:
+      tags: [Variants]
+      summary: List all variants of a product (includes archived)
+      operationId: listVariants
+      responses:
+        '200':
+          description: Variants of the product
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AdminVariant' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    post:
+      tags: [Variants]
+      summary: Add a variant to a product
+      description: Each variant (for example each size/color combination) has its own price and stock.
+      operationId: createVariant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VariantCreate' }
+      responses:
+        '201':
+          description: Variant created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminVariant' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Duplicate SKU
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { code: DUPLICATE_SKU, message: SKU TSHIRT-M-BLK already exists. }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /products/{productId}/variants/{variantId}:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+      - $ref: '#/components/parameters/VariantId'
+    patch:
+      tags: [Variants]
+      summary: Update variant details (sku, attributes, price, isArchived)
+      description: |
+        **Does not change stock.** Use `PATCH .../stock` for stock.
+        Changing `price` only affects future orders; past order items keep their `priceAtPurchase` snapshot.
+      operationId: updateVariant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VariantUpdate' }
+      responses:
+        '200':
+          description: Variant updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminVariant' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Duplicate SKU
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '500': { $ref: '#/components/responses/InternalError' }
+    delete:
+      tags: [Variants]
+      summary: Delete a variant, or archive it if it was ordered before
+      description: Same rule as product deletion. Ordered variants get `isArchived = true`; never-ordered variants are removed.
+      operationId: deleteVariant
+      responses:
+        '200':
+          description: Variant had order history, so it was archived instead of deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminVariant' }
+        '204':
+          description: Variant permanently deleted
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /products/{productId}/variants/{variantId}/stock:
+    parameters:
+      - $ref: '#/components/parameters/ProductId'
+      - $ref: '#/components/parameters/VariantId'
+    patch:
+      tags: [Variants]
+      summary: Update stock of a variant
+      description: |
+        Provide **either** `stock` (set an absolute value) **or** `adjustment` (add or subtract).
+        `adjustment` is applied atomically (`$inc` with a non-negative guard) and is safe while customers are buying.
+        The result can never be negative (`409 INSUFFICIENT_STOCK`).
+      operationId: updateVariantStock
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/StockUpdate' }
+            examples:
+              setAbsolute:
+                summary: Set stock to 80
+                value: { stock: 80 }
+              adjust:
+                summary: Add 20 units
+                value: { adjustment: 20 }
+      responses:
+        '200':
+          description: Stock updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminVariant' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: The adjustment would make stock negative
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { code: INSUFFICIENT_STOCK, message: Stock cannot be negative. }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /admin/orders:
+    get:
+      tags: [Orders]
+      summary: List incoming orders (getIncomingOrders)
+      operationId: adminListOrders
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/OrderStatus' }
+        - name: startDate
+          in: query
+          description: Created at or after this date
+          schema: { type: string, format: date }
+        - name: endDate
+          in: query
+          description: Created at or before this date
+          schema: { type: string, format: date }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Paged list of orders, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, page, limit, total]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/AdminOrderSummary' }
+                  page: { type: integer }
+                  limit: { type: integer }
+                  total: { type: integer }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /admin/orders/{orderId}:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    get:
+      tags: [Orders]
+      summary: Get any order's details
+      operationId: adminGetOrder
+      responses:
+        '200':
+          description: Order with embedded items
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminOrderDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /admin/orders/{orderId}/status:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    patch:
+      tags: [Orders]
+      summary: Advance an order's status (updateOrderStatus)
+      description: |
+        Valid transitions: `PENDING -> SHIPPED`, `SHIPPED -> DELIVERED`.
+        Shipping requires the order's payment to be `SUCCESS`.
+        To cancel, use `POST /admin/orders/{orderId}/cancel`, because cancelling also restores stock.
+      operationId: updateOrderStatus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [SHIPPED, DELIVERED]
+            example: { status: SHIPPED }
+      responses:
+        '200':
+          description: Status updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminOrderDetail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Transition not allowed, or payment not confirmed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                invalidTransition:
+                  value: { code: INVALID_STATUS_TRANSITION, message: Cannot change order from DELIVERED to SHIPPED. }
+                paymentNotConfirmed:
+                  value: { code: PAYMENT_NOT_CONFIRMED, message: Order cannot be shipped before payment succeeds. }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /admin/orders/{orderId}/cancel:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      tags: [Orders]
+      summary: Cancel a PENDING order and restore stock (cancelOrder, restoreStock)
+      description: |
+        Only `PENDING` orders can be cancelled. In one transaction the server:
+        1. sets the order to `CANCELLED` using a conditional update (`status = PENDING`),
+        2. restores stock for every order item (`$inc` on each variant).
+
+        If the conditional update does not match (already cancelled, shipped or delivered), nothing changes
+        and `409` is returned, so repeated requests cannot restore stock twice.
+      operationId: cancelOrder
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string, maxLength: 255, example: Out of stock at supplier }
+      responses:
+        '200':
+          description: Order cancelled and stock restored
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminOrderDetail' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Order is not PENDING
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { code: ORDER_NOT_CANCELLABLE, message: Only PENDING orders can be cancelled. }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT from `POST /auth/login`. Missing/invalid/expired token -> 401.
+        Valid token whose role is not `SELLER_ADMIN` (for example `CUSTOMER`) -> 403.
+
+  parameters:
+    ProductId:
+      name: productId
+      in: path
+      required: true
+      schema: { type: string }
+    VariantId:
+      name: variantId
+      in: path
+      required: true
+      schema: { type: string }
+    OrderId:
+      name: orderId
+      in: path
+      required: true
+      schema: { type: string }
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+  responses:
+    BadRequest:
+      description: Invalid request data (VALIDATION_FAILED, malformed id, invalid JSON)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example:
+            code: VALIDATION_FAILED
+            message: Invalid request data.
+            details: [{ field: price.amount, issue: must be greater than 0 }]
+    Unauthorized:
+      description: Missing, invalid or expired access token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: UNAUTHORIZED, message: Authentication required. }
+    Forbidden:
+      description: Authenticated but the role is not SELLER_ADMIN
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: FORBIDDEN, message: You do not have permission to perform this action. }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: NOT_FOUND, message: Resource not found. }
+    InternalError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    OrderStatus:
+      type: string
+      enum: [PENDING, SHIPPED, DELIVERED, CANCELLED]
+    PaymentStatus:
+      type: string
+      enum: [PENDING, SUCCESS, FAILED]
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, example: NOT_FOUND }
+        message: { type: string, example: Resource not found. }
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field: { type: string }
+              issue: { type: string }
+        requestId: { type: string }
+
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: { type: number, format: double, example: 19.99 }
+        currency: { type: string, enum: [USD], example: USD }
+
+    ProductCreate:
+      type: object
+      required: [name, category]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string }
+        category: { type: string }
+        images:
+          type: array
+          items: { type: string, format: uri }
+        variants:
+          type: array
+          items: { $ref: '#/components/schemas/VariantCreate' }
+
+    ProductUpdate:
+      type: object
+      minProperties: 1
+      description: Only the fields provided are changed. Price and stock are not accepted here.
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string }
+        category: { type: string }
+        images:
+          type: array
+          items: { type: string, format: uri }
+        isArchived: { type: boolean }
+
+    AdminProductSummary:
+      type: object
+      required: [id, name, category, images, isArchived]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        category: { type: string }
+        images:
+          type: array
+          items: { type: string, format: uri }
+        isArchived: { type: boolean }
+
+    AdminProductDetail:
+      allOf:
+        - $ref: '#/components/schemas/AdminProductSummary'
+        - type: object
+          properties:
+            description: { type: string }
+            variants:
+              type: array
+              items: { $ref: '#/components/schemas/AdminVariant' }
+
+    VariantCreate:
+      type: object
+      required: [sku, attributes, price, stock]
+      properties:
+        sku: { type: string, example: TSHIRT-M-BLK }
+        attributes:
+          type: object
+          additionalProperties: true
+          example: { size: M, color: Black }
+        price: { $ref: '#/components/schemas/Money' }
+        stock: { type: integer, minimum: 0, example: 50 }
+
+    VariantUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        sku: { type: string }
+        attributes: { type: object, additionalProperties: true }
+        price: { $ref: '#/components/schemas/Money' }
+        isArchived: { type: boolean }
+
+    StockUpdate:
+      type: object
+      description: Provide exactly one of `stock` or `adjustment`.
+      oneOf:
+        - required: [stock]
+          properties:
+            stock: { type: integer, minimum: 0 }
+        - required: [adjustment]
+          properties:
+            adjustment:
+              type: integer
+              description: Positive to add stock, negative to remove
+              example: 20
+
+    AdminVariant:
+      type: object
+      required: [id, productId, sku, attributes, price, stock, isArchived]
+      properties:
+        id: { type: string }
+        productId: { type: string }
+        sku: { type: string }
+        attributes: { type: object, additionalProperties: true }
+        price: { $ref: '#/components/schemas/Money' }
+        stock: { type: integer, minimum: 0 }
+        isArchived: { type: boolean }
+
+    AdminOrderSummary:
+      type: object
+      required: [id, userId, status, totalAmount, createdAt]
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        status: { $ref: '#/components/schemas/OrderStatus' }
+        paymentStatus: { $ref: '#/components/schemas/PaymentStatus' }
+        totalAmount: { $ref: '#/components/schemas/Money' }
+        createdAt: { type: string, format: date-time }
+
+    AdminOrderDetail:
+      allOf:
+        - $ref: '#/components/schemas/AdminOrderSummary'
+        - type: object
+          required: [items]
+          properties:
+            deliveryInfo:
+              type: object
+              properties:
+                name: { type: string }
+                phone: { type: string }
+                address: { type: string }
+            items:
+              type: array
+              description: Embedded order items (immutable snapshot taken at purchase time).
+              items:
+                type: object
+                required: [variantId, productName, sku, attributes, quantity, unitPrice, lineTotal]
+                properties:
+                  variantId: { type: string }
+                  productName: { type: string }
+                  sku: { type: string }
+                  attributes: { type: object, additionalProperties: true }
+                  quantity: { type: integer, minimum: 1 }
+                  unitPrice: { $ref: '#/components/schemas/Money' }
+                  lineTotal: { $ref: '#/components/schemas/Money' }
+            cancelReason: { type: string, nullable: true }
+            updatedAt: { type: string, format: date-time }
