@@ -1,0 +1,97 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="deployment" name="Deployment Diagram">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="&lt;b&gt;Deployment Diagram - E-commerce (Cloud-Native)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="600" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Client -->
+        <mxCell id="client" value="Client Device" style="swimlane;whiteSpace=wrap;html=1;startSize=28;fillColor=#f5f5f5;strokeColor=#666666;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="300" width="200" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="browser" value="&lt;b&gt;Web Browser&lt;/b&gt;&lt;br&gt;Customer / Seller / Admin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;" vertex="1" parent="client">
+          <mxGeometry x="20" y="50" width="160" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- Cloud VM -->
+        <mxCell id="vm" value="Cloud VM (Docker Host) - docker compose" style="swimlane;whiteSpace=wrap;html=1;startSize=28;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="320" y="100" width="560" height="520" as="geometry"/>
+        </mxCell>
+        <mxCell id="proxy" value="&lt;b&gt;Reverse Proxy / Load Balancer&lt;/b&gt;&lt;br&gt;«container» nginx&lt;br&gt;:443 (TLS), :80 redirect" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="vm">
+          <mxGeometry x="20" y="220" width="170" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="frontend" value="&lt;b&gt;Frontend&lt;/b&gt;&lt;br&gt;«container» web-app&lt;br&gt;React SPA (static build) served on :3000" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="vm">
+          <mxGeometry x="270" y="70" width="250" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="backend" value="&lt;b&gt;Backend API&lt;/b&gt;&lt;br&gt;«container» backend-api&lt;br&gt;REST /api/v1, JWT auth, RBAC&lt;br&gt;Catalog, Cart, Order services&lt;br&gt;Mock Payment Module&lt;br&gt;:8080" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="vm">
+          <mxGeometry x="270" y="300" width="250" height="150" as="geometry"/>
+        </mxCell>
+
+        <!-- Atlas -->
+        <mxCell id="atlas" value="MongoDB Atlas (managed cloud DB)" style="swimlane;whiteSpace=wrap;html=1;startSize=28;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="980" y="270" width="260" height="210" as="geometry"/>
+        </mxCell>
+        <mxCell id="mongodb" value="&lt;b&gt;Replica Set&lt;/b&gt; (transactions enabled)&lt;br&gt;DB: ecommerce&lt;br&gt;users, products, variants,&lt;br&gt;carts, orders, payment_transactions" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fillColor=#ffffff;strokeColor=#9673a6;" vertex="1" parent="atlas">
+          <mxGeometry x="20" y="45" width="220" height="145" as="geometry"/>
+        </mxCell>
+
+        <!-- CI/CD -->
+        <mxCell id="cicd" value="CI/CD (GitHub)" style="swimlane;whiteSpace=wrap;html=1;startSize=28;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="20" y="720" width="760" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="dev" value="&lt;b&gt;Developer&lt;/b&gt;&lt;br&gt;git push / pull request" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="cicd">
+          <mxGeometry x="20" y="60" width="140" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="repo" value="&lt;b&gt;Git Repository&lt;/b&gt;&lt;br&gt;main branch" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="cicd">
+          <mxGeometry x="210" y="60" width="130" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="pipeline" value="&lt;b&gt;CI/CD Pipeline&lt;/b&gt; (GitHub Actions)&lt;br&gt;1. Lint &amp;amp; test&lt;br&gt;2. Build Docker images&lt;br&gt;3. Push to registry&lt;br&gt;4. Deploy to VM" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#b85450;align=left;spacingLeft=8;" vertex="1" parent="cicd">
+          <mxGeometry x="390" y="45" width="190" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="registry" value="&lt;b&gt;Container Registry&lt;/b&gt;&lt;br&gt;GHCR&lt;br&gt;web-app:tag&lt;br&gt;backend-api:tag" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#ffffff;strokeColor=#b85450;" vertex="1" parent="cicd">
+          <mxGeometry x="620" y="50" width="120" height="115" as="geometry"/>
+        </mxCell>
+
+        <!-- Runtime edges -->
+        <mxCell id="e1" value="HTTPS :443" style="endArrow=classic;html=1;strokeWidth=2;" edge="1" parent="1" source="browser" target="proxy">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="HTTP :3000&lt;br&gt;path /" style="endArrow=classic;html=1;" edge="1" parent="1" source="proxy" target="frontend">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="HTTP :8080&lt;br&gt;path /api/*" style="endArrow=classic;html=1;" edge="1" parent="1" source="proxy" target="backend">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="MongoDB driver&lt;br&gt;TLS (mongodb+srv)" style="endArrow=classic;html=1;strokeWidth=2;" edge="1" parent="1" source="backend" target="mongodb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- CI/CD edges -->
+        <mxCell id="c1" value="push" style="endArrow=classic;html=1;" edge="1" parent="1" source="dev" target="repo">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2" value="trigger" style="endArrow=classic;html=1;" edge="1" parent="1" source="repo" target="pipeline">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3" value="push images" style="endArrow=classic;html=1;" edge="1" parent="1" source="pipeline" target="registry">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c4" value="deploy via SSH:&lt;br&gt;docker compose pull &amp;amp; up -d" style="endArrow=classic;html=1;dashed=1;exitX=0.5;exitY=0;entryX=0.35;entryY=1;" edge="1" parent="1" source="pipeline" target="vm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c5" value="docker pull" style="endArrow=classic;html=1;dashed=1;exitX=0.5;exitY=0;entryX=0.8;entryY=1;" edge="1" parent="1" source="registry" target="vm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Notes -->
+        <mxCell id="note" value="&lt;b&gt;Notes&lt;/b&gt;&lt;br&gt;- Frontend, Backend and Proxy are separate containers on one Docker network; only the proxy exposes ports to the Internet.&lt;br&gt;- Database is outside the VM (managed cloud), reached only by the Backend over TLS; credentials come from environment variables / secrets, not from the image.&lt;br&gt;- Replica set is required for multi-document transactions (order creation, cancel + restock).&lt;br&gt;- Mock Payment Module runs inside the Backend container (no external gateway)." style="shape=note;whiteSpace=wrap;html=1;align=left;spacing=8;fillColor=#fffde7;strokeColor=#b0a030;size=14;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="840" y="700" width="400" height="190" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
