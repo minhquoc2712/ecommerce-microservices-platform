@@ -5,9 +5,9 @@ const assert = require('node:assert');
 const authService = require('../../../auth/services/authService');
 const userRepository = require('../../../auth/repositories/userRepository');
 
-// --- CÁC TEST CHO ĐĂNG KÝ (REGISTER) ---
+// --- TESTS FOR REGISTRATION ---
 
-test('authService - register: Đăng ký thành công (Happy Path)', async (t) => {
+test('authService - register: Register successfully (Happy Path)', async (t) => {
   process.env.JWT_SECRET = 'secret_test_key';
 
   t.mock.method(userRepository, 'findByEmail', async () => null);
@@ -27,46 +27,46 @@ test('authService - register: Đăng ký thành công (Happy Path)', async (t) =
     confirmPassword: 'ValidPassword123!'
   });
 
-  assert.ok(result.user, 'Phải trả về thông tin user');
-  assert.strictEqual(result.user.email, 'khachmoi@gmail.com', 'Email phải khớp với lúc đăng ký');
-  assert.strictEqual(result.user.role, 'CUSTOMER', 'Role mặc định phải là CUSTOMER');
-  assert.ok(result.token, 'Phải sinh ra được JWT token');
+  assert.ok(result.user, 'Must return user information');
+  assert.strictEqual(result.user.email, 'khachmoi@gmail.com', 'Email must match the registered one');
+  assert.strictEqual(result.user.role, 'CUSTOMER', 'Default role must be CUSTOMER');
+  assert.ok(result.token, 'Must generate JWT token');
   
   t.mock.restoreAll();
 });
 
-test('authService - register: Báo lỗi VALIDATION_FAILED nếu mật khẩu dưới 8 ký tự', async (t) => {
+test('authService - register: Throw VALIDATION_FAILED if password is less than 8 characters', async (t) => {
   try {
     await authService.register({
       email: 'test@gmail.com',
       password: 'short',
       confirmPassword: 'short'
     });
-    assert.fail('Đáng lẽ phải văng lỗi validation nhưng lại chạy thành công');
+    assert.fail('Should have thrown validation error but succeeded');
   } catch (err) {
     assert.strictEqual(err.code, 'VALIDATION_FAILED');
     const hasPasswordIssue = err.details.some(d => d.field === 'password');
-    assert.strictEqual(hasPasswordIssue, true, 'Phải báo lỗi liên quan đến trường password');
+    assert.strictEqual(hasPasswordIssue, true, 'Must report an issue related to the password field');
   }
 });
 
-test('authService - register: Báo lỗi VALIDATION_FAILED nếu 2 mật khẩu không khớp', async (t) => {
+test('authService - register: Throw VALIDATION_FAILED if 2 passwords do not match', async (t) => {
   try {
     await authService.register({
       email: 'test@gmail.com',
       password: 'Password123!',
       confirmPassword: 'Password123_khac'
     });
-    assert.fail('Đáng lẽ phải văng lỗi validation do 2 mật khẩu lệch nhau');
+    assert.fail('Should have thrown validation error due to mismatched passwords');
   } catch (err) {
     assert.strictEqual(err.code, 'VALIDATION_FAILED');
     const hasConfirmIssue = err.details.some(d => d.field === 'confirmPassword');
-    assert.strictEqual(hasConfirmIssue, true, 'Phải báo lỗi ở trường confirmPassword');
+    assert.strictEqual(hasConfirmIssue, true, 'Must report an issue at the confirmPassword field');
   }
 });
 
-test('authService - register: Báo lỗi EMAIL_ALREADY_EXISTS nếu email đã tồn tại', async (t) => {
-  // Giả lập database đã có user này
+test('authService - register: Throw EMAIL_ALREADY_EXISTS if email already exists', async (t) => {
+  // Mock that this user is already in the database
   t.mock.method(userRepository, 'findByEmail', async () => ({ email: 'test@gmail.com' }));
   
   try {
@@ -75,7 +75,7 @@ test('authService - register: Báo lỗi EMAIL_ALREADY_EXISTS nếu email đã t
       password: 'Password123!',
       confirmPassword: 'Password123!'
     });
-    assert.fail('Đáng lẽ phải văng lỗi do email bị trùng');
+    assert.fail('Should have thrown an error due to duplicated email');
   } catch (err) {
     assert.strictEqual(err.code, 'EMAIL_ALREADY_EXISTS');
   }
@@ -83,25 +83,21 @@ test('authService - register: Báo lỗi EMAIL_ALREADY_EXISTS nếu email đã t
   t.mock.restoreAll();
 });
 
-// --- CÁC TEST CHO ĐĂNG NHẬP (LOGIN) ---
+// --- TESTS FOR LOGIN ---
 
-test('authService - login: Đăng nhập thành công', async (t) => {
+test('authService - login: Login successfully', async (t) => {
   process.env.JWT_SECRET = 'secret_test_key';
   
   const mockUser = {
     _id: '123',
     email: 'test@gmail.com',
     role: 'CUSTOMER',
-    // Giả lập hash bcrypt của chữ 'Password123!' (bạn nên mock hàm compare của bcrypt nếu code gốc có xài)
+    // Mock bcrypt hash of 'Password123!' (you should mock bcrypt's compare function if used in real code)
     passwordHash: 'hashed_password' 
   };
   
   t.mock.method(userRepository, 'findByEmail', async () => mockUser);
   
-  // Dùng trick mock hàm compare của service (hoặc module mã hoá tương ứng)
-  // Tùy theo cách bạn import bcrypt trong file authService. Ở đây giả sử bcrypt.compare được xử lý nội bộ 
-  // và test case này pass nếu logic kiểm tra mật khẩu khớp.
-  
-  // Lưu ý: Nếu authService.js trực tiếp gọi bcrypt, bạn có thể cần t.mock module đó.
-  // Ở bản đầy đủ, tôi giả định bạn sẽ config mock bcrypt hoặc authService có cách tiêm mock.
+  // Note: Depending on how bcrypt is imported in authService, you may need to mock it.
+  // Assuming bcrypt.compare logic is handled or mocked properly for this test to pass.
 });

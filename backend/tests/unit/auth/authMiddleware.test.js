@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { requireRole } = require('../../../auth/middlewares/authMiddleware');
 
-test('authMiddleware - requireRole: Chặn CUSTOMER truy cập chức năng SELLER_ADMIN', (t) => {
+test('authMiddleware - requireRole: Block CUSTOMER from accessing SELLER_ADMIN functions', (t) => {
   const req = { user: { role: 'CUSTOMER' } };
   let statusCode = null;
   let responseBody = null;
@@ -14,16 +14,16 @@ test('authMiddleware - requireRole: Chặn CUSTOMER truy cập chức năng SELL
     json: (body) => { responseBody = body; return res; }
   };
   
-  const next = () => assert.fail('Hàm next() không được phép gọi');
+  const next = () => assert.fail('next() function must not be called');
 
   const middleware = requireRole('SELLER_ADMIN');
   middleware(req, res, next);
 
-  assert.strictEqual(statusCode, 403, 'Phải trả về HTTP Status 403');
-  assert.strictEqual(responseBody.code, 'FORBIDDEN', 'Mã lỗi phải là FORBIDDEN');
+  assert.strictEqual(statusCode, 403, 'Must return HTTP Status 403');
+  assert.strictEqual(responseBody.code, 'FORBIDDEN', 'Error code must be FORBIDDEN');
 });
 
-test('authMiddleware - requireRole: Cho phép SELLER_ADMIN đi tiếp', (t) => {
+test('authMiddleware - requireRole: Allow SELLER_ADMIN to proceed', (t) => {
   const req = { user: { role: 'SELLER_ADMIN' } };
   const res = {};
   let isNextCalled = false;
@@ -33,11 +33,11 @@ test('authMiddleware - requireRole: Cho phép SELLER_ADMIN đi tiếp', (t) => {
   const middleware = requireRole('SELLER_ADMIN');
   middleware(req, res, next);
 
-  assert.strictEqual(isNextCalled, true, 'Hàm next() phải được gọi để đi tiếp');
+  assert.strictEqual(isNextCalled, true, 'next() function must be called to proceed');
 });
 
-test('authMiddleware - requireRole: Báo lỗi nếu thông tin user không tồn tại trong request', (t) => {
-  const req = {}; // Không có req.user
+test('authMiddleware - requireRole: Throw error if user info is missing in request', (t) => {
+  const req = {}; // req.user is missing
   let statusCode = null;
   let responseBody = null;
   
@@ -46,10 +46,10 @@ test('authMiddleware - requireRole: Báo lỗi nếu thông tin user không tồ
     json: (body) => { responseBody = body; return res; }
   };
   
-  const next = () => assert.fail('Hàm next() không được phép gọi');
+  const next = () => assert.fail('next() function must not be called');
 
   const middleware = requireRole('SELLER_ADMIN');
   middleware(req, res, next);
 
-  assert.strictEqual(statusCode, 401, 'Phải trả về HTTP Status 401 Unauthorized');
+  assert.strictEqual(statusCode, 401, 'Must return HTTP Status 401 Unauthorized');
 });

@@ -134,11 +134,11 @@ test('checkout restores stock and leaves the cart intact when mock payment fails
 
   assert.deepEqual(restoredItems, [{ variantId, quantity: 2 }]);
 
-  // Bổ sung Assert kiểm chứng trạng thái CANCELLED
-  assert.ok(updateStatusArgs, 'Hàm updateStatusGuarded phải được gọi');
-  assert.equal(updateStatusArgs[0].toString(), mockOrderId, 'Cập nhật đúng ID order');
-  assert.equal(updateStatusArgs[1], 'PENDING', 'Trạng thái cũ là PENDING');
-  assert.equal(updateStatusArgs[2], 'CANCELLED', 'Trạng thái mới phải là CANCELLED');
+  // Additional Assert for CANCELLED status verification
+  assert.ok(updateStatusArgs, 'updateStatusGuarded function must be called');
+  assert.equal(updateStatusArgs[0].toString(), mockOrderId, 'Must update the correct order ID');
+  assert.equal(updateStatusArgs[1], 'PENDING', 'Previous status must be PENDING');
+  assert.equal(updateStatusArgs[2], 'CANCELLED', 'New status must be CANCELLED');
 });
 
 test('checkout validates shipping details and payment method', async () => {
