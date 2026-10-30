@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  frontend:
+    name: Frontend (lint + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  unit:
+    name: Unit tests (backend)
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    env:
+      MONGO_URI: mongodb://localhost:27017/ecommerce_test
+      JWT_SECRET: ci_test_secret
+      PAYMENT_MOCK_MODE: success
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: backend
+      # Chi chay khi da co file test trong tests/unit/ (Node built-in test runner)
+      - name: Run unit tests
+        if: hashFiles('tests/unit/**') != ''
+        run: node --test "tests/unit/**/*.test.js"
+
+  e2e:
+    name: E2E tests
+    runs-on: ubuntu-latest
+    needs: [unit, frontend]
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    env:
+      MONGO_URI: mongodb://localhost:27017/ecommerce_e2e
+      JWT_SECRET: ci_test_secret
+      PAYMENT_MOCK_MODE: success
+      PORT: 5000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Install backend and frontend dependencies
+        if: hashFiles('tests/e2e/**') != ''
+        run: |
+          npm ci --prefix backend
+          npm ci --prefix frontend
+      - name: Start backend and frontend
+        if: hashFiles('tests/e2e/**') != ''
+        run: |
+          node backend/index.js &
+          npm run build --prefix frontend
+          npx --prefix frontend vite preview --port 3000 --host &
+          for i in $(seq 1 30); do
+            curl -fs http://localhost:5000/health && break
+            sleep 2
+          done
+      # Playwright: tests/e2e/ (tim san pham -> gio hang -> checkout -> lich su don)
+      - name: Install Playwright and run E2E tests
+        if: hashFiles('tests/e2e/**') != ''
+        run: |
+          npm init -y > /dev/null 2>&1 || true
+          npm i -D @playwright/test
+          npx playwright install --with-deps chromium
+          npx playwright test tests/e2e
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
