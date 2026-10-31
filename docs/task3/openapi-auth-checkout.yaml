@@ -5,12 +5,14 @@ info:
   description: API specification for Authentication, Checkout, Mock Payment, and Inventory update flows.
 servers:
   - url: /api/v1
+
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
+
   schemas:
     Error:
       type: object
@@ -33,6 +35,7 @@ components:
                 type: string
         requestId:
           type: string
+
     Money:
       type: object
       required: [amount, currency]
@@ -45,13 +48,11 @@ components:
           type: string
           enum: [USD]
           example: "USD"
+
     RegisterRequest:
       type: object
-      required: [name, email, password]
+      required: [email, password]
       properties:
-        name:
-          type: string
-          example: "John Doe"
         email:
           type: string
           format: email
@@ -60,6 +61,7 @@ components:
           type: string
           format: password
           example: "StrongP@ssw0rd!"
+
     LoginRequest:
       type: object
       required: [email, password]
@@ -67,9 +69,12 @@ components:
         email:
           type: string
           format: email
+          example: "john.doe@example.com"
         password:
           type: string
           format: password
+          example: "StrongP@ssw0rd!"
+
     AuthResponse:
       type: object
       properties:
@@ -78,16 +83,21 @@ components:
           properties:
             id:
               type: string
-            name:
-              type: string
+              example: "60d5ecb8b5c9c22b1c8e401a"
             email:
               type: string
+              example: "john.doe@example.com"
+            role:
+              type: string
+              enum: [CUSTOMER, SELLER_ADMIN]
+              example: "CUSTOMER"
         token:
           type: string
           description: "JWT token for authenticating subsequent requests"
+
     CheckoutRequest:
       type: object
-      required: [items, shippingAddress, paymentMethod]
+      required: [items, deliveryInfo, paymentMethod]
       properties:
         items:
           type: array
@@ -99,12 +109,23 @@ components:
                 type: string
               quantity:
                 type: integer
-        shippingAddress:
-          type: string
-          example: "123 Main St, New York, NY 10001, USA"
+        deliveryInfo:
+          type: object
+          required: [name, phone, address]
+          properties:
+            name:
+              type: string
+              example: "Alex Nguyen"
+            phone:
+              type: string
+              example: "+84 912 345 678"
+            address:
+              type: string
+              example: "268 Ly Thuong Kiet Street, Ward 14, District 10, Ho Chi Minh City"
         paymentMethod:
           type: string
-          enum: [COD, MOCK_GATEWAY]
+          enum: [MOCK_GATEWAY]
+
     CheckoutResponse:
       type: object
       properties:
@@ -114,18 +135,21 @@ components:
           $ref: '#/components/schemas/Money'
         paymentUrl:
           type: string
-          description: "Redirect URL to the mock payment gateway if MOCK_GATEWAY is selected"
+          description: "Redirect URL to the mock payment gateway"
+
     PaymentConfirmRequest:
       type: object
-      required: [orderId, status, transactionId]
+      required: [orderId, status, idempotencyKey]
       properties:
         orderId:
           type: string
         status:
           type: string
           enum: [SUCCESS, FAILED]
-        transactionId:
+        idempotencyKey:
           type: string
+          description: "Unique idempotency key from checkout attempt to prevent duplicate processing"
+
     InventoryUpdateRequest:
       type: object
       required: [variantId, quantityChange, idempotencyKey]
@@ -158,7 +182,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
         '400':
-          description: Bad Request (Invalid data or email already exists)
+          description: Bad Request (Invalid input or email already exists)
           content:
             application/json:
               schema:
@@ -181,6 +205,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Bad Request (Missing fields or malformed email)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '401':
           description: Unauthorized (Incorrect email or password)
           content:
@@ -201,20 +231,26 @@ paths:
             schema:
               $ref: '#/components/schemas/CheckoutRequest'
       responses:
-        '200':
-          description: Order initialized successfully
+        '201':
+          description: Order created successfully
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/CheckoutResponse'
         '400':
-          description: Bad Request (Empty cart or out-of-stock items)
+          description: Bad Request (Empty cart or invalid delivery info)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
         '401':
           description: Unauthorized (Invalid or expired token)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict (Insufficient stock for selected items)
           content:
             application/json:
               schema:
@@ -235,6 +271,20 @@ paths:
       responses:
         '200':
           description: Payment status updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orderId:
+                    type: string
+                    example: "60d5ecb8b5c9c22b1c8e401a"
+                  status:
+                    type: string
+                    example: "SUCCESS"
+                  message:
+                    type: string
+                    example: "Payment confirmed successfully"
         '400':
           description: Bad Request (Transaction data mismatch)
           content:
@@ -243,6 +293,12 @@ paths:
                 $ref: '#/components/schemas/Error'
         '401':
           description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Order Not Found
           content:
             application/json:
               schema:
@@ -263,6 +319,17 @@ paths:
       responses:
         '200':
           description: Inventory updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  variantId:
+                    type: string
+                    example: "60d5ecb8b5c9c22b1c8e401b"
+                  newStock:
+                    type: integer
+                    example: 15
         '400':
           description: Bad Request (Insufficient stock quantity)
           content:
