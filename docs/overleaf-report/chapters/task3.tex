@@ -106,7 +106,7 @@ Table~\ref{tab:arch_comparison} contrasts the chosen Layered Modular Monolith ag
 \small
 \caption{Architectural Alternatives Comparison and Selection Trade-Offs}
 \label{tab:arch_comparison}
-\begin{tabularx}{\textwidth}{l p{3.2cm} p{3.4cm} X}
+\begin{tabularx}{\textwidth}{p{3.0cm} p{3.2cm} p{3.4cm} X}
 \toprule
 \textbf{Pattern} & \textbf{Advantages} & \textbf{Disadvantages} & \textbf{Evaluation for \textit{ecomut}} \\
 \midrule
@@ -164,15 +164,15 @@ The JWT payload encapsulates the authenticated user identifier (\texttt{sub}), u
 \subsection{Comprehensive REST API Endpoints Catalog}
 Table~\ref{tab:api_endpoints} catalogs all twenty-four system REST API endpoints implemented across the storefront, order pipeline, administrative management, and observability domains.
 
-\begin{longtable}{p{1.4cm} p{4.6cm} p{1.0cm} p{2.6cm} X}
+\begin{xltabular}{\textwidth}{l p{5.0cm} c p{2.0cm} X}
 \caption{Comprehensive REST API Endpoints Specification} \label{tab:api_endpoints} \\
 \toprule
-\textbf{Verb} & \textbf{Endpoint Path} & \textbf{UC} & \textbf{Authorization} & \textbf{Target Collection \& Operation} \\
+\textbf{Verb} & \textbf{Endpoint Path} & \textbf{UC} & \textbf{Auth} & \textbf{Target Collection \& Operation} \\
 \midrule
 \endfirsthead
 \caption[]{Comprehensive REST API Endpoints Specification (\textit{continued})} \\
 \toprule
-\textbf{Verb} & \textbf{Endpoint Path} & \textbf{UC} & \textbf{Authorization} & \textbf{Target Collection \& Operation} \\
+\textbf{Verb} & \textbf{Endpoint Path} & \textbf{UC} & \textbf{Auth} & \textbf{Target Collection \& Operation} \\
 \midrule
 \endhead
 \midrule
@@ -222,24 +222,24 @@ Table~\ref{tab:api_endpoints} catalogs all twenty-four system REST API endpoints
 \texttt{POST} & \texttt{/api/v1/admin/products} & UC8 & Admin & \texttt{products}: Create new product document. \\
 \texttt{PUT}  & \texttt{/api/v1/admin/products/\{id\}} & UC8 & Admin & \texttt{products}: Update product name, description, category, and images. \\
 \texttt{DELETE}& \texttt{/api/v1/admin/products/\{id\}} & UC8 & Admin & \texttt{products}: Physical delete (204) if unreferenced; soft-archive (200) if ordered. \\
-\texttt{POST} & \texttt{/api/v1/admin/products/\{id\}/variants} & UC8 & Admin & \texttt{variants}: Create new SKU variant with price and initial stock. \\
-\texttt{PUT}  & \texttt{/api/v1/admin/products/\{id\}/variants/\{vId\}} & UC8 & Admin & \texttt{variants}: Update variant SKU, attributes, price, and stock. \\
-\texttt{PATCH}& \texttt{/api/v1/admin/products/\{id\}/variants/\{vId\}/stock} & UC8 & Admin & \texttt{variants}: Adjust physical stock count directly ($\text{stock} \ge 0$). \\
+\texttt{POST} & \texttt{/api/v1/admin/products/}\newline\texttt{\{id\}/variants} & UC8 & Admin & \texttt{variants}: Create new SKU variant with price and initial stock. \\
+\texttt{PUT}  & \texttt{/api/v1/admin/products/}\newline\texttt{\{id\}/variants/\{vId\}} & UC8 & Admin & \texttt{variants}: Update variant SKU, attributes, price, and stock. \\
+\texttt{PATCH}& \texttt{/api/v1/admin/products/}\newline\texttt{\{id\}/variants/\{vId\}/stock} & UC8 & Admin & \texttt{variants}: Adjust physical stock count directly ($\text{stock} \ge 0$). \\
 \midrule
 
 \multicolumn{5}{l}{\textbf{Module 7: Seller / Admin Order Fulfillment}} \\
 \midrule
 \texttt{GET}  & \texttt{/api/v1/admin/orders} & UC9 & Admin & \texttt{orders}: Filter and list all customer orders across all statuses. \\
-\texttt{GET}  & \texttt{/api/v1/admin/orders/\{orderId\}} & UC9 & Admin & \texttt{orders}: Inspect detailed order snapshot and payment transaction status. \\
-\texttt{PATCH}& \texttt{/api/v1/admin/orders/\{orderId\}/status} & UC9 & Admin & \texttt{orders}: Advance status forward (\texttt{PENDING} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}). \\
-\texttt{POST} & \texttt{/api/v1/admin/orders/\{orderId\}/cancel} & UC9 & Admin & \texttt{orders}, \texttt{variants}: Administrative cancel if \texttt{PENDING} + atomic restock. \\
+\texttt{GET}  & \texttt{/api/v1/admin/orders/}\newline\texttt{\{orderId\}} & UC9 & Admin & \texttt{orders}: Inspect detailed order snapshot and payment transaction status. \\
+\texttt{PATCH}& \texttt{/api/v1/admin/orders/}\newline\texttt{\{orderId\}/status} & UC9 & Admin & \texttt{orders}: Advance status forward (\texttt{PENDING} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}). \\
+\texttt{POST} & \texttt{/api/v1/admin/orders/}\newline\texttt{\{orderId\}/cancel} & UC9 & Admin & \texttt{orders}, \texttt{variants}: Administrative cancel if \texttt{PENDING} + atomic restock. \\
 \midrule
 
 \multicolumn{5}{l}{\textbf{Module 8: System Observability}} \\
 \midrule
 \texttt{GET}  & \texttt{/health} & -- & Public & System liveness and container uptime check. \\
 \texttt{GET}  & \texttt{/api/v1/health} & -- & Public & Readiness probe verifying live MongoDB replica set connectivity. \\
-\end{longtable}
+\end{xltabular}
 
 \subsection{Representative JSON Payloads}
 
