@@ -1,0 +1,346 @@
+\chapter{Task 3: Software Architecture, Data and System API Design}
+
+\section{Data Design and Persistent Storage Modeling}
+
+\subsection{Data Requirements Specification}
+The persistent storage layer of \textit{ecomut} is designed to manage six core operational entities:
+\begin{enumerate}
+    \item \textbf{User Account:} Stores customer and administrative credentials, identifying users uniquely by email address, storing salted password hashes, and recording authorization roles (\texttt{CUSTOMER} vs \texttt{SELLER\_ADMIN}).
+    \item \textbf{Product Catalog:} Represents base retail merchandise with high-level descriptive metadata, searchable titles, categorization tags, and image URLs. Products support soft-archival (\texttt{isArchived}) to maintain historical referential integrity.
+    \item \textbf{Product SKU Variant:} Represents distinct purchasable stock-keeping units belonging to a parent product, distinguished by attribute sets (e.g., size, color), specific retail prices (\texttt{Decimal128}), and non-negative stock counts.
+    \item \textbf{Shopping Cart:} Maintains an active shopping basket uniquely assigned to each registered user (\texttt{userId} 1-to-1). Holds an array of referenced variant items with selected quantities. The cart's monetary subtotal is derived dynamically from live variant prices.
+    \item \textbf{Customer Order:} Represents an immutable transaction contract executed between a customer and the store. An order encapsulates customer identification, shipping delivery information, payment method, order lifecycle status, and an embedded array of \texttt{OrderItem} snapshots.
+    \item \textbf{Payment Transaction:} Logs payment gateway interaction records, uniquely keyed by an external \texttt{idempotencyKey}, recording authorized charge amounts and terminal transaction states (\texttt{PENDING}, \texttt{SUCCESS}, \texttt{FAILED}).
+\end{enumerate}
+
+\subsection{Conceptual Data Modeling: Chen ER Diagram}
+Figure~\ref{fig:er_diagram} presents the conceptual data model using formal Chen ER notation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/diagrams/fig3_1_er_diagram.png}
+    \caption{Conceptual Entity-Relationship Diagram in Chen Notation}
+    \label{fig:er_diagram}
+\end{figure}
+
+\subsection{Semantic Integrity Constraints (C1--C12)}
+To guarantee domain consistency and data integrity under concurrent operation, the data model defines twelve mandatory Semantic Constraints:
+
+\begin{enumerate}[label=\textbf{C\arabic*:}, leftmargin=1.5cm]
+    \item \textbf{User Identity Uniqueness:} \texttt{User.email} shall be unique across the system (enforced by a MongoDB unique index) and stored in canonical lowercase.
+    \item \textbf{SKU Uniqueness:} Every product variant shall possess a globally unique Stock Keeping Unit identifier (\texttt{Variant.sku}).
+    \item \textbf{Non-Negative Inventory Invariant:} Physical variant stock shall satisfy $\texttt{Variant.stock} \ge 0$ at all times. Decrement operations during checkout enforce this via atomic query filters (\texttt{\{ stock: \{ \$gte: qty \} \}}).
+    \item \textbf{Single Active Cart per User:} Each registered user is associated with at most one active cart document ($\texttt{Cart.userId}$ is unique).
+    \item \textbf{Cart Quantity Bounds:} A cart item's requested quantity shall satisfy $1 \le \texttt{CartItem.quantity} \le \texttt{Variant.stock}$.
+    \item \textbf{Dynamic Cart Pricing:} The cart document shall not persist fixed prices; monetary subtotals are recalculated dynamically upon retrieval from live \texttt{Variant.price} values.
+    \item \textbf{Immutable Order Snapshotting:} When an order is placed, each item's title, SKU, attribute configuration, and price at purchase are copied into an embedded \texttt{OrderItem} subdocument. Subsequent catalog price or name adjustments do not mutate historical orders.
+    \item \textbf{Payment Before Order Commitment:} An order record is committed to the database \textbf{only} upon verified payment clearance (\texttt{PaymentStatus == SUCCESS}). Failed payment attempts (HTTP 402) do not create an order document.
+    \item \textbf{Order Status Lifecycle Immutability:} Order state transitions shall adhere to the directed sequence $\texttt{PENDING} \rightarrow \texttt{SHIPPED} \rightarrow \texttt{DELIVERED}$. Reverting a status backward or transitioning out of terminal states (\texttt{DELIVERED}, \texttt{CANCELLED}) is rejected with HTTP 409 Conflict.
+    \item \textbf{Guarded Cancellation \& Single-Shot Restock:} Order cancellation is permitted exclusively while \texttt{Order.status == 'PENDING'}. Successful cancellation transitions status to \texttt{CANCELLED} and executes a single-shot atomic increment on variant stocks (\texttt{\$inc: \{ stock: item.quantity \}}).
+    \item \textbf{Referential Deletion Protection:} An administrator may physically delete an unreferenced product document (HTTP 204). If any variant of the product is referenced in historical orders, physical deletion is blocked, and the product is soft-archived (\texttt{isArchived = true}, HTTP 200).
+    \item \textbf{Financial Decimal Precision:} All price and monetary values shall be stored as BSON \texttt{Decimal128} to ensure zero floating-point rounding divergence.
+\end{enumerate}
+
+\subsection{Physical MongoDB Collection Schema and Mapping}
+Figure~\ref{fig:mongodb_schema} illustrates the physical schema implementation across all six MongoDB collections, specifying document schemas, embedded arrays, primary/foreign key mappings, and index structures.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/diagrams/fig3_2_mongodb_schema.png}
+    \caption{Physical MongoDB Collection and Reference Schema Diagram}
+    \label{fig:mongodb_schema}
+\end{figure}
+
+Table~\ref{tab:collections} details the physical collection specifications and their database index definitions.
+
+\begin{table}[H]
+\centering
+\small
+\caption{MongoDB Collections and Index Specifications}
+\label{tab:collections}
+\begin{tabularx}{\textwidth}{l p{2.8cm} p{3.2cm} X}
+\toprule
+\textbf{Collection} & \textbf{Primary Key} & \textbf{Logical References} & \textbf{Index Configurations} \\
+\midrule
+\texttt{users} & \texttt{\_id} (ObjectId) & None & \texttt{\{ email: 1 \}} (Unique) \\
+\texttt{products} & \texttt{\_id} (ObjectId) & None & \texttt{\{ name: "text" \}}, \texttt{\{ category: 1 \}}, \texttt{\{ isArchived: 1 \}} \\
+\texttt{variants} & \texttt{\_id} (ObjectId) & \texttt{productId} $\rightarrow$ \texttt{products} & \texttt{\{ sku: 1 \}} (Unique), \texttt{\{ productId: 1 \}} \\
+\texttt{carts} & \texttt{\_id} (ObjectId) & \texttt{userId} $\rightarrow$ \texttt{users}, \texttt{items.variantId} $\rightarrow$ \texttt{variants} & \texttt{\{ userId: 1 \}} (Unique) \\
+\texttt{orders} & \texttt{\_id} (ObjectId) & \texttt{userId} $\rightarrow$ \texttt{users}, \texttt{items.variantId} $\rightarrow$ \texttt{variants} & \texttt{\{ userId: 1, createdAt: -1 \}}, \texttt{\{ status: 1 \}} \\
+\texttt{payment\_tx} & \texttt{\_id} (ObjectId) & \texttt{orderId} $\rightarrow$ \texttt{orders} (nullable) & \texttt{\{ idempotencyKey: 1 \}} (Unique), \texttt{\{ orderId: 1 \}} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------------
+\section{Architectural Approach and System Architecture}
+
+\subsection{Proposed Architecture: Layered Modular Monolith}
+The system architecture for \textit{ecomut} is structured as a \textbf{Layered Modular Monolith} with a dedicated reverse proxy gateway. Figure~\ref{fig:architecture_diagram} depicts the system architecture block diagram.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/diagrams/fig3_3_architecture_diagram.png}
+    \caption{System Architecture Diagram for the \textit{ecomut} Platform}
+    \label{fig:architecture_diagram}
+\end{figure}
+
+The architecture is partitioned into four decoupled tiers:
+\begin{enumerate}
+    \item \textbf{Client Tier (Single Page Application):} Built with React 19 and Tailwind CSS. It communicates with the backend exclusively via asynchronous HTTP/REST calls carrying JSON payloads and bearer tokens.
+    \item \textbf{Reverse Proxy Tier (Nginx Gateway):} Serves static assets, terminates incoming TLS/HTTPS connections, manages Cross-Origin Resource Sharing (CORS) headers, and transparently routes \texttt{/api/v1/*} requests to the application server container on port 5000.
+    \item \textbf{Application Server Tier (Node.js 22 + Express Monolith):} Structured in three distinct layers:
+    \begin{itemize}
+        \item \textit{Presentation Layer:} Contains route controllers and authentication middlewares parsing HTTP requests, verifying JWT signatures, and validating input constraints.
+        \item \textit{Business Logic Layer:} Organizes domain capabilities into isolated service modules (\texttt{AuthService}, \texttt{CatalogService}, \texttt{CartService}, \texttt{CheckoutService}, \texttt{OrderService}, \texttt{InventoryService}). Modules interact strictly via internal method invocations rather than database queries across domain boundaries.
+        \item \textit{Data Access \& External Integration Layer:} Houses Mongoose ODM model schemas and repository abstractions, alongside external adapter implementations such as \texttt{MockPaymentGateway}.
+    \end{itemize}
+    \item \textbf{Database and External Services Tier:} A 3-node MongoDB Replica Set providing primary/secondary replication and multi-document ACID transactions, coupled with an external simulated payment service.
+\end{enumerate}
+
+\subsection{Architectural Trade-Off Justification}
+Table~\ref{tab:arch_comparison} contrasts the chosen Layered Modular Monolith against alternative software architectures considered during the discovery phase.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Architectural Alternatives Comparison and Selection Trade-Offs}
+\label{tab:arch_comparison}
+\begin{tabularx}{\textwidth}{l p{3.2cm} p{3.4cm} X}
+\toprule
+\textbf{Pattern} & \textbf{Advantages} & \textbf{Disadvantages} & \textbf{Evaluation for \textit{ecomut}} \\
+\midrule
+\textbf{Distributed Microservices} & Independent scaling per service, independent deployment pipelines. & Distributed data consistency complexity, network latency overhead, high DevOps overhead. & \textbf{Rejected:} Excessive operational complexity and failure modes for a three-person team within project deadlines. \\
+\midrule
+\textbf{Unstructured Monolith} & Rapid initial prototyping, minimal boilerplate code. & Tight coupling, spaghetti dependencies, untestable checkout side-effects. & \textbf{Rejected:} Violates academic software engineering standards and maintenance requirements. \\
+\midrule
+\textbf{Layered Modular Monolith (Selected)} & Single deployment artifact, in-process transactions, strict internal module boundaries, zero network serialization latency. & Requires developer discipline to preserve module encapsulation boundaries. & \textbf{Selected:} Optimal balance of operational simplicity, data consistency, testability, and academic compliance. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------------
+\section{Component Diagram and Module Interfaces}
+Figure~\ref{fig:component_diagram} presents the UML 2.5 Component Diagram detailing the internal modules, provided lollipop interfaces, required dependency sockets, and artifact manifest bindings.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/diagrams/fig3_4_component_diagram.png}
+    \caption{UML 2.5 Component Diagram of the \textit{ecomut} Monolith}
+    \label{fig:component_diagram}
+\end{figure}
+
+\subsection{Interface Specifications}
+Each domain service exposes a formal provided interface:
+\begin{itemize}
+    \item \textbf{\texttt{IAuth}:} Exposes \texttt{register(email, pwd)}, \texttt{login(email, pwd)}, and \texttt{verifyToken(token)}.
+    \item \textbf{\texttt{ICatalog}:} Exposes \texttt{searchProducts(query)}, \texttt{getProductById(id)}, \texttt{upsertProduct(dto)}, and \texttt{deleteOrArchive(id)}.
+    \item \textbf{\texttt{ICart}:} Exposes \texttt{getCart(userId)}, \texttt{setItemQuantity(userId, variantId, qty)}, and \texttt{clearCart(userId, session)}.
+    \item \textbf{\texttt{ICheckout}:} Exposes \texttt{checkout(userId, deliveryInfo, idempotencyKey)}, orchestrating payment validation and stock deduction.
+    \item \textbf{\texttt{IOrder}:} Exposes \texttt{listOrders(userId, filters)}, \texttt{getOrderDetail(orderId)}, \texttt{advanceStatus(orderId, next)}, and \texttt{cancelOrder(orderId, reason, actor)}.
+    \item \textbf{\texttt{IInventory}:} Exposes \texttt{deductStockAtomically(items, session)} and \texttt{restockAtomically(items, session)}.
+    \item \textbf{\texttt{IPayment}:} Exposes \texttt{charge(amount, idempotencyKey)} implemented by \texttt{MockPaymentGateway}.
+    \item \textbf{\texttt{IRepository}:} Exposes standard data persistence operations to MongoDB via Mongoose.
+\end{itemize}
+
+% -------------------------------------------------------------
+\section{System API and RESTful Interface Design}
+
+\subsection{API Design Principles}
+The \textit{ecomut} system exposes a uniform RESTful API over HTTP/1.1 and HTTP/2, adhering to standardized architectural conventions:
+\begin{itemize}
+    \item All endpoints are namespaced under the base URI path \texttt{/api/v1}.
+    \item Standard HTTP verbs represent semantic operations: \texttt{GET} (idempotent retrieval), \texttt{POST} (resource creation and action execution), \texttt{PUT} (complete replacement), \texttt{PATCH} (partial attribute updates), and \texttt{DELETE} (resource removal or soft-archival).
+    \item All request and response bodies utilize standard JSON encoding (\texttt{Content-Type: application/json}).
+\end{itemize}
+
+\subsection{Authentication and Authorization Specification}
+Protected endpoints require an HTTP \texttt{Authorization} request header formatted as:
+\begin{center}
+\texttt{Authorization: Bearer <signed\_jwt\_token>}
+\end{center}
+The JWT payload encapsulates the authenticated user identifier (\texttt{sub}), user email, and assigned security role (\texttt{CUSTOMER} or \texttt{SELLER\_ADMIN}). Middleware guards inspect token validity, returning HTTP 401 Unauthorized for missing/expired tokens and HTTP 403 Forbidden when a customer attempts administrative operations.
+
+\subsection{Comprehensive REST API Endpoints Catalog}
+Table~\ref{tab:api_endpoints} catalogs all twenty-four system REST API endpoints implemented across the storefront, order pipeline, administrative management, and observability domains.
+
+\begin{longtable}{p{1.4cm} p{4.6cm} p{1.0cm} p{2.6cm} X}
+\caption{Comprehensive REST API Endpoints Specification} \label{tab:api_endpoints} \\
+\toprule
+\textbf{Verb} & \textbf{Endpoint Path} & \textbf{UC} & \textbf{Authorization} & \textbf{Target Collection \& Operation} \\
+\midrule
+\endfirsthead
+\caption[]{Comprehensive REST API Endpoints Specification (\textit{continued})} \\
+\toprule
+\textbf{Verb} & \textbf{Endpoint Path} & \textbf{UC} & \textbf{Authorization} & \textbf{Target Collection \& Operation} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+
+\multicolumn{5}{l}{\textbf{Module 1: Authentication and Session Management}} \\
+\midrule
+\texttt{POST} & \texttt{/api/v1/auth/register} & UC1 & Public & \texttt{users}: Validate email uniqueness, hash password, insert customer document. \\
+\texttt{POST} & \texttt{/api/v1/auth/login} & UC1 & Public & \texttt{users}: Verify bcrypt password hash, generate and issue signed JWT. \\
+\texttt{POST} & \texttt{/api/v1/auth/logout} & UC1 & Protected & Client-side token invalidation / stateless session clearance. \\
+\texttt{GET}  & \texttt{/api/v1/auth/me} & UC1 & Protected & \texttt{users}: Return current authenticated profile and role claims. \\
+\midrule
+
+\multicolumn{5}{l}{\textbf{Module 2: Customer Product Catalog}} \\
+\midrule
+\texttt{GET}  & \texttt{/api/v1/products} & UC2 & Public & \texttt{products}: Paginated text search, category filtering (\texttt{isArchived: false}). \\
+\texttt{GET}  & \texttt{/api/v1/products/\{id\}} & UC3 & Public & \texttt{products}, \texttt{variants}: Return product details and active variants with stock. \\
+\midrule
+
+\multicolumn{5}{l}{\textbf{Module 3: Shopping Cart Operations}} \\
+\midrule
+\texttt{GET}  & \texttt{/api/v1/cart} & UC4 & Customer & \texttt{carts}: Retrieve user's cart; dynamically calculate subtotal from variants. \\
+\texttt{POST} & \texttt{/api/v1/cart/items} & UC4 & Customer & \texttt{carts}: Add variant item or increment quantity (capped by stock). \\
+\texttt{PATCH}& \texttt{/api/v1/cart/items/\{vId\}} & UC4 & Customer & \texttt{carts}: Adjust item quantity ($1 \le \text{qty} \le \text{stock}$). \\
+\texttt{DELETE}& \texttt{/api/v1/cart/items/\{vId\}} & UC4 & Customer & \texttt{carts}: Remove specific variant item from active cart. \\
+\midrule
+
+\multicolumn{5}{l}{\textbf{Module 4: Checkout and Payment Simulation}} \\
+\midrule
+\texttt{POST} & \texttt{/api/v1/orders/checkout} & UC5 & Customer & \texttt{orders}, \texttt{variants}, \texttt{carts}, \texttt{payment\_tx}: Idempotent checkout charge + ACID transaction. \\
+\texttt{POST} & \texttt{/api/v1/payment/simulate} & UC10& Protected & \texttt{payment\_tx}: Direct simulation endpoint for payment testing. \\
+\midrule
+
+\multicolumn{5}{l}{\textbf{Module 5: Customer Order Management}} \\
+\midrule
+\texttt{GET}  & \texttt{/api/v1/orders} & UC6 & Customer & \texttt{orders}: List authenticated customer's historical orders (descending date). \\
+\texttt{GET}  & \texttt{/api/v1/orders/\{orderId\}} & UC6 & Customer & \texttt{orders}: Inspect order details and snapshot items (ownership checked). \\
+\texttt{POST} & \texttt{/api/v1/orders/\{orderId\}/cancel} & UC6 & Customer & \texttt{orders}, \texttt{variants}: Self-service cancellation if \texttt{PENDING} + atomic restock. \\
+\midrule
+
+\multicolumn{5}{l}{\textbf{Module 6: Seller / Admin Catalog Management}} \\
+\midrule
+\texttt{GET}  & \texttt{/api/v1/admin/products} & UC8 & Admin & \texttt{products}, \texttt{variants}: List all products including archived and SKU counts. \\
+\texttt{POST} & \texttt{/api/v1/admin/products} & UC8 & Admin & \texttt{products}: Create new product document. \\
+\texttt{PUT}  & \texttt{/api/v1/admin/products/\{id\}} & UC8 & Admin & \texttt{products}: Update product name, description, category, and images. \\
+\texttt{DELETE}& \texttt{/api/v1/admin/products/\{id\}} & UC8 & Admin & \texttt{products}: Physical delete (204) if unreferenced; soft-archive (200) if ordered. \\
+\texttt{POST} & \texttt{/api/v1/admin/products/\{id\}/variants} & UC8 & Admin & \texttt{variants}: Create new SKU variant with price and initial stock. \\
+\texttt{PUT}  & \texttt{/api/v1/admin/products/\{id\}/variants/\{vId\}} & UC8 & Admin & \texttt{variants}: Update variant SKU, attributes, price, and stock. \\
+\texttt{PATCH}& \texttt{/api/v1/admin/products/\{id\}/variants/\{vId\}/stock} & UC8 & Admin & \texttt{variants}: Adjust physical stock count directly ($\text{stock} \ge 0$). \\
+\midrule
+
+\multicolumn{5}{l}{\textbf{Module 7: Seller / Admin Order Fulfillment}} \\
+\midrule
+\texttt{GET}  & \texttt{/api/v1/admin/orders} & UC9 & Admin & \texttt{orders}: Filter and list all customer orders across all statuses. \\
+\texttt{GET}  & \texttt{/api/v1/admin/orders/\{orderId\}} & UC9 & Admin & \texttt{orders}: Inspect detailed order snapshot and payment transaction status. \\
+\texttt{PATCH}& \texttt{/api/v1/admin/orders/\{orderId\}/status} & UC9 & Admin & \texttt{orders}: Advance status forward (\texttt{PENDING} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}). \\
+\texttt{POST} & \texttt{/api/v1/admin/orders/\{orderId\}/cancel} & UC9 & Admin & \texttt{orders}, \texttt{variants}: Administrative cancel if \texttt{PENDING} + atomic restock. \\
+\midrule
+
+\multicolumn{5}{l}{\textbf{Module 8: System Observability}} \\
+\midrule
+\texttt{GET}  & \texttt{/health} & -- & Public & System liveness and container uptime check. \\
+\texttt{GET}  & \texttt{/api/v1/health} & -- & Public & Readiness probe verifying live MongoDB replica set connectivity. \\
+\end{longtable}
+
+\subsection{Representative JSON Payloads}
+
+\subsubsection{Checkout Request and Response}
+The checkout endpoint is the core transactional interaction in the system, requiring an \texttt{Idempotency-Key} header:
+\begin{lstlisting}[language=json, caption={Checkout Request Payload (\texttt{POST /api/v1/orders/checkout})}]
+{
+  "deliveryInfo": {
+    "name": "Alex Nguyen",
+    "phone": "+84 912 345 678",
+    "address": "268 Ly Thuong Kiet Street, Ward 14, District 10, Ho Chi Minh City"
+  },
+  "paymentMethod": "MOCK_GATEWAY",
+  "saveDetailsForFuture": true
+}
+\end{lstlisting}
+
+\begin{lstlisting}[language=json, caption={Successful Checkout Response (\texttt{HTTP 201 Created})}]
+{
+  "success": true,
+  "orderId": "672439a2f1c8412890d401e5",
+  "orderNumber": "#1005",
+  "status": "PENDING",
+  "totalAmount": "73.00",
+  "currency": "USD",
+  "shippingFee": "5.00",
+  "itemsCount": 3,
+  "createdAt": "2026-10-31T10:15:30.000Z"
+}
+\end{lstlisting}
+
+\subsection{Error Handling Architecture and Status Code Mapping}
+All API error responses conform to a unified JSON error envelope:
+\begin{lstlisting}[language=json, caption={Standard API Error Envelope}]
+{
+  "error": {
+    "code": "INSUFFICIENT_STOCK",
+    "message": "Requested quantity exceeds available physical inventory.",
+    "details": [
+      { "field": "quantity", "issue": "Available stock is 12, requested 15" }
+    ]
+  }
+}
+\end{lstlisting}
+
+Table~\ref{tab:error_mapping} maps standard HTTP status codes to system use cases and semantic integrity constraints.
+
+\begin{table}[H]
+\centering
+\small
+\caption{System Error Codes and HTTP Status Code Mapping Table}
+\label{tab:error_mapping}
+\begin{tabularx}{\textwidth}{l p{3.2cm} p{2.2cm} X}
+\toprule
+\textbf{HTTP Status} & \textbf{Error Code} & \textbf{Use Cases} & \textbf{Semantic Constraint \& Condition} \\
+\midrule
+\texttt{400 Bad Request} & \texttt{VALIDATION\_ERROR} & UC1, UC5, UC8 & Malformed email, password $< 8$ chars, negative price or invalid BSON ID. \\
+\texttt{401 Unauthorized} & \texttt{UNAUTHORIZED} & UC4, UC5, UC6 & Missing, malformed, or expired JWT bearer token. \\
+\texttt{402 Payment Required}& \texttt{PAYMENT\_FAILED} & UC5, UC10 & Mock payment simulation declined. No order created (C8). \\
+\texttt{403 Forbidden} & \texttt{FORBIDDEN} & UC8, UC9 & Authenticated customer attempting administrative operations. \\
+\texttt{404 Not Found} & \texttt{NOT\_FOUND} & UC3, UC6, UC8 & Requested product, variant, or order ID does not exist. \\
+\texttt{409 Conflict} & \texttt{DUPLICATE\_EMAIL} & UC1 & Registration email already exists in system (C1). \\
+\texttt{409 Conflict} & \texttt{INSUFFICIENT\_STOCK} & UC4, UC5, UC11 & Stock race or requested quantity exceeds variant inventory (C3, C5). \\
+\texttt{409 Conflict} & \texttt{ORDER\_NOT\_CANCELLABLE}& UC6, UC9 & Cancellation requested on an order already in \texttt{SHIPPED} state (C9). \\
+\texttt{422 Unprocessable} & \texttt{EMPTY\_CART} & UC5 & Checkout initiated with zero cart items. \\
+\texttt{500 Internal Error} & \texttt{INTERNAL\_ERROR} & All & Unhandled database driver error or transaction abort. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------------
+\section{Physical Deployment Architecture and DevOps (Track 6a)}
+
+\subsection{UML 2.5 Deployment Diagram}
+Figure~\ref{fig:deployment_diagram} details the deployment topology, modeling client devices, web server reverse proxy nodes, application server container runtimes, database clusters, and automated CI/CD nodes.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/diagrams/fig3_5_deployment_diagram.png}
+    \caption{UML 2.5 Deployment Diagram for the Containerized \textit{ecomut} Platform}
+    \label{fig:deployment_diagram}
+\end{figure}
+
+\subsection{Deployment Node Specifications}
+\begin{enumerate}
+    \item \textbf{\texttt{«device» Client Device}:} Executes any standard HTML5-compliant web browser. Hosts the cached static bundle of the React 19 Single Page Application.
+    \item \textbf{\texttt{«server» Web Server Node (Reverse Proxy)}:} A lightweight Nginx container bound to port 80/443. Manages TLS certificates, handles static content delivery, and proxies API traffic.
+    \item \textbf{\texttt{«server» Application Server Node (Docker Host VM)}:} An Alpine Linux container running Node.js 22. Hosts the Express modular monolith listening on internal port 5000.
+    \item \textbf{\texttt{«server» Database Server Node (MongoDB Atlas Replica Set)}:} A production-grade 3-node replica set cluster providing high availability, automatic failover, and write concern \texttt{majority} for multi-document ACID transactions.
+    \item \textbf{\texttt{«server» CI/CD \& Container Registry Node (Track 6a)}:} Hosted on GitHub Actions and GitHub Container Registry (GHCR). Automates build validation and stores immutable container images (\texttt{frontend:latest}, \texttt{backend:latest}).
+\end{enumerate}
+
+\subsection{Automated CI/CD Pipeline and Rollback Strategy (Track 6a)}
+The project implements an enterprise-grade automated pipeline via \texttt{.github/workflows/ci.yml}:
+\begin{itemize}
+    \item \textbf{Quality Gates:} Every pull request triggers concurrent execution of:
+    \begin{enumerate}
+        \item Frontend ESLint static analysis and TypeScript compiler type-checking (\texttt{npm run typecheck}).
+        \item Backend unit test suite executed against an ephemeral MongoDB container service.
+        \item End-to-end integration tests using Microsoft Playwright verifying critical user journeys: \textit{search product $\rightarrow$ add to cart $\rightarrow$ complete checkout $\rightarrow$ verify order status}.
+    \end{enumerate}
+    \item \textbf{Immutable Image Versioning:} Successful merges to \texttt{main} trigger container image builds tagged with the Git commit SHA and pushed to GHCR.
+    \item \textbf{Zero-Downtime Rollback Procedure:} If a newly deployed container fails the \texttt{GET /health} probe after 30 seconds, Docker Compose automatically reverts the running service to the previous stable image tag without service disruption.
+\end{itemize}

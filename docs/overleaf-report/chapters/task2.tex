@@ -1,0 +1,348 @@
+\chapter{Task 2: System Modeling and UX Design}
+
+\section{User Interface Design: Wireframes and High-Fidelity Mockups}
+The user experience of \textit{ecomut} was developed through an iterative design methodology, progressing from low-fidelity structural wireframes to responsive high-fidelity interactive mockups. The design focuses on clarity of inventory states, prevention of checkout friction, and robust error feedback.
+
+\subsection{Authentication Interface (UC1)}
+Figure~\ref{fig:wf_auth} illustrates the low-fidelity wireframes for customer registration and authentication, establishing the structural layout and real-time validation error messaging for duplicate emails and password mismatch. Figure~\ref{fig:mockup_auth} presents the corresponding high-fidelity mockups.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/wf_auth_overview.png}
+        \caption{Overview Wireframe Layout}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/wf_auth_validation.png}
+        \caption{Validation and Error States}
+    \end{subfigure}
+    \caption{Authentication Structural Wireframes (UC1)}
+    \label{fig:wf_auth}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/mockup_auth_login.png}
+        \caption{Customer Login View}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/mockup_auth_signup.png}
+        \caption{Customer Registration View}
+    \end{subfigure}
+    \caption{Authentication High-Fidelity Visual Mockups (UC1)}
+    \label{fig:mockup_auth}
+\end{figure}
+
+\subsection{Storefront Browsing and Shopping Cart (UC2, UC3, UC4)}
+Figure~\ref{fig:wf_shop} shows the comprehensive wireframe progression across product catalog search (S1), product variant details with stock status (S2, S3), active cart adjustments (S4), empty cart state (S5), and zero-result search feedback (S6). Figure~\ref{fig:mockup_shop} displays the implemented high-fidelity user views.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/mockups/wf_shop_s1_s6.png}
+    \caption{Storefront Browsing and Cart Management Wireframes (S1--S6)}
+    \label{fig:wf_shop}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/mockup_s1_catalog.png}
+        \caption{S1: Catalog Grid with Stock Badges}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/mockup_s2_detail_instock.png}
+        \caption{S2: Product Detail (In Stock)}
+    \end{subfigure}
+    \\[0.3cm]
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/mockup_s3_detail_outofstock.png}
+        \caption{S3: Product Detail (Out of Stock State)}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/mockup_s4_cart.png}
+        \caption{S4: Shopping Cart with Dynamic Subtotal}
+    \end{subfigure}
+    \caption{Storefront and Cart High-Fidelity Mockups (UC2, UC3, UC4)}
+    \label{fig:mockup_shop}
+\end{figure}
+
+\subsection{Checkout and Mock Payment Simulation (UC5, UC10)}
+The checkout flow guides the customer through shipping details collection, simulated payment execution, and outcome resolution. Figure~\ref{fig:wf_checkout} shows the wireframe sequence, while Figure~\ref{fig:mockup_checkout} presents the high-fidelity mockups.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/wf_checkout_screens1_3.png}
+        \caption{Screens 1--3: Shipping and Payment Modal}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/wf_checkout_screens4_5.png}
+        \caption{Screens 4--5: Success and Retry Flows}
+    \end{subfigure}
+    \caption{Checkout and Payment Simulation Wireframes (UC5, UC10)}
+    \label{fig:wf_checkout}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/mockup_checkout_delivery.png}
+        \caption{Checkout Delivery Information View}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/mockup_checkout_gateway.png}
+        \caption{Simulated Payment Modal Dialog}
+    \end{subfigure}
+    \\[0.3cm]
+    \begin{subfigure}[b]{0.65\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/mockup_checkout_outcomes.png}
+        \caption{Order Confirmation and Transaction Error Outcomes}
+    \end{subfigure}
+    \caption{Checkout and Payment High-Fidelity Mockups (UC5, UC10)}
+    \label{fig:mockup_checkout}
+\end{figure}
+
+\subsection{Order History and Customer Cancellation (UC6)}
+Figure~\ref{fig:wf_orders} illustrates the wireframe layout for order tracking and the self-service cancellation dialog. Figure~\ref{fig:mockup_orders} displays the final high-fidelity interfaces.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/wf_orders_history_detail.png}
+        \caption{Order History and Detailed Snapshot}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/wf_orders_cancelled_flow.png}
+        \caption{Guarded Cancellation Interaction Flow}
+    \end{subfigure}
+    \caption{Customer Order History and Cancellation Wireframes (UC6)}
+    \label{fig:wf_orders}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/mockup_orders_list.png}
+        \caption{Customer Order History Listing}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/mockup_orders_detail.png}
+        \caption{Order Detail with Active Cancellation Action}
+    \end{subfigure}
+    \caption{Customer Order History High-Fidelity Mockups (UC6)}
+    \label{fig:mockup_orders}
+\end{figure}
+
+\subsection{Seller / Admin Dashboard Interfaces (UC8, UC9)}
+The administrative control plane enables store managers to curate inventory and fulfill orders. Figure~\ref{fig:wf_admin} outlines the administrative wireframes (Screens A1--A6). Figure~\ref{fig:mockup_admin} shows the corresponding high-fidelity management screens.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/wf_admin_a1_products.png}
+        \caption{A1: Product List}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/wf_admin_a2_product_form.png}
+        \caption{A2: Product Form}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/wf_admin_a3_variants_stock.png}
+        \caption{A3: Variant Editor}
+    \end{subfigure}
+    \\[0.3cm]
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/wf_admin_a4_orders.png}
+        \caption{A4: Order Table}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/wf_admin_a5_order_detail.png}
+        \caption{A5: Order Detail}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/wf_admin_a6_cancel_modal.png}
+        \caption{A6: Cancel Modal}
+    \end{subfigure}
+    \caption{Seller / Admin Control Plane Wireframes (Screens A1--A6)}
+    \label{fig:wf_admin}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/mockup_admin_a1_products.png}
+        \caption{Admin Product and Stock Overview (A1)}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figures/mockups/mockup_admin_a5_order_detail.png}
+        \caption{Admin Order Fulfillment and Status Actions (A5)}
+    \end{subfigure}
+    \caption{Seller / Admin Control Plane High-Fidelity Mockups (UC8, UC9)}
+    \label{fig:mockup_admin}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{System Activity Modeling}
+System behavior across all primary business transactions is formalized using UML Activity Diagrams with swimlanes.
+
+\subsection{Authentication Activity (UC1)}
+Figure~\ref{fig:activity_auth} models the registration and login paths. The flow guarantees that duplicate emails are caught via MongoDB unique index verification before hashing passwords, and issues a signed JWT upon successful validation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/diagrams/fig2_1_activity_auth.png}
+    \caption{UML Activity Diagram for User Authentication and Account Creation (UC1)}
+    \label{fig:activity_auth}
+\end{figure}
+
+\subsection{Catalog Browsing and Shopping Cart Management (UC2, UC3, UC4)}
+Figure~\ref{fig:activity_browse_cart} captures the catalog querying, variant stock verification, and cart synchronization activities. Cart quantities are strictly capped against available variant inventory.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/diagrams/fig2_2_activity_browse_cart.png}
+    \caption{UML Activity Diagram for Browsing and Stock-Capped Cart Operations (UC2--UC4)}
+    \label{fig:activity_browse_cart}
+\end{figure}
+
+\subsection{Checkout and Mock Payment Orchestration (UC5, UC10, UC11)}
+Figure~\ref{fig:activity_checkout} details the multi-stage checkout activity. Crucially, the external payment charge executes \textit{prior} to initiating the database transaction, preventing long-running distributed database locks while preserving absolute atomicity during stock reduction and order creation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/diagrams/fig2_3_activity_checkout.png}
+    \caption{UML Activity Diagram for Checkout, Payment, and Stock Deduction (UC5, UC10, UC11)}
+    \label{fig:activity_checkout}
+\end{figure}
+
+\subsection{Order Processing and Guarded Cancellation (UC6, UC9, UC11)}
+Figure~\ref{fig:activity_order_processing} illustrates order fulfillment and cancellation swimlanes across Customer, Admin, and System. Both customer and administrative cancellations converge on an atomic conditional update that verifies \texttt{status == 'PENDING'} before restocking inventory.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/diagrams/fig2_4_activity_order_processing.png}
+    \caption{UML Activity Diagram for Order Status Progression and Cancellation (UC6, UC9, UC11)}
+    \label{fig:activity_order_processing}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Detailed Sequence Interactions}
+UML Sequence Diagrams formalize the chronological message exchange between user interface boundaries, Express route controllers, domain service orchestrators, and database collections.
+
+\subsection{Authentication Sequence (UC1)}
+Figure~\ref{fig:seq_auth} depicts user registration and subsequent authentication.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/diagrams/fig2_5_sequence_auth.png}
+    \caption{UML Sequence Diagram for User Registration and Authentication (UC1)}
+    \label{fig:seq_auth}
+\end{figure}
+
+\subsection{Product Search, Detail Inspection, and Cart Operations (UC2--UC4)}
+Figure~\ref{fig:seq_browse_cart} details the interaction flow between public storefront querying and authenticated cart management, highlighting the 409 \texttt{INSUFFICIENT\_STOCK} conflict branch.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/diagrams/fig2_6_sequence_browse_cart.png}
+    \caption{UML Sequence Diagram for Catalog Browsing and Cart Operations (UC2--UC4)}
+    \label{fig:seq_browse_cart}
+\end{figure}
+
+\subsection{Customer Order Tracking and Cancellation (UC6, UC11)}
+Figure~\ref{fig:seq_order_history} illustrates the chronological flow when a customer retrieves order history and executes self-service cancellation on a \texttt{PENDING} order.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/diagrams/fig2_7_sequence_order_history_cancel.png}
+    \caption{UML Sequence Diagram for Customer Order History and Cancellation (UC6, UC11)}
+    \label{fig:seq_order_history}
+\end{figure}
+
+\subsection{Checkout Orchestration and Payment Simulation (UC5, UC10, UC11)}
+Figure~\ref{fig:seq_checkout} details the checkout transaction orchestration. It explicitly models alternative execution paths for simulated payment decline (HTTP 402), multi-document replica set transaction execution, and inventory race conflict resolution (HTTP 409).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/diagrams/fig2_8_sequence_checkout.png}
+    \caption{UML Sequence Diagram for Idempotent Checkout and ACID Transaction (UC5, UC10, UC11)}
+    \label{fig:seq_checkout}
+\end{figure}
+
+\subsection{Admin Catalog and Safe Deletion Interactions (UC8)}
+Figure~\ref{fig:seq_admin_catalog} shows the administrative catalog workflow, detailing the RBAC security guard and the business rule distinguishing physical record deletion (HTTP 204) from soft-archival (\texttt{isArchived = true}, HTTP 200).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/diagrams/fig2_9_sequence_admin_catalog.png}
+    \caption{UML Sequence Diagram for Admin Catalog Management and Safe Deletion (UC8)}
+    \label{fig:seq_admin_catalog}
+\end{figure}
+
+\subsection{Admin Order Fulfillment and Stock Recovery (UC9, UC11)}
+Figure~\ref{fig:seq_admin_orders} models administrative order status advancement (\texttt{PENDING} $\rightarrow$ \texttt{SHIPPED}) and administrative cancellation with atomic variant restocking.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/diagrams/fig2_10_sequence_admin_orders.png}
+    \caption{UML Sequence Diagram for Admin Order Fulfillment and Restocking (UC9, UC11)}
+    \label{fig:seq_admin_orders}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Implementation-Oriented Domain Class Modeling}
+Figure~\ref{fig:class_diagram} presents the comprehensive UML Class Diagram for the \textit{ecomut} platform, modeling architectural layers, boundary controllers, domain services, interface abstractions, entity documents, and embedded value objects.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/diagrams/fig2_11_class_diagram.png}
+    \caption{Implementation-Oriented UML Class Diagram of the \textit{ecomut} Monolith}
+    \label{fig:class_diagram}
+\end{figure}
+
+The class structure adheres to four key object-oriented and domain-driven design principles:
+\begin{enumerate}
+    \item \textbf{Separation of Presentation and Business Logic:} Express route controllers (\texttt{AuthController}, \texttt{CatalogController}, \texttt{CartController}, \texttt{CheckoutController}, \texttt{OrderController}) are thin boundary adapters handling HTTP parsing and response formatting. All business rules reside inside domain services.
+    \item \textbf{Decoupled External Payment Abstraction:} The system defines the \texttt{IPaymentGateway} interface declaring \texttt{charge(amount, idempotencyKey)}. The \texttt{MockPaymentGateway} implements this interface, allowing production systems to replace the mock simulator with real providers (Stripe, VNPay, PayPal) without modifying \texttt{CheckoutService}.
+    \item \textbf{Snapshotting Value Objects:} The \texttt{OrderItem} entity is a dedicated value object embedded inside \texttt{Order}. Rather than referencing mutable catalog variants for historical data, it takes an immutable snapshot of \texttt{priceAtPurchase}, \texttt{sku}, \texttt{productName}, and variant \texttt{attributes} at checkout time.
+    \item \textbf{Precise Types for Persistent Storage:} Entity identifiers are defined as BSON \texttt{ObjectId} instances, and all monetary values are declared as \texttt{Decimal128} to ensure consistency with the physical MongoDB schema.
+\end{enumerate}

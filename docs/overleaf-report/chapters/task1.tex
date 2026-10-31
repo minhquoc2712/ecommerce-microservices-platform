@@ -1,0 +1,116 @@
+\chapter{Task 1: Requirements and Product Discovery}
+
+\section{Project Overview and Problem Statement}
+Electronic commerce platforms are foundational to modern retail operations. Small and medium-sized enterprises (SMEs) face operational vulnerabilities when managing inventory across disaggregated third-party marketplaces. These vulnerabilities include inventory overselling during peak transaction loads, opaque order status lifecycles, and high platform commission fees.
+
+The \textit{ecomut} platform is designed and implemented as part of the Software Engineering Project (CO3103) curriculum at Ho Chi Minh City University of Technology (HCMUT). The primary objective is to deliver a production-grade, self-hosted e-commerce application platform architected as a \textbf{Layered Modular Monolith}. By maintaining a single deployable backend unit paired with strict internal module boundaries, \textit{ecomut} ensures end-to-end transactional consistency across catalog browsing, authenticated shopping carts, payment simulation, multi-item order snapshots, and atomic inventory adjustments.
+
+\section{System Actors}
+The system defines two primary human actors and one secondary automated system actor:
+\begin{enumerate}
+    \item \textbf{Customer (End User):} An authenticated or guest visitor accessing the public storefront. Once registered and logged in, the customer can search products, inspect variant availability, maintain a shopping cart capped by active stock, submit orders through payment simulation, and monitor or cancel pending orders.
+    \item \textbf{Seller / Admin (Store Operator):} An internal user possessing administrative privileges (\texttt{SELLER\_ADMIN}). The administrator is responsible for catalog curation (creating and modifying products and SKU variants), adjusting physical stock levels, managing customer orders across status stages, and executing administrative cancellations.
+    \item \textbf{Mock Payment Module (System Actor):} An external payment gateway simulator executing deterministic credit card and digital wallet transactions without moving fiat currency. It interfaces with the backend checkout orchestrator via an idempotency contract.
+\end{enumerate}
+
+\section{Functional Requirements and Use-Case Modeling}
+The system scope encompasses eleven formal use cases spanning storefront, inventory, order processing, and administrative domains. Figure~\ref{fig:use_case} illustrates the UML 2.5 Use-Case Diagram for the platform.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{figures/diagrams/fig1_1_use_case.png}
+    \caption{Whole-System UML 2.5 Use-Case Diagram for the \textit{ecomut} Platform}
+    \label{fig:use_case}
+\end{figure}
+
+\subsection{Use-Case Specifications}
+
+\begin{table}[H]
+\centering
+\small
+\caption{System Functional Requirements and Use-Case Catalog}
+\label{tab:use_cases}
+\begin{tabularx}{\textwidth}{l p{3.2cm} p{2.2cm} X}
+\toprule
+\textbf{ID} & \textbf{Use Case Name} & \textbf{Primary Actor} & \textbf{Core Functional Scope} \\
+\midrule
+UC1 & Register \& Login & Customer, Admin & Account creation with unique email validation, bcrypt password hashing, and JWT session generation. \\
+UC2 & Search \& Filter Products & Customer & Case-insensitive text search on names, category filtering, and pagination over active products. \\
+UC3 & View Product Details & Customer & Inspection of product attributes, image galleries, and active SKU variants with real-time stock levels. \\
+UC4 & Manage Shopping Cart & Customer & Persistent cart management; quantity adjustments are dynamically capped by available variant stock. \\
+UC5 & Checkout \& Place Order & Customer & Multi-step order submission validating stock, charging payment, creating order snapshot, and clearing cart. \\
+UC6 & Track Order History & Customer & Historical listing of customer orders, immutable snapshot inspection, and self-service cancellation of \texttt{PENDING} orders. \\
+UC7 & Submit Product Review & Customer & \textit{(Optional / Post-MVP)} Submission of customer ratings and verified purchase reviews. \\
+UC8 & Manage Products \& Stock & Seller / Admin & Administrative CRUD over products and SKU variants, stock updates, and safe-deletion vs soft-archival check. \\
+UC9 & Manage \& Fulfill Orders & Seller / Admin & Order filtering, inspection, status advancement (\texttt{PENDING} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}), and administrative cancellation. \\
+UC10 & Process Mock Payment & Mock Gateway & Execution of simulated payment transactions supporting idempotent retry and deterministic test modes. \\
+UC11 & Update Inventory & System & Transactional decrement of variant stock on checkout and transactional single-shot restock upon cancellation. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Non-Functional Requirements (NFR)}
+To guarantee software quality, operational reliability, and academic rigor, the platform satisfies the following ten Non-Functional Requirements:
+
+\begin{enumerate}[label=\textbf{NFR-\arabic*:}, leftmargin=2.2cm]
+    \item \textbf{Performance \& Latency:} Catalog search and retrieval endpoints shall respond within 500 milliseconds p95 under a concurrent load of 50 active user sessions.
+    \item \textbf{Availability:} The system shall achieve 99.5\% service uptime during evaluation windows through container health monitoring and automatic restart policies.
+    \item \textbf{Security \& Authorization:} User passwords shall be hashed using \texttt{bcrypt} with a cost factor of at least 10. API endpoints shall be guarded via JSON Web Tokens (JWT) signed with HMAC-SHA256, enforcing Role-Based Access Control (RBAC).
+    \item \textbf{Data Integrity \& ACID Compliance:} Multi-document operations during checkout and cancellation shall execute inside MongoDB multi-document transactions with write concern \texttt{majority}, ensuring zero negative inventory and no orphaned payment records.
+    \item \textbf{Financial Precision:} All monetary computations (unit prices, subtotals, shipping fees, total amounts) shall utilize BSON \texttt{Decimal128} and 64-bit decimal representations to prevent IEEE-754 floating-point rounding inaccuracies.
+    \item \textbf{Architectural Maintainability:} The backend codebase shall follow a Layered Modular Monolith design. Cross-module database writes are strictly prohibited; modules interact exclusively through defined service interfaces.
+    \item \textbf{Portability \& Containerization:} The entire software stack (frontend, backend, reverse proxy, database) shall be containerized via Docker and orchestrated reproducibly using Docker Compose.
+    \item \textbf{Fault Tolerance \& Idempotency:} The checkout endpoint shall enforce the \texttt{Idempotency-Key} HTTP header, preventing duplicate debiting and duplicate order creation in high-latency or network-retry scenarios.
+    \item \textbf{Observability:} The backend shall expose a dedicated health probe (\texttt{GET /health} and \texttt{GET /api/v1/health}) returning system readiness and database connectivity status.
+    \item \textbf{Testability:} The core business logic shall achieve at least 80\% unit test coverage across authentication, inventory capping, and checkout orchestration, complemented by Playwright end-to-end integration tests.
+\end{enumerate}
+
+\section{System Workflows and Lifecycle Modeling}
+
+\subsection{Order Lifecycle State Machine}
+The order entity traverses a strictly guarded finite state machine to prevent illegal status transitions and duplicate inventory adjustments. Figure~\ref{fig:order_lifecycle} depicts the formal state diagram.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/diagrams/fig1_2_order_lifecycle.png}
+    \caption{Order Status Lifecycle State Machine with Inventory Guards}
+    \label{fig:order_lifecycle}
+\end{figure}
+
+The state machine enforces four essential domain invariants:
+\begin{enumerate}
+    \item Orders are created exclusively upon successful mock payment clearance in the initial \texttt{PENDING} state. A failed payment creates no order record.
+    \item Forward status progression follows the unidirectional sequence: $\texttt{PENDING} \rightarrow \texttt{SHIPPED} \rightarrow \texttt{DELIVERED}$. Reverting status backward is rejected with HTTP 409 Conflict.
+    \item Cancellation is permitted \textbf{only} while the order resides in the \texttt{PENDING} state. Cancellation requests received for orders in \texttt{SHIPPED} or \texttt{DELIVERED} states are rejected.
+    \item Both \texttt{DELIVERED} and \texttt{CANCELLED} represent terminal states. Transitioning out of a terminal state is strictly prohibited.
+\end{enumerate}
+
+\subsection{Customer Shopping Workflow}
+Figure~\ref{fig:workflow_customer} illustrates the end-to-end activity workflow executed by a customer, from product discovery through checkout and self-service order cancellation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figures/diagrams/fig1_3_workflow_customer.png}
+    \caption{Customer End-to-End Shopping and Order Tracking Activity Workflow}
+    \label{fig:workflow_customer}
+\end{figure}
+
+\subsection{Seller / Admin Management Workflow}
+Figure~\ref{fig:workflow_admin} details the administrative workflow executed by store operators, encompassing product and variant catalog authoring, inventory restocking, order status progression, and administrative cancellation.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.88\textwidth]{figures/diagrams/fig1_4_workflow_admin.png}
+    \caption{Seller / Admin Catalog Management and Order Fulfillment Workflow}
+    \label{fig:workflow_admin}
+\end{figure}
+
+\subsection{Cloud-Native CI/CD Release Workflow (Track 6a)}
+To fulfill the optional \textit{Track 6a: Cloud-Native Deployment \& DevOps} requirements, the engineering pipeline integrates automated linting, unit testing, end-to-end regression validation, container image packaging, and zero-downtime deployment. Figure~\ref{fig:workflow_devops} illustrates this automated workflow.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.98\textwidth]{figures/diagrams/fig1_5_workflow_devops.png}
+    \caption{Cloud-Native Automated CI/CD and Container Release Workflow (Track 6a)}
+    \label{fig:workflow_devops}
+\end{figure}
