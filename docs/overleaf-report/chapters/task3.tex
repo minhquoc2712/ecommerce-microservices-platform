@@ -58,17 +58,23 @@ Table~\ref{tab:collections} details the physical collection specifications and t
 \small
 \caption{MongoDB Collections and Index Specifications}
 \label{tab:collections}
-\begin{tabularx}{\textwidth}{l p{2.8cm} p{3.2cm} X}
-\toprule
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|p{2.8cm}|p{3.2cm}|X|}
+\hline
 \textbf{Collection} & \textbf{Primary Key} & \textbf{Logical References} & \textbf{Index Configurations} \\
-\midrule
+\hline
 \texttt{users} & \texttt{\_id} (ObjectId) & None & \texttt{\{ email: 1 \}} (Unique) \\
+\hline
 \texttt{products} & \texttt{\_id} (ObjectId) & None & \texttt{\{ name: "text" \}}, \texttt{\{ category: 1 \}}, \texttt{\{ isArchived: 1 \}} \\
+\hline
 \texttt{variants} & \texttt{\_id} (ObjectId) & \texttt{productId} $\rightarrow$ \texttt{products} & \texttt{\{ sku: 1 \}} (Unique), \texttt{\{ productId: 1 \}} \\
+\hline
 \texttt{carts} & \texttt{\_id} (ObjectId) & \texttt{userId} $\rightarrow$ \texttt{users}, \texttt{items.variantId} $\rightarrow$ \texttt{variants} & \texttt{\{ userId: 1 \}} (Unique) \\
+\hline
 \texttt{orders} & \texttt{\_id} (ObjectId) & \texttt{userId} $\rightarrow$ \texttt{users}, \texttt{items.variantId} $\rightarrow$ \texttt{variants} & \texttt{\{ userId: 1, createdAt: -1 \}}, \texttt{\{ status: 1 \}} \\
+\hline
 \texttt{payment\_tx} & \texttt{\_id} (ObjectId) & \texttt{orderId} $\rightarrow$ \texttt{orders} (nullable) & \texttt{\{ idempotencyKey: 1 \}} (Unique), \texttt{\{ orderId: 1 \}} \\
-\bottomrule
+\hline
 \end{tabularx}
 \end{table}
 
@@ -106,16 +112,17 @@ Table~\ref{tab:arch_comparison} contrasts the chosen Layered Modular Monolith ag
 \small
 \caption{Architectural Alternatives Comparison and Selection Trade-Offs}
 \label{tab:arch_comparison}
-\begin{tabularx}{\textwidth}{p{3.0cm} p{3.2cm} p{3.4cm} X}
-\toprule
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|p{3.0cm}|p{3.2cm}|p{3.4cm}|X|}
+\hline
 \textbf{Pattern} & \textbf{Advantages} & \textbf{Disadvantages} & \textbf{Evaluation for \textit{ecomut}} \\
-\midrule
+\hline
 \textbf{Distributed Microservices} & Independent scaling per service, independent deployment pipelines. & Distributed data consistency complexity, network latency overhead, high DevOps overhead. & \textbf{Rejected:} Excessive operational complexity and failure modes for a three-person team within project deadlines. \\
-\midrule
+\hline
 \textbf{Unstructured Monolith} & Rapid initial prototyping, minimal boilerplate code. & Tight coupling, spaghetti dependencies, untestable checkout side-effects. & \textbf{Rejected:} Violates academic software engineering standards and maintenance requirements. \\
-\midrule
+\hline
 \textbf{Layered Modular Monolith (Selected)} & Single deployment artifact, in-process transactions, strict internal module boundaries, zero network serialization latency. & Requires developer discipline to preserve module encapsulation boundaries. & \textbf{Selected:} Optimal balance of operational simplicity, data consistency, testability, and academic compliance. \\
-\bottomrule
+\hline
 \end{tabularx}
 \end{table}
 
@@ -164,81 +171,104 @@ The JWT payload encapsulates the authenticated user identifier (\texttt{sub}), u
 \subsection{Comprehensive REST API Endpoints Catalog}
 Table~\ref{tab:api_endpoints} catalogs all twenty-four system REST API endpoints implemented across the storefront, order pipeline, administrative management, and observability domains.
 
-\begin{xltabular}{\textwidth}{l p{5.0cm} c p{2.0cm} X}
+\renewcommand{\arraystretch}{1.2}
+\begin{xltabular}{\textwidth}{|l|p{4.8cm}|c|p{1.8cm}|X|}
 \caption{Comprehensive REST API Endpoints Specification} \label{tab:api_endpoints} \\
-\toprule
+\hline
 \textbf{Verb} & \textbf{Endpoint Path} & \textbf{UC} & \textbf{Auth} & \textbf{Target Collection \& Operation} \\
-\midrule
+\hline
 \endfirsthead
 \caption[]{Comprehensive REST API Endpoints Specification (\textit{continued})} \\
-\toprule
+\hline
 \textbf{Verb} & \textbf{Endpoint Path} & \textbf{UC} & \textbf{Auth} & \textbf{Target Collection \& Operation} \\
-\midrule
+\hline
 \endhead
-\midrule
-\multicolumn{5}{r}{\textit{Continued on next page}} \\
+\hline
+\multicolumn{5}{|r|}{\textit{Continued on next page}} \\
+\hline
 \endfoot
-\bottomrule
+\hline
 \endlastfoot
 
-\multicolumn{5}{l}{\textbf{Module 1: Authentication and Session Management}} \\
-\midrule
+\multicolumn{5}{|l|}{\textbf{Module 1: Authentication and Session Management}} \\
+\hline
 \texttt{POST} & \texttt{/api/v1/auth/register} & UC1 & Public & \texttt{users}: Validate email uniqueness, hash password, insert customer document. \\
+\hline
 \texttt{POST} & \texttt{/api/v1/auth/login} & UC1 & Public & \texttt{users}: Verify bcrypt password hash, generate and issue signed JWT. \\
+\hline
 \texttt{POST} & \texttt{/api/v1/auth/logout} & UC1 & Protected & Client-side token invalidation / stateless session clearance. \\
+\hline
 \texttt{GET}  & \texttt{/api/v1/auth/me} & UC1 & Protected & \texttt{users}: Return current authenticated profile and role claims. \\
-\midrule
+\hline
 
-\multicolumn{5}{l}{\textbf{Module 2: Customer Product Catalog}} \\
-\midrule
+\multicolumn{5}{|l|}{\textbf{Module 2: Customer Product Catalog}} \\
+\hline
 \texttt{GET}  & \texttt{/api/v1/products} & UC2 & Public & \texttt{products}: Paginated text search, category filtering (\texttt{isArchived: false}). \\
+\hline
 \texttt{GET}  & \texttt{/api/v1/products/\{id\}} & UC3 & Public & \texttt{products}, \texttt{variants}: Return product details and active variants with stock. \\
-\midrule
+\hline
 
-\multicolumn{5}{l}{\textbf{Module 3: Shopping Cart Operations}} \\
-\midrule
+\multicolumn{5}{|l|}{\textbf{Module 3: Shopping Cart Operations}} \\
+\hline
 \texttt{GET}  & \texttt{/api/v1/cart} & UC4 & Customer & \texttt{carts}: Retrieve user's cart; dynamically calculate subtotal from variants. \\
+\hline
 \texttt{POST} & \texttt{/api/v1/cart/items} & UC4 & Customer & \texttt{carts}: Add variant item or increment quantity (capped by stock). \\
+\hline
 \texttt{PATCH}& \texttt{/api/v1/cart/items/\{vId\}} & UC4 & Customer & \texttt{carts}: Adjust item quantity ($1 \le \text{qty} \le \text{stock}$). \\
+\hline
 \texttt{DELETE}& \texttt{/api/v1/cart/items/\{vId\}} & UC4 & Customer & \texttt{carts}: Remove specific variant item from active cart. \\
-\midrule
+\hline
 
-\multicolumn{5}{l}{\textbf{Module 4: Checkout and Payment Simulation}} \\
-\midrule
+\multicolumn{5}{|l|}{\textbf{Module 4: Checkout and Payment Simulation}} \\
+\hline
 \texttt{POST} & \texttt{/api/v1/orders/checkout} & UC5 & Customer & \texttt{orders}, \texttt{variants}, \texttt{carts}, \texttt{payment\_tx}: Idempotent checkout charge + ACID transaction. \\
+\hline
 \texttt{POST} & \texttt{/api/v1/payment/simulate} & UC10& Protected & \texttt{payment\_tx}: Direct simulation endpoint for payment testing. \\
-\midrule
+\hline
 
-\multicolumn{5}{l}{\textbf{Module 5: Customer Order Management}} \\
-\midrule
+\multicolumn{5}{|l|}{\textbf{Module 5: Customer Order Management}} \\
+\hline
 \texttt{GET}  & \texttt{/api/v1/orders} & UC6 & Customer & \texttt{orders}: List authenticated customer's historical orders (descending date). \\
+\hline
 \texttt{GET}  & \texttt{/api/v1/orders/\{orderId\}} & UC6 & Customer & \texttt{orders}: Inspect order details and snapshot items (ownership checked). \\
+\hline
 \texttt{POST} & \texttt{/api/v1/orders/\{orderId\}/cancel} & UC6 & Customer & \texttt{orders}, \texttt{variants}: Self-service cancellation if \texttt{PENDING} + atomic restock. \\
-\midrule
+\hline
 
-\multicolumn{5}{l}{\textbf{Module 6: Seller / Admin Catalog Management}} \\
-\midrule
+\multicolumn{5}{|l|}{\textbf{Module 6: Seller / Admin Catalog Management}} \\
+\hline
 \texttt{GET}  & \texttt{/api/v1/admin/products} & UC8 & Admin & \texttt{products}, \texttt{variants}: List all products including archived and SKU counts. \\
+\hline
 \texttt{POST} & \texttt{/api/v1/admin/products} & UC8 & Admin & \texttt{products}: Create new product document. \\
+\hline
 \texttt{PUT}  & \texttt{/api/v1/admin/products/\{id\}} & UC8 & Admin & \texttt{products}: Update product name, description, category, and images. \\
+\hline
 \texttt{DELETE}& \texttt{/api/v1/admin/products/\{id\}} & UC8 & Admin & \texttt{products}: Physical delete (204) if unreferenced; soft-archive (200) if ordered. \\
+\hline
 \texttt{POST} & \texttt{/api/v1/admin/products/}\newline\texttt{\{id\}/variants} & UC8 & Admin & \texttt{variants}: Create new SKU variant with price and initial stock. \\
+\hline
 \texttt{PUT}  & \texttt{/api/v1/admin/products/}\newline\texttt{\{id\}/variants/\{vId\}} & UC8 & Admin & \texttt{variants}: Update variant SKU, attributes, price, and stock. \\
+\hline
 \texttt{PATCH}& \texttt{/api/v1/admin/products/}\newline\texttt{\{id\}/variants/\{vId\}/stock} & UC8 & Admin & \texttt{variants}: Adjust physical stock count directly ($\text{stock} \ge 0$). \\
-\midrule
+\hline
 
-\multicolumn{5}{l}{\textbf{Module 7: Seller / Admin Order Fulfillment}} \\
-\midrule
+\multicolumn{5}{|l|}{\textbf{Module 7: Seller / Admin Order Fulfillment}} \\
+\hline
 \texttt{GET}  & \texttt{/api/v1/admin/orders} & UC9 & Admin & \texttt{orders}: Filter and list all customer orders across all statuses. \\
+\hline
 \texttt{GET}  & \texttt{/api/v1/admin/orders/}\newline\texttt{\{orderId\}} & UC9 & Admin & \texttt{orders}: Inspect detailed order snapshot and payment transaction status. \\
+\hline
 \texttt{PATCH}& \texttt{/api/v1/admin/orders/}\newline\texttt{\{orderId\}/status} & UC9 & Admin & \texttt{orders}: Advance status forward (\texttt{PENDING} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}). \\
+\hline
 \texttt{POST} & \texttt{/api/v1/admin/orders/}\newline\texttt{\{orderId\}/cancel} & UC9 & Admin & \texttt{orders}, \texttt{variants}: Administrative cancel if \texttt{PENDING} + atomic restock. \\
-\midrule
+\hline
 
-\multicolumn{5}{l}{\textbf{Module 8: System Observability}} \\
-\midrule
+\multicolumn{5}{|l|}{\textbf{Module 8: System Observability}} \\
+\hline
 \texttt{GET}  & \texttt{/health} & -- & Public & System liveness and container uptime check. \\
+\hline
 \texttt{GET}  & \texttt{/api/v1/health} & -- & Public & Readiness probe verifying live MongoDB replica set connectivity. \\
+\hline
 \end{xltabular}
 
 \subsection{Representative JSON Payloads}
@@ -292,21 +322,31 @@ Table~\ref{tab:error_mapping} maps standard HTTP status codes to system use case
 \small
 \caption{System Error Codes and HTTP Status Code Mapping Table}
 \label{tab:error_mapping}
-\begin{tabularx}{\textwidth}{l p{3.2cm} p{2.2cm} X}
-\toprule
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|l|p{3.2cm}|p{2.2cm}|X|}
+\hline
 \textbf{HTTP Status} & \textbf{Error Code} & \textbf{Use Cases} & \textbf{Semantic Constraint \& Condition} \\
-\midrule
+\hline
 \texttt{400 Bad Request} & \texttt{VALIDATION\_ERROR} & UC1, UC5, UC8 & Malformed email, password $< 8$ chars, negative price or invalid BSON ID. \\
+\hline
 \texttt{401 Unauthorized} & \texttt{UNAUTHORIZED} & UC4, UC5, UC6 & Missing, malformed, or expired JWT bearer token. \\
+\hline
 \texttt{402 Payment Required}& \texttt{PAYMENT\_FAILED} & UC5, UC10 & Mock payment simulation declined. No order created (C8). \\
+\hline
 \texttt{403 Forbidden} & \texttt{FORBIDDEN} & UC8, UC9 & Authenticated customer attempting administrative operations. \\
+\hline
 \texttt{404 Not Found} & \texttt{NOT\_FOUND} & UC3, UC6, UC8 & Requested product, variant, or order ID does not exist. \\
+\hline
 \texttt{409 Conflict} & \texttt{DUPLICATE\_EMAIL} & UC1 & Registration email already exists in system (C1). \\
+\hline
 \texttt{409 Conflict} & \texttt{INSUFFICIENT\_STOCK} & UC4, UC5, UC11 & Stock race or requested quantity exceeds variant inventory (C3, C5). \\
+\hline
 \texttt{409 Conflict} & \texttt{ORDER\_NOT\_CANCELLABLE}& UC6, UC9 & Cancellation requested on an order already in \texttt{SHIPPED} state (C9). \\
+\hline
 \texttt{422 Unprocessable} & \texttt{EMPTY\_CART} & UC5 & Checkout initiated with zero cart items. \\
+\hline
 \texttt{500 Internal Error} & \texttt{INTERNAL\_ERROR} & All & Unhandled database driver error or transaction abort. \\
-\bottomrule
+\hline
 \end{tabularx}
 \end{table}
 
