@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram name="Page-1" id="jPriPryU5pwbXSKJyxyw">
-    <mxGraphModel dx="1715" dy="937" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1829" dy="381" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -268,7 +268,7 @@
         <mxCell id="_lrH2TvlEgS12YDxuVHM-118" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;" value="email" vertex="1">
           <mxGeometry height="40" width="100" x="55" y="652.5" as="geometry" />
         </mxCell>
-        <mxCell id="_lrH2TvlEgS12YDxuVHM-119" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;" value="passwordhash" vertex="1">
+        <mxCell id="_lrH2TvlEgS12YDxuVHM-119" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;" value="passwordHash" vertex="1">
           <mxGeometry height="40" width="100" x="55" y="582.5" as="geometry" />
         </mxCell>
         <mxCell id="_lrH2TvlEgS12YDxuVHM-120" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;" value="role" vertex="1">
@@ -553,6 +553,33 @@
           <mxGeometry height="50" relative="1" width="50" as="geometry">
             <mxPoint x="790" y="1020" as="sourcePoint" />
             <mxPoint x="840" y="970" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ctJCur4aqBPOasb_NPGU-1" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;" value="name" vertex="1">
+          <mxGeometry height="40" width="100" x="-120" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="ctJCur4aqBPOasb_NPGU-2" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;" value="phone" vertex="1">
+          <mxGeometry height="40" width="100" x="-120" y="985" as="geometry" />
+        </mxCell>
+        <mxCell id="ctJCur4aqBPOasb_NPGU-3" parent="1" style="ellipse;whiteSpace=wrap;html=1;align=center;" value="address" vertex="1">
+          <mxGeometry height="40" width="100" x="-120" y="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="ctJCur4aqBPOasb_NPGU-4" edge="1" parent="1" source="ctJCur4aqBPOasb_NPGU-1" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="_lrH2TvlEgS12YDxuVHM-83" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="1030" as="sourcePoint" />
+            <mxPoint x="420" y="1030" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ctJCur4aqBPOasb_NPGU-5" edge="1" parent="1" source="ctJCur4aqBPOasb_NPGU-2" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="_lrH2TvlEgS12YDxuVHM-83" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="1030" as="sourcePoint" />
+            <mxPoint x="420" y="1030" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ctJCur4aqBPOasb_NPGU-6" edge="1" parent="1" source="ctJCur4aqBPOasb_NPGU-3" style="endArrow=none;html=1;rounded=0;defaultLabelBackgroundColor=page;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="_lrH2TvlEgS12YDxuVHM-83" value="">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="1030" as="sourcePoint" />
+            <mxPoint x="420" y="1030" as="targetPoint" />
           </mxGeometry>
         </mxCell>
       </root>

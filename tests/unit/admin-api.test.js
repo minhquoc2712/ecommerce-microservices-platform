@@ -20,15 +20,26 @@ const jsonwebtoken = requireFromBackend("jsonwebtoken");
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || "test_secret";
 
-const { mountAdminRoutes, errorHandler } = require("../../backend/admin-routes");
-const { Product, Variant } = require("../../backend/catalog/models");
-const { Order, PaymentTransaction } = require("../../backend/orders-admin/models");
+// We test against the team's real models and our real routers.
+const { Product } = require("../../backend/catalog/models/Product");
+const { Variant } = require("../../backend/catalog/models/Variant");
+const { Order } = require("../../backend/orders/models/Order");
+const { PaymentTransaction } = require("../../backend/payment/models/PaymentTransaction");
+const { router: catalogRouter } = require("../../backend/catalog");
+const { router: ordersAdminRouter } = require("../../backend/orders-admin");
+const { errorHandler } = require("../../backend/common/http");
 
 const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/ecommerce_test";
 
 // Two sample tokens: one for an admin, one for a normal customer.
-const adminToken = jsonwebtoken.sign({ id: "admin1", role: "SELLER_ADMIN" }, process.env.JWT_SECRET);
-const customerToken = jsonwebtoken.sign({ id: "customer1", role: "CUSTOMER" }, process.env.JWT_SECRET);
+const adminToken = jsonwebtoken.sign(
+  { sub: "admin1", email: "admin@test.com", role: "SELLER_ADMIN" },
+  process.env.JWT_SECRET
+);
+const customerToken = jsonwebtoken.sign(
+  { sub: "customer1", email: "customer@test.com", role: "CUSTOMER" },
+  process.env.JWT_SECRET
+);
 
 let server;
 let serverUrl;
@@ -127,6 +138,7 @@ async function createOrderInDatabase(options) {
   if (paymentStatus) {
     await PaymentTransaction.create({
       orderId: order._id,
+      idempotencyKey: "test-key-" + String(order._id),
       amount: totalAmount,
       status: paymentStatus,
     });
@@ -146,7 +158,8 @@ before(async () => {
 
   const app = express();
   app.use(express.json());
-  mountAdminRoutes(app);
+  app.use("/api/v1", catalogRouter);
+  app.use("/api/v1", ordersAdminRouter);
   app.use(errorHandler);
 
   await new Promise(function (resolve) {

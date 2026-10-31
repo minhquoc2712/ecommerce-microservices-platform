@@ -2,8 +2,10 @@
 // Based on docs/task3/openapi-admin.yaml. Mounted under the /api/v1 path.
 
 const express = require("express");
-const { Order, PaymentTransaction } = require("./models");
-const { Variant } = require("../catalog/models");
+// Models are owned by the team and live in their own files; we reuse them instead of redefining them.
+const { Order } = require("../orders/models/Order");
+const { PaymentTransaction } = require("../payment/models/PaymentTransaction");
+const { Variant } = require("../catalog/models/Variant");
 const requireAdmin = require("../common/requireAdmin");
 const {
   ApiError,
@@ -245,7 +247,7 @@ router.patch("/admin/orders/:orderId/status", requireAdmin, async (request, resp
   // This way, if two admins click at the same time, only one succeeds.
   const updatedOrder = await Order.findOneAndUpdate(
     { _id: orderId, status: requiredCurrentStatus },
-    { $set: { status: newStatus } },
+    { $set: { status: newStatus, updatedAt: new Date() } },
     { returnDocument: "after" }
   );
   if (!updatedOrder) {
@@ -298,7 +300,7 @@ router.post("/admin/orders/:orderId/cancel", requireAdmin, async (request, respo
   }
   const cancelledOrder = await Order.findOneAndUpdate(
     { _id: orderId, status: "PENDING" },
-    { $set: { status: "CANCELLED", cancelReason: reasonToSave } },
+    { $set: { status: "CANCELLED", cancelReason: reasonToSave, updatedAt: new Date() } },
     { returnDocument: "after" }
   );
   if (!cancelledOrder) {
@@ -319,7 +321,7 @@ router.post("/admin/orders/:orderId/cancel", requireAdmin, async (request, respo
     await Variant.bulkWrite(stockUpdates);
   } catch (error) {
     // Putting the stock back failed: return the order to PENDING, then report the error.
-    await Order.updateOne({ _id: orderId }, { $set: { status: "PENDING", cancelReason: null } });
+    await Order.updateOne({ _id: orderId }, { $set: { status: "PENDING", cancelReason: null, updatedAt: new Date() } });
     throw error;
   }
 

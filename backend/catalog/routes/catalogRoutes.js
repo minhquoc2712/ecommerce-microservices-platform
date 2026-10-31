@@ -5,17 +5,19 @@
 // accidentally block public routes of other modules that share the same paths.
 
 const express = require("express");
-const { Product, Variant } = require("./models");
-const { Order } = require("../orders-admin/models");
-const requireAdmin = require("../common/requireAdmin");
+// Models are owned by the team and live in their own files; we reuse them instead of redefining them.
+const { Product } = require("../models/Product");
+const { Variant } = require("../models/Variant");
+const { Order } = require("../../orders/models/Order");
+const requireAdmin = require("../../common/requireAdmin");
 const {
   ApiError,
   checkId,
   convertDecimalToMoney,
   convertNumberToDecimal,
   createValidationError,
-} = require("../common/http");
-const validators = require("./validators");
+} = require("../../common/http");
+const validators = require("../validators");
 
 const router = express.Router();
 
