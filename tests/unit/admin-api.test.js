@@ -186,7 +186,7 @@ beforeEach(async () => {
 
 /* ---------- Authentication and authorization ---------- */
 
-test("Không có token thì 401, khách hàng (CUSTOMER) thì 403", async () => {
+test("Missing token returns 401, a CUSTOMER token returns 403", async () => {
   const noToken = await sendRequest("GET", "/admin/products", undefined, null);
   assert.equal(noToken.status, 401);
 
@@ -203,7 +203,7 @@ test("Không có token thì 401, khách hàng (CUSTOMER) thì 403", async () => 
 
 /* ---------- Products ---------- */
 
-test("Tạo sản phẩm kèm biến thể thì trả 201 và giá có dạng { amount, currency }", async () => {
+test("Creating a product with variants returns 201 and the price looks like { amount, currency }", async () => {
   const result = await sendRequest("POST", "/products", buildProductData());
 
   assert.equal(result.status, 201);
@@ -214,7 +214,7 @@ test("Tạo sản phẩm kèm biến thể thì trả 201 và giá có dạng { 
   assert.equal(result.body.variants[0].stock, 10);
 });
 
-test("Tạo sản phẩm với dữ liệu sai thì trả 400 kèm danh sách trường sai", async () => {
+test("Creating a product with invalid data returns 400 with the list of wrong fields", async () => {
   const wrongData = {
     name: "",
     category: "x",
@@ -236,7 +236,7 @@ test("Tạo sản phẩm với dữ liệu sai thì trả 400 kèm danh sách tr
   assert.ok(wrongFields.includes("variants[0].stock"));
 });
 
-test("SKU bị trùng thì trả 409 và không tạo sản phẩm thừa", async () => {
+test("A duplicate SKU returns 409 and does not leave an extra product behind", async () => {
   const first = await sendRequest("POST", "/products", buildProductData());
   assert.equal(first.status, 201);
 
@@ -254,7 +254,7 @@ test("SKU bị trùng thì trả 409 và không tạo sản phẩm thừa", asyn
   assert.equal(third.status, 409);
 });
 
-test("Danh sách sản phẩm: phân trang, tìm theo tên, lọc theo lưu trữ", async () => {
+test("Product list: paging, search by name, filter by archived", async () => {
   await sendRequest("POST", "/products", buildProductData({ name: "Red Shirt", variants: [] }));
   await sendRequest("POST", "/products", buildProductData({ name: "Blue Mouse", variants: [] }));
   const oldCap = await sendRequest("POST", "/products", buildProductData({ name: "Old Cap", variants: [] }));
@@ -286,7 +286,7 @@ test("Danh sách sản phẩm: phân trang, tìm theo tên, lọc theo lưu tr�
   assert.equal(wrongArchivedValue.status, 400);
 });
 
-test("Sửa sản phẩm: không được sửa giá/tồn kho, id sai hoặc không tồn tại thì báo lỗi", async () => {
+test("Updating a product: price and stock cannot be changed, an invalid or unknown id returns an error", async () => {
   const created = await sendRequest("POST", "/products", buildProductData());
   const productId = created.body.id;
 
@@ -312,7 +312,7 @@ test("Sửa sản phẩm: không được sửa giá/tồn kho, id sai hoặc kh
   assert.equal(invalidId.status, 400);
 });
 
-test("Xóa sản phẩm chưa từng được đặt thì trả 204 và xóa luôn các biến thể", async () => {
+test("Deleting a product that was never ordered returns 204 and deletes its variants too", async () => {
   const created = await sendRequest("POST", "/products", buildProductData());
 
   const deleted = await sendRequest("DELETE", "/products/" + created.body.id);
@@ -324,7 +324,7 @@ test("Xóa sản phẩm chưa từng được đặt thì trả 204 và xóa lu�
   assert.equal(deleteAgain.status, 404);
 });
 
-test("Xóa sản phẩm đã từng được đặt thì trả 200 và chỉ lưu trữ (không xóa)", async () => {
+test("Deleting a product that was ordered before returns 200 and only archives it", async () => {
   const created = await sendRequest("POST", "/products", buildProductData());
   const variantId = created.body.variants[0].id;
   await createOrderInDatabase({ variantId: variantId });
@@ -340,7 +340,7 @@ test("Xóa sản phẩm đã từng được đặt thì trả 200 và chỉ lư
 
 /* ---------- Variants and stock ---------- */
 
-test("Thêm, sửa, xóa biến thể", async () => {
+test("Adding, updating and deleting variants", async () => {
   const created = await sendRequest("POST", "/products", buildProductData());
   const productId = created.body.id;
 
@@ -387,7 +387,7 @@ test("Thêm, sửa, xóa biến thể", async () => {
   assert.equal(listAfterDelete.body.length, 1);
 });
 
-test("Xóa biến thể đã từng được đặt thì trả 200 và chỉ lưu trữ", async () => {
+test("Deleting a variant that was ordered before returns 200 and only archives it", async () => {
   const created = await sendRequest("POST", "/products", buildProductData());
   const variantId = created.body.variants[0].id;
   await createOrderInDatabase({ variantId: variantId });
@@ -397,7 +397,7 @@ test("Xóa biến thể đã từng được đặt thì trả 200 và chỉ lư
   assert.equal(result.body.isArchived, true);
 });
 
-test("Tồn kho: đặt số mới, cộng/trừ, không được âm, phải gửi đúng một trường", async () => {
+test("Stock: set a new number, add or subtract, never negative, exactly one field must be sent", async () => {
   const created = await sendRequest("POST", "/products", buildProductData());
   const variantId = created.body.variants[0].id;
   const stockUrl = "/products/" + created.body.id + "/variants/" + variantId + "/stock";
@@ -430,7 +430,7 @@ test("Tồn kho: đặt số mới, cộng/trừ, không được âm, phải g�
   assert.equal((await sendRequest("PATCH", missingUrl, { stock: 1 })).status, 404);
 });
 
-test("Nhiều request trừ kho cùng lúc không làm tồn kho bị âm", async () => {
+test("Many stock subtractions at the same time never make stock negative", async () => {
   const created = await sendRequest("POST", "/products", buildProductData());
   const variantId = created.body.variants[0].id;
   const stockUrl = "/products/" + created.body.id + "/variants/" + variantId + "/stock";
@@ -455,7 +455,7 @@ test("Nhiều request trừ kho cùng lúc không làm tồn kho bị âm", asyn
 
 /* ---------- Orders ---------- */
 
-test("Danh sách đơn: lọc theo trạng thái, theo ngày, phân trang, có trạng thái thanh toán", async () => {
+test("Order list: filter by status and date, paging, includes the payment status", async () => {
   const created = await sendRequest("POST", "/products", buildProductData());
   const variantId = created.body.variants[0].id;
 
@@ -500,7 +500,7 @@ test("Danh sách đơn: lọc theo trạng thái, theo ngày, phân trang, có t
   assert.equal(secondPage.body.items.length, 1);
 });
 
-test("Chi tiết đơn: có đơn giá và thành tiền từng món, id không tồn tại thì 404", async () => {
+test("Order detail: has unit price and line total for each item, an unknown id returns 404", async () => {
   const created = await sendRequest("POST", "/products", buildProductData());
   const order = await createOrderInDatabase({
     variantId: created.body.variants[0].id,
@@ -519,7 +519,7 @@ test("Chi tiết đơn: có đơn giá và thành tiền từng món, id không 
   assert.equal((await sendRequest("GET", "/admin/orders/zzz")).status, 400);
 });
 
-test("Giao hàng: cần thanh toán thành công, đi đúng thứ tự PENDING -> SHIPPED -> DELIVERED", async () => {
+test("Shipping: payment must succeed, statuses follow PENDING -> SHIPPED -> DELIVERED", async () => {
   const created = await sendRequest("POST", "/products", buildProductData());
   const variantId = created.body.variants[0].id;
 
@@ -557,7 +557,7 @@ test("Giao hàng: cần thanh toán thành công, đi đúng thứ tự PENDING 
   assert.equal(missingStatus.status, 400);
 });
 
-test("Hủy đơn PENDING: hoàn kho và lưu lý do; không hủy lại được, không hủy đơn đã giao", async () => {
+test("Cancelling a PENDING order: restores stock and saves the reason; it cannot be cancelled twice, and a delivered order cannot be cancelled", async () => {
   const created = await sendRequest("POST", "/products", buildProductData());
   const variantId = created.body.variants[0].id;
 
@@ -566,11 +566,11 @@ test("Hủy đơn PENDING: hoàn kho và lưu lý do; không hủy lại đượ
   const order = await createOrderInDatabase({ variantId: variantId, quantity: 2 });
 
   const cancelled = await sendRequest("POST", "/admin/orders/" + order._id + "/cancel", {
-    reason: "Khách đổi ý",
+    reason: "Customer changed their mind",
   });
   assert.equal(cancelled.status, 200);
   assert.equal(cancelled.body.status, "CANCELLED");
-  assert.equal(cancelled.body.cancelReason, "Khách đổi ý");
+  assert.equal(cancelled.body.cancelReason, "Customer changed their mind");
   const stockAfterCancel = await Variant.findById(variantId);
   assert.equal(stockAfterCancel.stock, 10); // the 2 items were put back
 
@@ -593,7 +593,7 @@ test("Hủy đơn PENDING: hoàn kho và lưu lý do; không hủy lại đượ
   assert.equal(wrongReason.status, 400);
 });
 
-test("Nhiều người hủy cùng một đơn cùng lúc thì chỉ hoàn kho một lần", async () => {
+test("Several people cancelling the same order at the same time restore stock only once", async () => {
   const created = await sendRequest("POST", "/products", buildProductData());
   const variantId = created.body.variants[0].id;
   await Variant.updateOne({ _id: variantId }, { stock: 0 });
@@ -616,7 +616,7 @@ test("Nhiều người hủy cùng một đơn cùng lúc thì chỉ hoàn kho m
   assert.equal(variantInDatabase.stock, 4); // the 4 items are put back only once
 });
 
-test("JSON gửi lên bị hỏng thì trả 400", async () => {
+test("Broken JSON in the request returns 400", async () => {
   const response = await fetch(serverUrl + "/api/v1/products", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + adminToken },
