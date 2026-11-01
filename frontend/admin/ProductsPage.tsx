@@ -89,11 +89,11 @@ function ProductForm(props: ProductFormProps) {
     props.onSave(changes)
   }
 
-  let title = 'Thêm sản phẩm'
+  let title = 'Add product'
   let descriptionHint = ''
   if (editing) {
-    title = 'Sửa sản phẩm'
-    descriptionHint = 'Để trống = giữ nguyên mô tả cũ'
+    title = 'Edit product'
+    descriptionHint = 'Leave empty to keep the current description'
   }
 
   return (
@@ -101,17 +101,17 @@ function ProductForm(props: ProductFormProps) {
       <h3>{title}</h3>
 
       <label>
-        Tên
+        Name
         <input required maxLength={200} value={name} onChange={(event) => setName(event.target.value)} />
       </label>
 
       <label>
-        Danh mục
+        Category
         <input required value={category} onChange={(event) => setCategory(event.target.value)} />
       </label>
 
       <label>
-        Mô tả
+        Description
         <textarea
           rows={3}
           value={description}
@@ -121,7 +121,7 @@ function ProductForm(props: ProductFormProps) {
       </label>
 
       <label>
-        Link ảnh
+        Image link
         <input
           type="url"
           placeholder="https://..."
@@ -132,10 +132,10 @@ function ProductForm(props: ProductFormProps) {
 
       <div className="adm-row">
         <button className="adm-btn primary" type="submit">
-          Lưu
+          Save
         </button>
         <button className="adm-btn" type="button" onClick={props.onCancel}>
-          Hủy
+          Cancel
         </button>
       </div>
     </form>
@@ -188,63 +188,63 @@ function VariantsPanel(props: VariantsPanelProps) {
       setNewAttributesText('')
       setNewPrice('')
       setNewStock('')
-    }, 'Đã thêm biến thể')
+    }, 'Variant added')
   }
 
   // Set the stock to a new number.
   async function handleSetStock(variant: Variant) {
-    const answer = prompt('Tồn kho mới cho ' + variant.sku + ':', String(variant.stock))
+    const answer = prompt('New stock for ' + variant.sku + ':', String(variant.stock))
     if (answer === null || answer.trim() === '') {
       return // the user pressed Cancel or left it empty
     }
     const newStockNumber = Number(answer)
     if (!Number.isInteger(newStockNumber) || newStockNumber < 0) {
-      props.showMessage('Tồn kho phải là số nguyên không âm', 'err')
+      props.showMessage('Stock must be a non-negative whole number', 'err')
       return
     }
     await runAction(
       () => api.updateStock(productId, variant.id, { stock: newStockNumber }),
-      'Đã cập nhật tồn kho',
+      'Stock updated',
     )
   }
 
   // Add or subtract stock. For example typing 20 adds 20, typing -5 subtracts 5.
   async function handleAdjustStock(variant: Variant) {
-    const answer = prompt('Cộng/trừ tồn kho cho ' + variant.sku + ' (ví dụ 20 hoặc -5):', '10')
+    const answer = prompt('Add or subtract stock for ' + variant.sku + ' (for example 20 or -5):', '10')
     if (answer === null || answer.trim() === '') {
       return
     }
     const adjustment = Number(answer)
     if (!Number.isInteger(adjustment) || adjustment === 0) {
-      props.showMessage('Hãy nhập số nguyên khác 0', 'err')
+      props.showMessage('Enter a whole number other than 0', 'err')
       return
     }
     await runAction(
       () => api.updateStock(productId, variant.id, { adjustment: adjustment }),
-      'Đã điều chỉnh tồn kho',
+      'Stock adjusted',
     )
   }
 
   async function handleToggleArchive(variant: Variant) {
     await runAction(
       () => api.updateVariant(productId, variant.id, { isArchived: !variant.isArchived }),
-      'Đã cập nhật biến thể',
+      'Variant updated',
     )
   }
 
   async function handleDeleteVariant(variant: Variant) {
-    const confirmed = confirm('Xóa biến thể ' + variant.sku + '?')
+    const confirmed = confirm('Delete variant ' + variant.sku + '?')
     if (!confirmed) {
       return
     }
-    await runAction(() => api.deleteVariant(productId, variant.id), 'Đã xóa biến thể')
+    await runAction(() => api.deleteVariant(productId, variant.id), 'Variant deleted')
   }
 
   return (
     <div className="adm-card">
-      <h3>Biến thể của "{props.product.name}"</h3>
+      <h3>Variants of "{props.product.name}"</h3>
 
-      {loading && <p className="adm-muted">Đang tải...</p>}
+      {loading && <p className="adm-muted">Loading...</p>}
       {error && <p className="adm-err">{error.message}</p>}
 
       {variants && (
@@ -252,10 +252,10 @@ function VariantsPanel(props: VariantsPanelProps) {
           <thead>
             <tr>
               <th>SKU</th>
-              <th>Thuộc tính</th>
-              <th>Giá</th>
-              <th>Tồn kho</th>
-              <th>Trạng thái</th>
+              <th>Attributes</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Status</th>
               <th></th>
             </tr>
           </thead>
@@ -266,19 +266,19 @@ function VariantsPanel(props: VariantsPanelProps) {
                 <td>{attributesToText(variant.attributes)}</td>
                 <td>{formatMoney(variant.price)}</td>
                 <td className={variant.stock === 0 ? 'adm-err' : ''}>{variant.stock}</td>
-                <td>{variant.isArchived ? 'Đã lưu trữ' : 'Đang bán'}</td>
+                <td>{variant.isArchived ? 'Archived' : 'On sale'}</td>
                 <td className="adm-actions">
                   <button className="adm-btn sm" onClick={() => handleSetStock(variant)}>
-                    Đặt kho
+                    Set stock
                   </button>
                   <button className="adm-btn sm" onClick={() => handleAdjustStock(variant)}>
                     +/- kho
                   </button>
                   <button className="adm-btn sm" onClick={() => handleToggleArchive(variant)}>
-                    {variant.isArchived ? 'Bỏ lưu trữ' : 'Lưu trữ'}
+                    {variant.isArchived ? 'Unarchive' : 'Archive'}
                   </button>
                   <button className="adm-btn sm danger" onClick={() => handleDeleteVariant(variant)}>
-                    Xóa
+                    Delete
                   </button>
                 </td>
               </tr>
@@ -286,7 +286,7 @@ function VariantsPanel(props: VariantsPanelProps) {
             {variants.length === 0 && (
               <tr>
                 <td colSpan={6} className="adm-muted">
-                  Chưa có biến thể.
+                  No variants yet.
                 </td>
               </tr>
             )}
@@ -307,7 +307,7 @@ function VariantsPanel(props: VariantsPanelProps) {
           type="number"
           min="0.01"
           step="0.01"
-          placeholder="Giá (USD)"
+          placeholder="Price (USD)"
           value={newPrice}
           onChange={(event) => setNewPrice(event.target.value)}
         />
@@ -316,12 +316,12 @@ function VariantsPanel(props: VariantsPanelProps) {
           type="number"
           min="0"
           step="1"
-          placeholder="Tồn kho"
+          placeholder="Stock"
           value={newStock}
           onChange={(event) => setNewStock(event.target.value)}
         />
         <button className="adm-btn primary" type="submit">
-          + Thêm biến thể
+          + Add variant
         </button>
       </form>
     </div>
@@ -376,7 +376,7 @@ export default function ProductsPage(props: ProductsPageProps) {
       } else if (formMode !== null) {
         await api.updateProduct(formMode.id, changes)
       }
-      props.showMessage('Đã lưu sản phẩm', 'ok')
+      props.showMessage('Product saved', 'ok')
       setFormMode(null)
       reload()
     } catch (saveError) {
@@ -395,14 +395,14 @@ export default function ProductsPage(props: ProductsPageProps) {
 
   async function handleDeleteProduct(product: ProductSummary) {
     const confirmed = confirm(
-      'Xóa "' + product.name + '"? Nếu sản phẩm đã được đặt hàng, hệ thống sẽ chuyển sang lưu trữ.',
+      'Delete "' + product.name + '"? If the product has been ordered, it will be archived instead.',
     )
     if (!confirmed) {
       return
     }
     try {
       await api.deleteProduct(product.id)
-      props.showMessage('Đã xóa / lưu trữ sản phẩm', 'ok')
+      props.showMessage('Product deleted or archived', 'ok')
       setProductWithOpenVariants(null)
       reload()
     } catch (deleteError) {
@@ -449,17 +449,17 @@ export default function ProductsPage(props: ProductsPageProps) {
       {/* Search bar and filters */}
       <div className="adm-row wrap">
         <input
-          placeholder="Tìm theo tên..."
+          placeholder="Search by name..."
           value={searchText}
           onChange={(event) => handleSearchChange(event.target.value)}
         />
         <select value={archivedFilter} onChange={(event) => handleFilterChange(event.target.value)}>
-          <option value="">Tất cả</option>
-          <option value="false">Đang bán</option>
-          <option value="true">Đã lưu trữ</option>
+          <option value="">All</option>
+          <option value="false">On sale</option>
+          <option value="true">Archived</option>
         </select>
         <button className="adm-btn primary" onClick={() => setFormMode('new')}>
-          + Thêm sản phẩm
+          + Add product
         </button>
       </div>
 
@@ -467,7 +467,7 @@ export default function ProductsPage(props: ProductsPageProps) {
 
       {/* Product list table */}
       <div className="adm-card">
-        {loading && <p className="adm-muted">Đang tải...</p>}
+        {loading && <p className="adm-muted">Loading...</p>}
         {error && <p className="adm-err">{error.message}</p>}
 
         {data && (
@@ -475,9 +475,9 @@ export default function ProductsPage(props: ProductsPageProps) {
             <table className="adm-table">
               <thead>
                 <tr>
-                  <th>Tên</th>
-                  <th>Danh mục</th>
-                  <th>Trạng thái</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Status</th>
                   <th></th>
                 </tr>
               </thead>
@@ -488,21 +488,21 @@ export default function ProductsPage(props: ProductsPageProps) {
                     <td>{product.category}</td>
                     <td>
                       <span className={product.isArchived ? 'adm-badge gray' : 'adm-badge green'}>
-                        {product.isArchived ? 'Đã lưu trữ' : 'Đang bán'}
+                        {product.isArchived ? 'Archived' : 'On sale'}
                       </span>
                     </td>
                     <td className="adm-actions">
                       <button className="adm-btn sm" onClick={() => handleToggleVariants(product)}>
-                        Biến thể
+                        Variants
                       </button>
                       <button className="adm-btn sm" onClick={() => setFormMode(product)}>
-                        Sửa
+                        Edit
                       </button>
                       <button className="adm-btn sm" onClick={() => handleToggleArchive(product)}>
-                        {product.isArchived ? 'Bỏ lưu trữ' : 'Lưu trữ'}
+                        {product.isArchived ? 'Unarchive' : 'Archive'}
                       </button>
                       <button className="adm-btn sm danger" onClick={() => handleDeleteProduct(product)}>
-                        Xóa
+                        Delete
                       </button>
                     </td>
                   </tr>
@@ -510,7 +510,7 @@ export default function ProductsPage(props: ProductsPageProps) {
                 {data.items.length === 0 && (
                   <tr>
                     <td colSpan={4} className="adm-muted">
-                      Không có sản phẩm.
+                      No products found.
                     </td>
                   </tr>
                 )}
@@ -520,17 +520,17 @@ export default function ProductsPage(props: ProductsPageProps) {
             {/* Page buttons */}
             <div className="adm-row">
               <button className="adm-btn sm" disabled={currentPage <= 1} onClick={() => setCurrentPage(currentPage - 1)}>
-                Trước
+                Previous
               </button>
               <span className="adm-muted">
-                Trang {currentPage}/{totalPages} ({data.total} sản phẩm)
+                Page {currentPage}/{totalPages} ({data.total} products)
               </span>
               <button
                 className="adm-btn sm"
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage(currentPage + 1)}
               >
-                Sau
+                Next
               </button>
             </div>
           </>

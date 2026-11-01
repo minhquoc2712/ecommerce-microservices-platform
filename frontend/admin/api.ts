@@ -46,7 +46,7 @@ export function getErrorMessage(error: unknown): string {
   if (typeof error === 'object' && error !== null && 'message' in error) {
     return String((error as ApiError).message)
   }
-  return 'Đã xảy ra lỗi'
+  return 'Something went wrong'
 }
 
 /* ---------- List of API functions ---------- */
@@ -127,7 +127,7 @@ async function sendRequest<ResultType>(
   try {
     response = await fetch(API_BASE_URL + path, { method: method, headers: headers, body: bodyText })
   } catch {
-    const networkError: ApiError = { code: 'NETWORK', message: 'Không kết nối được máy chủ.' }
+    const networkError: ApiError = { code: 'NETWORK', message: 'Cannot connect to the server.' }
     throw networkError
   }
 
@@ -138,7 +138,7 @@ async function sendRequest<ResultType>(
     if (data !== null) {
       throw data
     }
-    const httpError: ApiError = { code: 'HTTP_' + response.status, message: 'Lỗi ' + response.status }
+    const httpError: ApiError = { code: 'HTTP_' + response.status, message: 'Error ' + response.status }
     throw httpError
   }
   return data as ResultType
@@ -207,7 +207,7 @@ function makeNewId(prefix: string): string {
 
 const mockProducts: Product[] = [
   { id: 'p1', name: 'Classic Cotton T-Shirt', category: 'Clothing', description: '100% cotton.', images: [], isArchived: false },
-  { id: 'p2', name: 'Wireless Mouse', category: 'Electronics', description: 'Chuột không dây 2.4GHz.', images: [], isArchived: false },
+  { id: 'p2', name: 'Wireless Mouse', category: 'Electronics', description: 'Wireless mouse, 2.4GHz.', images: [], isArchived: false },
 ]
 
 let mockVariants: Variant[] = [
@@ -220,7 +220,7 @@ const mockOrders: OrderDetail[] = [
   {
     id: 'o1', userId: 'u1', status: 'PENDING', paymentStatus: 'SUCCESS', totalAmount: makeMoney(41.49),
     createdAt: '2026-10-28T09:12:00Z',
-    deliveryInfo: { name: 'Nguyễn Văn A', phone: '0901234567', address: '12 Lê Lợi, Q1, HCM' },
+    deliveryInfo: { name: 'Nguyen Van A', phone: '0901234567', address: '12 Le Loi St, District 1, HCMC' },
     items: [
       { variantId: 'v1', productName: 'Classic Cotton T-Shirt', sku: 'TSHIRT-M-BLK', attributes: { size: 'M', color: 'Black' }, quantity: 1, unitPrice: makeMoney(19.99), lineTotal: makeMoney(19.99) },
       { variantId: 'v2', productName: 'Classic Cotton T-Shirt', sku: 'TSHIRT-L-WHT', attributes: { size: 'L', color: 'White' }, quantity: 1, unitPrice: makeMoney(21.5), lineTotal: makeMoney(21.5) },
@@ -229,7 +229,7 @@ const mockOrders: OrderDetail[] = [
   {
     id: 'o2', userId: 'u2', status: 'PENDING', paymentStatus: 'FAILED', totalAmount: makeMoney(15),
     createdAt: '2026-10-29T14:30:00Z',
-    deliveryInfo: { name: 'Trần Thị B', phone: '0912345678', address: '5 Hai Bà Trưng, Q3, HCM' },
+    deliveryInfo: { name: 'Tran Thi B', phone: '0912345678', address: '5 Hai Ba Trung St, District 3, HCMC' },
     items: [
       { variantId: 'v3', productName: 'Wireless Mouse', sku: 'MOUSE-BLK', attributes: { color: 'Black' }, quantity: 1, unitPrice: makeMoney(15), lineTotal: makeMoney(15) },
     ],
@@ -237,7 +237,7 @@ const mockOrders: OrderDetail[] = [
   {
     id: 'o3', userId: 'u1', status: 'SHIPPED', paymentStatus: 'SUCCESS', totalAmount: makeMoney(30),
     createdAt: '2026-10-27T08:00:00Z',
-    deliveryInfo: { name: 'Nguyễn Văn A', phone: '0901234567', address: '12 Lê Lợi, Q1, HCM' },
+    deliveryInfo: { name: 'Nguyen Van A', phone: '0901234567', address: '12 Le Loi St, District 1, HCMC' },
     items: [
       { variantId: 'v3', productName: 'Wireless Mouse', sku: 'MOUSE-BLK', attributes: { color: 'Black' }, quantity: 2, unitPrice: makeMoney(15), lineTotal: makeMoney(30) },
     ],
@@ -323,7 +323,7 @@ const mockApi: Api = {
   updateProduct: (productId, changes) => {
     const product = mockProducts.find((item) => item.id === productId)
     if (!product) {
-      return failWith('NOT_FOUND', 'Không tìm thấy sản phẩm.')
+      return failWith('NOT_FOUND', 'Product not found.')
     }
     Object.assign(product, changes)
     return waitThenReturn(toProductSummary(product))
@@ -332,7 +332,7 @@ const mockApi: Api = {
   deleteProduct: (productId) => {
     const productIndex = mockProducts.findIndex((item) => item.id === productId)
     if (productIndex === -1) {
-      return failWith('NOT_FOUND', 'Không tìm thấy sản phẩm.')
+      return failWith('NOT_FOUND', 'Product not found.')
     }
 
     // Check whether the product has ever been ordered.
@@ -362,7 +362,7 @@ const mockApi: Api = {
   createVariant: (productId, newVariant) => {
     const skuAlreadyUsed = mockVariants.some((variant) => variant.sku === newVariant.sku)
     if (skuAlreadyUsed) {
-      return failWith('DUPLICATE_SKU', 'SKU ' + newVariant.sku + ' đã tồn tại.')
+      return failWith('DUPLICATE_SKU', 'SKU ' + newVariant.sku + ' already exists.')
     }
     const variant: Variant = {
       id: makeNewId('v'),
@@ -380,7 +380,7 @@ const mockApi: Api = {
   updateVariant: (_productId, variantId, changes) => {
     const variant = findMockVariant(variantId)
     if (!variant) {
-      return failWith('NOT_FOUND', 'Không tìm thấy biến thể.')
+      return failWith('NOT_FOUND', 'Variant not found.')
     }
     Object.assign(variant, changes)
     return waitThenReturn(variant)
@@ -395,7 +395,7 @@ const mockApi: Api = {
     // A "_" at the start of the name means this parameter is not used in mock mode.
     const variant = findMockVariant(variantId)
     if (!variant) {
-      return failWith('NOT_FOUND', 'Không tìm thấy biến thể.')
+      return failWith('NOT_FOUND', 'Variant not found.')
     }
 
     let newStock: number
@@ -405,7 +405,7 @@ const mockApi: Api = {
       newStock = variant.stock + change.adjustment // add/subtract
     }
     if (newStock < 0) {
-      return failWith('INSUFFICIENT_STOCK', 'Tồn kho không được âm.')
+      return failWith('INSUFFICIENT_STOCK', 'Stock cannot be negative.')
     }
     variant.stock = newStock
     return waitThenReturn(variant)
@@ -431,7 +431,7 @@ const mockApi: Api = {
   getOrder: (orderId) => {
     const order = findMockOrder(orderId)
     if (!order) {
-      return failWith('NOT_FOUND', 'Không tìm thấy đơn hàng.')
+      return failWith('NOT_FOUND', 'Order not found.')
     }
     return waitThenReturn(order)
   },
@@ -439,13 +439,13 @@ const mockApi: Api = {
   shipOrder: (orderId) => {
     const order = findMockOrder(orderId)
     if (!order) {
-      return failWith('NOT_FOUND', 'Không tìm thấy đơn hàng.')
+      return failWith('NOT_FOUND', 'Order not found.')
     }
     if (order.status !== 'PENDING') {
-      return failWith('INVALID_STATUS_TRANSITION', 'Không thể chuyển đơn từ ' + order.status + ' sang SHIPPED.')
+      return failWith('INVALID_STATUS_TRANSITION', 'Cannot change the order from ' + order.status + ' to SHIPPED.')
     }
     if (order.paymentStatus !== 'SUCCESS') {
-      return failWith('PAYMENT_NOT_CONFIRMED', 'Chỉ được giao hàng sau khi thanh toán thành công.')
+      return failWith('PAYMENT_NOT_CONFIRMED', 'An order can only be shipped after payment succeeds.')
     }
     order.status = 'SHIPPED'
     return waitThenReturn(order)
@@ -454,10 +454,10 @@ const mockApi: Api = {
   markOrderDelivered: (orderId) => {
     const order = findMockOrder(orderId)
     if (!order) {
-      return failWith('NOT_FOUND', 'Không tìm thấy đơn hàng.')
+      return failWith('NOT_FOUND', 'Order not found.')
     }
     if (order.status !== 'SHIPPED') {
-      return failWith('INVALID_STATUS_TRANSITION', 'Không thể chuyển đơn từ ' + order.status + ' sang DELIVERED.')
+      return failWith('INVALID_STATUS_TRANSITION', 'Cannot change the order from ' + order.status + ' to DELIVERED.')
     }
     order.status = 'DELIVERED'
     return waitThenReturn(order)
@@ -466,10 +466,10 @@ const mockApi: Api = {
   cancelOrder: (orderId, reason) => {
     const order = findMockOrder(orderId)
     if (!order) {
-      return failWith('NOT_FOUND', 'Không tìm thấy đơn hàng.')
+      return failWith('NOT_FOUND', 'Order not found.')
     }
     if (order.status !== 'PENDING') {
-      return failWith('ORDER_NOT_CANCELLABLE', 'Chỉ hủy được đơn đang PENDING.')
+      return failWith('ORDER_NOT_CANCELLABLE', 'Only PENDING orders can be cancelled.')
     }
     order.status = 'CANCELLED'
     order.cancelReason = reason || null

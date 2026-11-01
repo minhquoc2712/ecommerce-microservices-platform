@@ -24,7 +24,7 @@ function formatMoney(money: Money): string {
 }
 
 function formatDate(isoText: string): string {
-  return new Date(isoText).toLocaleString('vi-VN')
+  return new Date(isoText).toLocaleString('en-US')
 }
 
 /* ---------- 1. Details of one order ---------- */
@@ -52,30 +52,30 @@ function OrderDetailCard(props: OrderDetailCardProps) {
   }
 
   async function handleShip() {
-    await runAction(() => api.shipOrder(orderId), 'Đã chuyển sang SHIPPED')
+    await runAction(() => api.shipOrder(orderId), 'Order marked as SHIPPED')
   }
 
   async function handleMarkDelivered() {
-    await runAction(() => api.markOrderDelivered(orderId), 'Đã chuyển sang DELIVERED')
+    await runAction(() => api.markOrderDelivered(orderId), 'Order marked as DELIVERED')
   }
 
   async function handleCancel() {
-    const reason = prompt('Lý do hủy (có thể để trống):')
+    const reason = prompt('Cancellation reason (optional):')
     if (reason === null) {
       return // the user closed the dialog
     }
-    await runAction(() => api.cancelOrder(orderId, reason.trim()), 'Đã hủy đơn và hoàn kho')
+    await runAction(() => api.cancelOrder(orderId, reason.trim()), 'Order cancelled and stock restored')
   }
 
   if (loading) {
     return (
       <div className="adm-card">
-        <p className="adm-muted">Đang tải...</p>
+        <p className="adm-muted">Loading...</p>
       </div>
     )
   }
   if (error || !order) {
-    let errorText = 'Không tải được đơn hàng'
+    let errorText = 'Could not load the order'
     if (error) {
       errorText = error.message
     }
@@ -90,7 +90,7 @@ function OrderDetailCard(props: OrderDetailCardProps) {
   const canShip = order.status === 'PENDING' && order.paymentStatus === 'SUCCESS'
   let shipButtonHint = ''
   if (!canShip) {
-    shipButtonHint = 'Chỉ giao hàng khi thanh toán thành công'
+    shipButtonHint = 'Can only ship after payment succeeds'
   }
 
   let paymentText = '-'
@@ -100,31 +100,31 @@ function OrderDetailCard(props: OrderDetailCardProps) {
 
   return (
     <div className="adm-card">
-      <h3>Đơn {order.id}</h3>
+      <h3>Order {order.id}</h3>
 
       <p>
         <span className={'adm-badge ' + getBadgeColor(order.status)}>{order.status}</span>{' '}
-        <span className={'adm-badge ' + getBadgeColor(order.paymentStatus)}>Thanh toán: {paymentText}</span>
+        <span className={'adm-badge ' + getBadgeColor(order.paymentStatus)}>Payment: {paymentText}</span>
       </p>
       <p className="adm-muted">
-        Khách: {order.userId} · Tạo lúc {formatDate(order.createdAt)}
+        Customer: {order.userId} · Created {formatDate(order.createdAt)}
       </p>
 
       {order.deliveryInfo && (
         <p>
-          Giao đến: {order.deliveryInfo.name} · {order.deliveryInfo.phone} · {order.deliveryInfo.address}
+          Deliver to: {order.deliveryInfo.name} · {order.deliveryInfo.phone} · {order.deliveryInfo.address}
         </p>
       )}
-      {order.cancelReason && <p className="adm-err">Lý do hủy: {order.cancelReason}</p>}
+      {order.cancelReason && <p className="adm-err">Cancellation reason: {order.cancelReason}</p>}
 
       <table className="adm-table">
         <thead>
           <tr>
-            <th>Sản phẩm</th>
+            <th>Product</th>
             <th>SKU</th>
-            <th>SL</th>
-            <th>Đơn giá</th>
-            <th>Thành tiền</th>
+            <th>Qty</th>
+            <th>Unit price</th>
+            <th>Line total</th>
           </tr>
         </thead>
         <tbody>
@@ -141,7 +141,7 @@ function OrderDetailCard(props: OrderDetailCardProps) {
         <tfoot>
           <tr>
             <td colSpan={4}>
-              <b>Tổng</b>
+              <b>Total</b>
             </td>
             <td>
               <b>{formatMoney(order.totalAmount)}</b>
@@ -153,17 +153,17 @@ function OrderDetailCard(props: OrderDetailCardProps) {
       <div className="adm-row">
         {order.status === 'PENDING' && (
           <button className="adm-btn primary" disabled={!canShip} title={shipButtonHint} onClick={handleShip}>
-            Giao hàng
+            Ship order
           </button>
         )}
         {order.status === 'SHIPPED' && (
           <button className="adm-btn primary" onClick={handleMarkDelivered}>
-            Đã giao
+            Mark delivered
           </button>
         )}
         {order.status === 'PENDING' && (
           <button className="adm-btn danger" onClick={handleCancel}>
-            Hủy đơn
+            Cancel order
           </button>
         )}
       </div>
@@ -205,7 +205,7 @@ export default function OrdersPage(props: OrdersPageProps) {
       {/* Filter */}
       <div className="adm-row wrap">
         <select value={statusFilter} onChange={(event) => handleStatusFilterChange(event.target.value)}>
-          <option value="">Tất cả trạng thái</option>
+          <option value="">All statuses</option>
           {ALL_STATUSES.map((status) => (
             <option key={status} value={status}>
               {status}
@@ -213,13 +213,13 @@ export default function OrdersPage(props: OrdersPageProps) {
           ))}
         </select>
         <button className="adm-btn" onClick={reload}>
-          Tải lại
+          Reload
         </button>
       </div>
 
       {/* Order list table. Click a row to see its details. */}
       <div className="adm-card">
-        {loading && <p className="adm-muted">Đang tải...</p>}
+        {loading && <p className="adm-muted">Loading...</p>}
         {error && <p className="adm-err">{error.message}</p>}
 
         {data && (
@@ -227,12 +227,12 @@ export default function OrdersPage(props: OrdersPageProps) {
             <table className="adm-table">
               <thead>
                 <tr>
-                  <th>Mã đơn</th>
-                  <th>Khách</th>
-                  <th>Trạng thái</th>
-                  <th>Thanh toán</th>
-                  <th>Tổng</th>
-                  <th>Ngày tạo</th>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Status</th>
+                  <th>Payment</th>
+                  <th>Total</th>
+                  <th>Created</th>
                 </tr>
               </thead>
               <tbody>
@@ -264,7 +264,7 @@ export default function OrdersPage(props: OrdersPageProps) {
                 {data.items.length === 0 && (
                   <tr>
                     <td colSpan={6} className="adm-muted">
-                      Không có đơn hàng.
+                      No orders found.
                     </td>
                   </tr>
                 )}
@@ -273,17 +273,17 @@ export default function OrdersPage(props: OrdersPageProps) {
 
             <div className="adm-row">
               <button className="adm-btn sm" disabled={currentPage <= 1} onClick={() => setCurrentPage(currentPage - 1)}>
-                Trước
+                Previous
               </button>
               <span className="adm-muted">
-                Trang {currentPage}/{totalPages} ({data.total} đơn)
+                Page {currentPage}/{totalPages} ({data.total} orders)
               </span>
               <button
                 className="adm-btn sm"
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage(currentPage + 1)}
               >
-                Sau
+                Next
               </button>
             </div>
           </>

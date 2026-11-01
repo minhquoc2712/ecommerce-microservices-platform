@@ -34,7 +34,7 @@ function LoginForm(props: LoginFormProps) {
 
   return (
     <form className="adm-card adm-form adm-login" onSubmit={handleSubmit}>
-      <h2>Đăng nhập Seller/Admin</h2>
+      <h2>Seller/Admin login</h2>
 
       <label>
         Email
@@ -42,14 +42,14 @@ function LoginForm(props: LoginFormProps) {
       </label>
 
       <label>
-        Mật khẩu
+        Password
         <input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} />
       </label>
 
       {errorMessage !== '' && <p className="adm-err">{errorMessage}</p>}
 
       <button className="adm-btn primary" type="submit">
-        Đăng nhập
+        Log in
       </button>
     </form>
   )
@@ -96,8 +96,8 @@ export default function AdminApp() {
   return (
     <div className="adm">
       <header className="adm-head">
-        <h1>Quản trị cửa hàng</h1>
-        {isMockMode && <span className="adm-badge amber">DỮ LIỆU GIẢ</span>}
+        <h1>Store administration</h1>
+        {isMockMode && <span className="adm-badge amber">MOCK DATA</span>}
 
         {isLoggedIn && (
           <>
@@ -106,17 +106,17 @@ export default function AdminApp() {
                 className={currentTab === 'products' ? 'active' : ''}
                 onClick={() => setCurrentTab('products')}
               >
-                Sản phẩm
+                Products
               </button>
               <button
                 className={currentTab === 'orders' ? 'active' : ''}
                 onClick={() => setCurrentTab('orders')}
               >
-                Đơn hàng
+                Orders
               </button>
             </nav>
             <button className="adm-btn sm" onClick={handleLogout}>
-              Đăng xuất
+              Log out
             </button>
           </>
         )}
