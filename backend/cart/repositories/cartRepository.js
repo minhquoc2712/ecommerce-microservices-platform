@@ -1,5 +1,6 @@
 'use strict';
 
+const mongoose = require('mongoose');
 const { Cart } = require('../models/Cart');
 
 async function findByUserId(userId) {
@@ -20,11 +21,21 @@ async function getOrCreateCart(userId) {
   return cart;
 }
 
-async function clearCart(userId, options = {}) {
+async function saveItems(userId, items, totalAmount = 0) {
+  const decimalTotal = mongoose.Types.Decimal128.fromString(Number(totalAmount || 0).toFixed(2));
   return Cart.findOneAndUpdate(
     { userId },
-    { $set: { items: [], totalAmount: 0 } },
-    { new: true, ...options }
+    { $set: { items, totalAmount: decimalTotal } },
+    { upsert: true, returnDocument: 'after' }
+  );
+}
+
+async function clearCart(userId, options = {}) {
+  const decimalZero = mongoose.Types.Decimal128.fromString('0.00');
+  return Cart.findOneAndUpdate(
+    { userId },
+    { $set: { items: [], totalAmount: decimalZero } },
+    { returnDocument: 'after', ...options }
   );
 }
 
@@ -32,5 +43,6 @@ module.exports = {
   findByUserId,
   findById,
   getOrCreateCart,
+  saveItems,
   clearCart,
 };

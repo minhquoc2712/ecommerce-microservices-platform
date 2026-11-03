@@ -1,7 +1,9 @@
 'use strict';
 
-const orderRoutes = require('./routes/orderRoutes');
+const { customerOrderRouter, adminOrderRouter } = require('./routes/orderRoutes');
 
 module.exports = {
-    router: orderRoutes
+  router: customerOrderRouter,
+  customerOrderRouter,
+  adminOrderRouter,
 };

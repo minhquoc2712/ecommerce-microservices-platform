@@ -57,7 +57,9 @@ jobs:
       # Chi chay khi da co file test trong tests/unit/ (Node built-in test runner)
       - name: Run unit tests
         if: hashFiles('tests/unit/**') != ''
-        run: node --test "tests/unit/**/*.test.js"
+        run: |
+          node --test "backend/tests/unit/**/*.test.js"
+          node --test "tests/unit/**/*.test.js"
 
   e2e:
     name: E2E tests
