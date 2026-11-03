@@ -1,8 +1,28 @@
-// Base URL: đổi trong frontend/.env (VITE_API_URL) nếu backend khác.
-// Kiểm tra lại với servers: trong openapi-catalog-read.yaml (/api hay /api/v1).
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api/v1';
+const BASE_URL = import.meta.env.VITE_API_URL ?? '/api/v1';
 
-export const getToken = () => localStorage.getItem('token');
+const TOKEN_KEY = 'token';
+const USER_KEY = 'ecomut_user';
+
+export const getToken = () => localStorage.getItem(TOKEN_KEY);
+
+export const getStoredUser = () => {
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+export const saveSession = (token, user) => {
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+};
+
+export const clearSession = () => {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+};
 
 export class ApiError extends Error {
   constructor(status, code, message, details) {
@@ -14,22 +34,37 @@ export class ApiError extends Error {
 }
 
 export async function api(path, { method = 'GET', body, params } = {}) {
-  const url = new URL(BASE_URL + path);
+  const url = new URL(BASE_URL + path, window.location.origin);
   if (params) {
     Object.entries(params).forEach(([k, v]) => {
-      if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
+      if (v !== undefined && v !== null && v !== '') {
+        url.searchParams.set(k, String(v));
+      }
     });
   }
+
   const headers = { 'Content-Type': 'application/json' };
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  const res = await fetch(url, {
+    method,
+    headers,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  });
+
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
+
   if (!res.ok) {
-    const e = data.error ?? {};
-    throw new ApiError(res.status, e.code ?? 'ERROR', e.message ?? 'Có lỗi xảy ra', e.details);
+    const e = data?.error && typeof data.error === 'object' ? data.error : data;
+    throw new ApiError(
+      res.status,
+      e?.code ?? 'ERROR',
+      e?.message ?? 'Something went wrong. Please try again.',
+      Array.isArray(e?.details) ? e.details : undefined
+    );
   }
+
   return data;
 }

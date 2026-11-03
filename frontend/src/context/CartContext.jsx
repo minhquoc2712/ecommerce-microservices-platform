@@ -1,44 +1,69 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import * as shop from '../api/shop';
-import { getToken } from '../api/client';
+import { useAuth } from './useAuth';
+import { CartContext } from './useCart';
 
-const CartContext = createContext(null);
-export const useCart = () => useContext(CartContext);
-
-const EMPTY = { items: [], totalAmount: 0 };
+const EMPTY = { items: [], totalAmount: { amount: 0, currency: 'USD' } };
 
 export function CartProvider({ children }) {
+  const { token } = useAuth();
   const [cart, setCart] = useState(EMPTY);
   const [loading, setLoading] = useState(false);
 
   const refresh = useCallback(async () => {
-    if (!getToken()) return setCart(EMPTY);
+    if (!token) {
+      setCart(EMPTY);
+      return EMPTY;
+    }
     setLoading(true);
     try {
-      setCart(await shop.getCart());
+      const next = await shop.getCart();
+      setCart(next);
+      return next;
     } catch {
       setCart(EMPTY);
+      return EMPTY;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [token]);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => {
+    let alive = true;
+    if (!token) return undefined;
+    shop
+      .getCart()
+      .then((next) => {
+        if (alive) setCart(next);
+      })
+      .catch(() => {
+        if (alive) setCart(EMPTY);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [token]);
 
-  // Mỗi thao tác thường trả về cart mới (sequence diagram 2.16); nếu không thì tải lại.
+  const effectiveCart = token ? cart : EMPTY;
+
   const apply = async (promise) => {
     const res = await promise;
-    if (res?.items) setCart(res); else await refresh();
+    if (res?.items) {
+      setCart(res);
+      return res;
+    }
+    return refresh();
   };
 
   const value = {
-    cart,
+    cart: effectiveCart,
     loading,
-    count: (cart.items ?? []).reduce((s, i) => s + Number(i.quantity ?? 0), 0),
+    count: (effectiveCart.items ?? []).reduce((s, i) => s + Number(i.quantity ?? 0), 0),
     refresh,
     add: (variantId, qty) => apply(shop.addToCart(variantId, qty)),
     setQty: (variantId, qty) => apply(shop.setCartQty(variantId, qty)),
     remove: (variantId) => apply(shop.removeCartItem(variantId)),
   };
+
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
