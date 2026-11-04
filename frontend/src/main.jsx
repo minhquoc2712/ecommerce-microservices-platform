@@ -1,11 +1,27 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
-import AdminApp from '../admin/AdminApp'
+import { StrictMode, useSyncExternalStore } from 'react';
+import { createRoot } from 'react-dom/client';
+import AdminApp from '../admin/AdminApp';
+import App from './App.jsx';
+import './index.css';
 
-const isAdmin = window.location.hash.startsWith('#/admin')
+function subscribeHash(callback) {
+  window.addEventListener('hashchange', callback);
+  return () => window.removeEventListener('hashchange', callback);
+}
+
+function getHashSnapshot() {
+  return window.location.hash;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+function RootApp() {
+  const hash = useSyncExternalStore(subscribeHash, getHashSnapshot);
+  const isAdmin = hash.startsWith('#/admin');
+  return isAdmin ? <AdminApp /> : <App />;
+}
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>{isAdmin ? <AdminApp /> : <App />}</StrictMode>,
-)
+  <StrictMode>
+    <RootApp />
+  </StrictMode>
+);

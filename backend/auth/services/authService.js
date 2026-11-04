@@ -150,4 +150,20 @@ async function login({ email, password }) {
   return { user: _toPublicUser(user), token };
 }
 
-module.exports = { register, login };
+/**
+ * Retrieve the public profile of the currently authenticated user.
+ *
+ * @param {string} userId
+ * @returns {Promise<{ user: { id: string, email: string, role?: string } }>}
+ */
+async function getProfile(userId) {
+  const user = await userRepository.findById(userId);
+  if (!user) {
+    const err = new Error('User account not found.');
+    err.code = 'UNAUTHORIZED';
+    throw err;
+  }
+  return { user: _toPublicUser(user) };
+}
+
+module.exports = { register, login, getProfile };

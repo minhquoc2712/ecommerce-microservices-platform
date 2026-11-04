@@ -1,0 +1,48 @@
+import { api } from './client';
+
+// UC1: Authentication & Session Management
+export const loginUser = ({ email, password }) =>
+  api('/auth/login', { method: 'POST', body: { email, password } });
+
+export const registerUser = ({ email, password, confirmPassword }) =>
+  api('/auth/register', { method: 'POST', body: { email, password, confirmPassword } });
+
+export const getCurrentUser = () => api('/auth/me');
+
+export const logoutUser = () =>
+  api('/auth/logout', { method: 'POST' }).catch(() => null);
+
+// UC2, UC3: Public Product Catalog
+export const listProducts = ({ q, category, sort, page = 1, limit = 6 } = {}) =>
+  api('/products', { params: { q, category, sort, page, limit } });
+
+export const getProduct = (id) => api(`/products/${id}`);
+
+export const listCategories = () => api('/categories');
+
+// UC4: Shopping Cart Operations
+export const getCart = () => api('/cart');
+
+export const addToCart = (variantId, quantity) =>
+  api('/cart/items', { method: 'POST', body: { variantId, quantity } });
+
+export const setCartQty = (variantId, quantity) =>
+  api(`/cart/items/${variantId}`, { method: 'PATCH', body: { quantity } });
+
+export const removeCartItem = (variantId) =>
+  api(`/cart/items/${variantId}`, { method: 'DELETE' });
+
+// UC5: Order Checkout & Mock Payment
+export const checkoutOrder = ({ items, shippingAddress, paymentMethod = 'MOCK_GATEWAY', paymentInfo }) =>
+  api('/checkout', {
+    method: 'POST',
+    body: { items, shippingAddress, paymentMethod, paymentInfo },
+  });
+
+// UC6, UC11: Customer Order History & Cancellation
+export const listOrders = (params = {}) => api('/orders', { params });
+
+export const getOrder = (id) => api(`/orders/${id}`);
+
+export const cancelOrder = (id, reason) =>
+  api(`/orders/${id}/cancel`, { method: 'POST', body: reason ? { reason } : {} });

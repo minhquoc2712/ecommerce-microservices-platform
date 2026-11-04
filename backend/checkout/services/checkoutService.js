@@ -141,7 +141,7 @@ async function _buildOrderItems(items) {
 /**
  * Validate and place a customer's order using fresh catalog prices and inventory.
  */
-async function checkout(userId, { items, shippingAddress, paymentMethod }) {
+async function checkout(userId, { items, shippingAddress, paymentMethod, paymentInfo }) {
   _validateRequest({ items, shippingAddress, paymentMethod });
   const normalizedItems = _normalizeItems(items);
   const { orderItems, totalCents } = await _buildOrderItems(normalizedItems);
@@ -183,6 +183,7 @@ async function checkout(userId, { items, shippingAddress, paymentMethod }) {
         idempotencyKey: `checkout:${order._id.toString()}`,
         orderId: order._id.toString(),
         paymentMethod,
+        paymentInfo: paymentInfo && typeof paymentInfo === 'object' ? paymentInfo : {},
       });
       paymentStatus = payment.status;
       transactionId = payment.transactionId;

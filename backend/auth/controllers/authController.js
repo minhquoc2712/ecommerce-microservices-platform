@@ -99,4 +99,33 @@ async function login(req, res) {
   }
 }
 
-module.exports = { register, login };
+/**
+ * GET /api/v1/auth/me
+ * Return the currently authenticated user's profile.
+ */
+async function me(req, res) {
+  const requestId = randomUUID();
+  try {
+    const result = await authService.getProfile(req.user.id);
+    return res.status(200).json(result);
+  } catch (err) {
+    const code = err.code || 'INTERNAL_SERVER_ERROR';
+    const status = _statusForCode(code);
+    if (status === 500) {
+      console.error('[authController.me]', err);
+    }
+    return res
+      .status(status)
+      .json(_errorBody(code, err.message, undefined, requestId));
+  }
+}
+
+/**
+ * POST /api/v1/auth/logout
+ * Stateless JWT session clearance acknowledgement.
+ */
+function logout(_req, res) {
+  return res.status(200).json({ message: 'Logged out successfully.' });
+}
+
+module.exports = { register, login, me, logout };

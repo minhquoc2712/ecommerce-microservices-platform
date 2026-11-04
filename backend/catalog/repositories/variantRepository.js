@@ -12,6 +12,26 @@ async function findByIds(ids) {
   return Variant.find({ _id: { $in: ids } }).lean();
 }
 
+async function findActiveByProductIds(productIds) {
+  if (!productIds || productIds.length === 0) return [];
+  return Variant.find({
+    productId: { $in: productIds },
+    isArchived: false,
+  })
+    .sort({ _id: 1 })
+    .lean();
+}
+
+async function findActiveByProductId(productId) {
+  if (!productId) return [];
+  return Variant.find({
+    productId,
+    isArchived: false,
+  })
+    .sort({ _id: 1 })
+    .lean();
+}
+
 async function findBySku(sku) {
   if (!sku) return null;
   return Variant.findOne({ sku }).lean();
@@ -62,6 +82,8 @@ async function restoreStock(variantId, quantity, options = {}) {
 module.exports = {
   findById,
   findByIds,
+  findActiveByProductIds,
+  findActiveByProductId,
   findBySku,
   create,
   deductStock,

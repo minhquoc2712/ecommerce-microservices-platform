@@ -24,21 +24,41 @@ import type {
   VariantChanges,
 } from './types'
 
-const API_BASE_URL = '/api/v1'
+const API_BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) || '/api/v1'
+const ADMIN_TOKEN_KEY = 'ecomut_admin_token'
+
+function isSellerAdminJwt(jwtToken: string | null): boolean {
+  if (!jwtToken) return false
+  try {
+    const parts = jwtToken.split('.')
+    if (parts.length < 2) return true // mock token fallback
+    const payload = JSON.parse(atob(parts[1])) as { role?: string }
+    return payload.role === 'SELLER_ADMIN'
+  } catch {
+    return true
+  }
+}
 const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK === 'true'
 
 /* ---------- Login token (stored in the browser) ---------- */
 
 export function getToken(): string | null {
-  return localStorage.getItem('token')
+  const dedicated = localStorage.getItem(ADMIN_TOKEN_KEY)
+  if (dedicated) return dedicated
+  const shared = localStorage.getItem('token')
+  return isSellerAdminJwt(shared) ? shared : null
 }
 
 export function saveToken(token: string): void {
-  localStorage.setItem('token', token)
+  localStorage.setItem(ADMIN_TOKEN_KEY, token)
 }
 
 export function removeToken(): void {
-  localStorage.removeItem('token')
+  localStorage.removeItem(ADMIN_TOKEN_KEY)
+  if (isSellerAdminJwt(localStorage.getItem('token'))) {
+    localStorage.removeItem('token')
+    localStorage.removeItem('ecomut_user')
+  }
 }
 
 // Get the text of an error to show to the user. The error we receive can have several shapes, so we check it.

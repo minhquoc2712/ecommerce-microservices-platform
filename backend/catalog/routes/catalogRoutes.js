@@ -18,6 +18,7 @@ const {
   createValidationError,
 } = require("../../common/http");
 const validators = require("../validators");
+const catalogReadService = require("../services/catalogReadService");
 
 const router = express.Router();
 
@@ -101,6 +102,23 @@ async function hasBeenOrdered(variantIds) {
   }
   return false;
 }
+
+/* ---------- Public Storefront Catalog Routes (UC2, UC3) ---------- */
+
+router.get("/products", async (request, response) => {
+  const result = await catalogReadService.listPublicProducts(request.query);
+  response.json(result);
+});
+
+router.get("/products/:productId", async (request, response) => {
+  const result = await catalogReadService.getPublicProductById(request.params.productId);
+  response.json(result);
+});
+
+router.get("/categories", async (request, response) => {
+  const result = await catalogReadService.listCategories();
+  response.json(result);
+});
 
 /* ---------- Products ---------- */
 

@@ -1,5 +1,6 @@
-// Main component of the admin page: the login screen, the menu bar and two pages
-// (Products, Orders). Open this page at: http://localhost:5173/#/admin
+// Main component of the Seller/Admin portal: login screen, ecomut brand header,
+// sidebar navigation, and two management views (Products, Orders).
+// Open at: http://localhost:5173/#/admin
 
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -18,10 +19,11 @@ interface LoginFormProps {
 function LoginForm(props: LoginFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
 
   async function handleSubmit(event: FormEvent) {
-    event.preventDefault() // stop the browser from reloading the page
+    event.preventDefault()
 
     try {
       const result = await api.login({ email: email, password: password })
@@ -32,24 +34,73 @@ function LoginForm(props: LoginFormProps) {
     }
   }
 
+  function fillAdminDemo() {
+    setEmail('admin@shop.com')
+    setPassword('Password123!')
+    setErrorMessage('')
+  }
+
   return (
     <form className="adm-card adm-form adm-login" onSubmit={handleSubmit}>
-      <h2>Seller/Admin login</h2>
+      <div className="adm-login-brand">
+        <img src="/logo-icon.svg" alt="" className="adm-logo-img" />
+        <span className="adm-logo-word dark">ecomut</span>
+      </div>
+      <h2>Seller / Admin Login</h2>
 
       <label>
         Email
-        <input type="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+        <input
+          type="email"
+          required
+          placeholder="admin@shop.com"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
       </label>
 
       <label>
         Password
-        <input type="password" required value={password} onChange={(event) => setPassword(event.target.value)} />
+        <div className="adm-pwd-wrap">
+          <input
+            type={showPassword ? 'text' : 'password'}
+            required
+            placeholder="••••••••••••"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+          <button
+            type="button"
+            className="adm-eye-btn"
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            title={showPassword ? 'Hide password' : 'Show password'}
+            onClick={() => setShowPassword((prev) => !prev)}
+          >
+            {showPassword ? (
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94" />
+                <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19" />
+                <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            ) : (
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            )}
+          </button>
+        </div>
       </label>
 
       {errorMessage !== '' && <p className="adm-err">{errorMessage}</p>}
 
       <button className="adm-btn primary" type="submit">
         Log in
+      </button>
+
+      <button className="adm-btn sm" type="button" onClick={fillAdminDemo}>
+        Fill Demo Admin (admin@shop.com)
       </button>
     </form>
   )
@@ -65,14 +116,10 @@ interface ToastMessage {
 }
 
 export default function AdminApp() {
-  // Whether the user is logged in (having a token in the browser means logged in).
   const [isLoggedIn, setIsLoggedIn] = useState(Boolean(getToken()))
-  // Which tab is being viewed.
   const [currentTab, setCurrentTab] = useState<TabName>('products')
-  // Small message shown at the corner of the screen (null means hidden).
   const [toast, setToast] = useState<ToastMessage | null>(null)
 
-  // Show a message for 3.5 seconds, then hide it automatically. The child pages call this function.
   const showMessage: ShowMessage = (text, type) => {
     setToast({ text: text, type: type })
     setTimeout(() => setToast(null), 3500)
@@ -83,7 +130,10 @@ export default function AdminApp() {
     setIsLoggedIn(false)
   }
 
-  // Decide what to show as the main content.
+  function goToStorefront() {
+    window.location.hash = ''
+  }
+
   let mainContent
   if (!isLoggedIn) {
     mainContent = <LoginForm onLoginSuccess={() => setIsLoggedIn(true)} />
@@ -96,35 +146,54 @@ export default function AdminApp() {
   return (
     <div className="adm">
       <header className="adm-head">
-        <h1>Store administration</h1>
+        <div className="adm-brand">
+          <img src="/logo-icon.svg" alt="" className="adm-logo-img" />
+          <span className="adm-logo-word">ecomut</span>
+          <span className="adm-sub">Admin</span>
+        </div>
         {isMockMode && <span className="adm-badge amber">MOCK DATA</span>}
 
-        {isLoggedIn && (
-          <>
-            <nav>
-              <button
-                className={currentTab === 'products' ? 'active' : ''}
-                onClick={() => setCurrentTab('products')}
-              >
-                Products
+        <div className="adm-head-right">
+          <button className="adm-link-btn" type="button" onClick={goToStorefront}>
+            ← Storefront
+          </button>
+
+          {isLoggedIn && (
+            <>
+              <span className="adm-greeting">Hello, admin</span>
+              <button className="adm-link-btn" type="button" onClick={handleLogout}>
+                Log out
               </button>
-              <button
-                className={currentTab === 'orders' ? 'active' : ''}
-                onClick={() => setCurrentTab('orders')}
-              >
-                Orders
-              </button>
-            </nav>
-            <button className="adm-btn sm" onClick={handleLogout}>
-              Log out
-            </button>
-          </>
-        )}
+            </>
+          )}
+        </div>
       </header>
 
       {toast !== null && <div className={'adm-toast ' + toast.type}>{toast.text}</div>}
 
-      <main>{mainContent}</main>
+      {isLoggedIn ? (
+        <div className="adm-shell">
+          <aside className="adm-side">
+            <button
+              type="button"
+              className={currentTab === 'products' ? 'active' : ''}
+              onClick={() => setCurrentTab('products')}
+            >
+              Products
+            </button>
+            <button
+              type="button"
+              className={currentTab === 'orders' ? 'active' : ''}
+              onClick={() => setCurrentTab('orders')}
+            >
+              Orders
+            </button>
+          </aside>
+          <main>{mainContent}</main>
+        </div>
+      ) : (
+        <main>{mainContent}</main>
+      )}
     </div>
   )
 }
