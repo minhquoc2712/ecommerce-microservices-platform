@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <title>UC1 — Customer Login View (Error &amp; Password Toggle)</title>
+  <defs>
+      <linearGradient id="ecomutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#9B8AFB"/>
+        <stop offset="55%" stop-color="#7A5AF8"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#A48AFB"/>
+        <stop offset="50%" stop-color="#7A5AF8"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+        <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#1E1159" flood-opacity="0.06"/>
+      </filter>
+      <filter id="modalShadow" x="-8%" y="-8%" width="116%" height="120%">
+        <feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.22"/>
+      </filter>
+    </defs>
+  <rect id="Canvas_Background" x="0" y="0" width="1200" height="720" fill="#F6F6FA"/>
+  <g id="Hero_Split_Left">
+<rect id="Purple_Hero" x="0" y="0" width="525" height="720" fill="url(#heroGrad)"/>
+<g id="Logo_ecomut_192_220">
+<g transform="translate(192,220) scale(2.2)">
+        <path d="M2 6 H14 L18 14" fill="none" stroke="#9B8AFB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 14 H58 L52 44 H18 Z" fill="url(#ecomutGrad)"/>
+        <text x="35" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">e</text>
+        <circle cx="24" cy="52" r="5" fill="#F97316"/>
+        <circle cx="46" cy="52" r="5" fill="#F97316"/>
+      </g>
+<text x="262.4" y="404.8" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="70" font-weight="800" fill="#FFFFFF" text-anchor="middle" font-style="italic">ecomut</text>
+<text x="262.4" y="457.6" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="29" font-weight="500" fill="#FDBA74" text-anchor="middle">E-Commerce · HCMUT</text>
+</g>
+</g>
+  <g id="Login_Card_Right">
+<rect x="625" y="102" width="475" height="516" rx="16" ry="16" fill="#FFFFFF" stroke="#EAECF0" stroke-width="1" filter="url(#cardShadow)"/>
+<text x="862" y="165" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="32" font-weight="800" fill="#101828" text-anchor="middle">Log in</text>
+<rect x="648" y="194" width="430" height="50" rx="8" ry="8" fill="#FEF3F2" stroke="#FECDCA" stroke-width="1.2"/>
+<text x="664" y="225" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="500" fill="#B42318" text-anchor="start">Incorrect email or password!</text>
+<g id="Field_Email">
+<text x="648" y="284" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Email</text>
+<rect x="648" y="292" width="430" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
+<text x="662" y="322" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Alex123456@gmail.com</text>
+</g>
+<g id="Field_Password">
+<text x="648" y="388" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Password</text>
+<rect x="648" y="396" width="430" height="50" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
+<text x="662" y="426" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">••••••••••••</text>
+<path d="M1044 421 Q1054 413 1064 421 Q1054 429 1044 421 Z" fill="none" stroke="#667085" stroke-width="1.5"/>
+<circle cx="1054" cy="421" r="2.5" fill="#667085"/>
+</g>
+<g id="Btn_Login_Submit">
+<rect x="648" y="478" width="430" height="54" rx="8" ry="8" fill="#5227EB"/>
+<text x="863" y="510" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">Log in</text>
+</g>
+<text x="812" y="572" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#475467" text-anchor="middle">Don&apos;t have an account yet?</text>
+<text x="948" y="572" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#5227EB" text-anchor="start" text-decoration="underline">Sign up now</text>
+</g>
+</svg>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560">
+  <title>Screen A6 — Cancel Order Dialog &amp; Concurrent Conflict Alert (UC9, UC11)</title>
+  <defs>
+      <linearGradient id="ecomutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#9B8AFB"/>
+        <stop offset="55%" stop-color="#7A5AF8"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#A48AFB"/>
+        <stop offset="50%" stop-color="#7A5AF8"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+        <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#1E1159" flood-opacity="0.06"/>
+      </filter>
+      <filter id="modalShadow" x="-8%" y="-8%" width="116%" height="120%">
+        <feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.22"/>
+      </filter>
+    </defs>
+  <rect id="Canvas_Background" x="0" y="0" width="1200" height="560" fill="#F6F6FA"/>
+  <text x="36" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1D4ED8" text-anchor="start">Screen A6 – Cancel Order &amp; Error Message (UC9, UC11)</text>
+  <text x="36" y="54" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">Cancellation dialog with automatic restock; error message when status changed concurrently</text>
+  <rect x="36" y="68" width="1128" height="460" fill="#FFFFFF" stroke="#111827" stroke-width="1.5"/>
+  <rect x="36" y="68" width="1128" height="34" fill="#E5E7EB" stroke="#111827" stroke-width="1.2"/>
+  <text x="48" y="90" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#111827" text-anchor="start">≡ Store Admin</text>
+  <text x="1150" y="90" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#111827" text-anchor="end">Hello, seller01 | Log out</text>
+  <rect x="36" y="102" width="148" height="426" fill="#F3F4F6" stroke="#D1D5DB" stroke-width="1"/>
+  <g id="Btn_Products">
+<rect x="46" y="116" width="128" height="34" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<text x="110" y="138" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">Products</text>
+</g>
+  <g id="Btn_Orders">
+<rect x="46" y="158" width="128" height="34" rx="3" ry="3" fill="#262626" stroke="#111111" stroke-width="1.3"/>
+<text x="110" y="180" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Orders</text>
+</g>
+  <text x="204" y="132" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#101828" text-anchor="start">Order #1005 Details   [Pending]</text>
+  <rect x="204" y="148" width="936" height="36" fill="#FEF2F2" stroke="#B42318" stroke-width="1.2"/>
+  <text x="216" y="171" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#B42318" text-anchor="start">⚠ Order #1005 was already updated elsewhere (current status: Shipped). A Shipped order can no longer be cancelled.</text>
+  <rect x="504" y="212" width="340" height="168" fill="#FFFFFF" stroke="#111827" stroke-width="2" filter="url(#modalShadow)"/>
+  <text x="522" y="242" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#101828" text-anchor="start">Confirm cancellation of order #1005</text>
+  <line x1="522" y1="254" x2="826" y2="254" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="522" y="280" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">Cancelling the order automatically restores the</text>
+  <text x="522" y="298" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">stock quantity of the products in the order.</text>
+  <rect x="774" y="286" width="18" height="16" rx="2" ry="2" fill="#B42318"/>
+  <text x="783" y="298" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <g id="Btn_Back">
+<rect x="602" y="330" width="56" height="30" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<text x="630" y="350" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">Back</text>
+</g>
+  <g id="Btn_Confirm_cancellation">
+<rect x="664" y="330" width="162" height="30" rx="3" ry="3" fill="#FFFFFF" stroke="#B42318" stroke-width="1.3"/>
+<text x="745" y="350" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#B42318" text-anchor="middle">Confirm cancellation</text>
+</g>
+</svg>

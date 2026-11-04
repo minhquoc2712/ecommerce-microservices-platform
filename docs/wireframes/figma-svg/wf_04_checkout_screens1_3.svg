@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="520" viewBox="0 0 1220 520">
+  <title>UC5, UC10 — Checkout Screens 1–3: Delivery Form, Validation &amp; Mock Payment Modal</title>
+  <defs>
+      <linearGradient id="ecomutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#9B8AFB"/>
+        <stop offset="55%" stop-color="#7A5AF8"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#A48AFB"/>
+        <stop offset="50%" stop-color="#7A5AF8"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+        <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#1E1159" flood-opacity="0.06"/>
+      </filter>
+      <filter id="modalShadow" x="-8%" y="-8%" width="116%" height="120%">
+        <feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.22"/>
+      </filter>
+    </defs>
+  <rect id="Canvas_Background" x="0" y="0" width="1220" height="520" fill="#F6F6FA"/>
+  <text x="28" y="48" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#111827" text-anchor="start">Screen 1: Checkout Delivery Form</text>
+  <rect x="28" y="56" width="372" height="420" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+  <rect x="28" y="56" width="372" height="34" fill="#F9FAFB" stroke="#374151" stroke-width="1"/>
+  <text x="40" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#111827" text-anchor="start">Site name</text>
+  <text x="388" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#111827" text-anchor="end">Home   Categories   Orders   Cart   Log in</text>
+  <g id="Field_Name__">
+<text x="46" y="114" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Name *</text>
+<rect x="46" y="122" width="200" height="30" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
+<text x="60" y="142" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Alex Nguyen</text>
+</g>
+  <g id="Field_Phone__">
+<text x="46" y="174" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Phone *</text>
+<rect x="46" y="182" width="200" height="30" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
+<text x="60" y="202" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">+84 912 345 678</text>
+</g>
+  <g id="Field_Address__">
+<text x="46" y="234" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Address *</text>
+<rect x="46" y="242" width="200" height="30" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
+<text x="60" y="262" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">268 Ly Thuong Kiet...</text>
+</g>
+  <rect x="260" y="108" width="126" height="175" fill="#F9FAFB" stroke="#374151" stroke-width="1"/>
+  <text x="270" y="128" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#101828" text-anchor="start">Summary</text>
+  <text x="270" y="154" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#101828" text-anchor="start">Total: $432.00</text>
+  <g id="Btn_Confirm___Pay">
+<rect x="270" y="232" width="106" height="32" rx="3" ry="3" fill="#262626" stroke="#111111" stroke-width="1.3"/>
+<text x="323" y="253" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Confirm &amp; Pay</text>
+</g>
+  <text x="424" y="48" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#111827" text-anchor="start">Screen 2: Missing Address Validation</text>
+  <rect x="424" y="56" width="372" height="420" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+  <rect x="424" y="56" width="372" height="34" fill="#F9FAFB" stroke="#374151" stroke-width="1"/>
+  <text x="436" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#111827" text-anchor="start">Site name</text>
+  <text x="784" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#111827" text-anchor="end">Home   Categories   Orders   Cart   Log in</text>
+  <g id="Field_Name__">
+<text x="442" y="114" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Name *</text>
+<rect x="442" y="122" width="200" height="30" rx="8" ry="8" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.4"/>
+<text x="456" y="142" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start"></text>
+<text x="442" y="170" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="500" fill="#D92D20" text-anchor="start">Name is required</text>
+</g>
+  <g id="Field_Phone__">
+<text x="442" y="190" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Phone *</text>
+<rect x="442" y="198" width="200" height="30" rx="8" ry="8" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.4"/>
+<text x="456" y="218" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">123</text>
+<text x="442" y="246" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="500" fill="#D92D20" text-anchor="start">Invalid phone number</text>
+</g>
+  <g id="Field_Address__">
+<text x="442" y="266" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Address *</text>
+<rect x="442" y="274" width="200" height="30" rx="8" ry="8" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.4"/>
+<text x="456" y="294" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start"></text>
+<text x="442" y="322" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="500" fill="#D92D20" text-anchor="start">Delivery address required</text>
+</g>
+  <text x="820" y="48" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#111827" text-anchor="start">Screen 3: Mock Payment Gateway Modal</text>
+  <rect x="820" y="56" width="372" height="420" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+  <rect x="820" y="56" width="372" height="34" fill="#F9FAFB" stroke="#374151" stroke-width="1"/>
+  <text x="832" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#111827" text-anchor="start">Site name</text>
+  <text x="1180" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#111827" text-anchor="end">Home   Categories   Orders   Cart   Log in</text>
+  <rect x="820" y="90" width="372" height="386" fill="#E5E7EB" opacity="0.7"/>
+  <rect x="866" y="138" width="280" height="260" fill="#FFFFFF" stroke="#111827" stroke-width="1.8"/>
+  <text x="1006" y="168" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#101828" text-anchor="middle">Payment Gateway (Sandbox)</text>
+  <text x="886" y="202" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#101828" text-anchor="start">Amount due: $432.00</text>
+  <text x="886" y="224" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#101828" text-anchor="start">Reference: #9183</text>
+  <g id="Btn_Simulate_Success">
+<rect x="886" y="262" width="240" height="36" rx="3" ry="3" fill="#262626" stroke="#111111" stroke-width="1.3"/>
+<text x="1006" y="285" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Simulate Success</text>
+</g>
+  <g id="Btn_Simulate_Failure">
+<rect x="886" y="310" width="240" height="36" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<text x="1006" y="333" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">Simulate Failure</text>
+</g>
+</svg>

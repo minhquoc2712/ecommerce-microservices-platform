@@ -1,0 +1,164 @@
+\documentclass[12pt,a4paper]{report}
+
+% -------------------------------------------------------------
+% Encoding and Fonts (Compatible with pdfLaTeX, XeLaTeX, LuaLaTeX)
+% -------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T5,T1]{fontenc}
+\usepackage[english]{babel}
+
+% -------------------------------------------------------------
+% Page Geometry & Layout
+% -------------------------------------------------------------
+\usepackage{geometry}
+\geometry{
+    a4paper,
+    top=25mm,
+    bottom=25mm,
+    left=30mm,
+    right=25mm
+}
+
+\usepackage{setspace}
+\onehalfspacing
+
+% -------------------------------------------------------------
+% Graphics & Figures
+% -------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup{font=small,labelfont=bf,skip=8pt}
+
+% -------------------------------------------------------------
+% Tables & Lists
+% -------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{multirow}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1.5em}
+
+% -------------------------------------------------------------
+% Code & Monospace Formatting
+% -------------------------------------------------------------
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.97,0.97,0.98}
+\definecolor{bordercolor}{rgb}{0.85,0.85,0.85}
+
+\lstdefinestyle{jsonstyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegray},
+    keywordstyle=\color{blue},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=none,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    frame=single,
+    rulecolor=\color{bordercolor}
+}
+\lstset{style=jsonstyle}
+
+% -------------------------------------------------------------
+% Hyperlinks & PDF Metadata
+% -------------------------------------------------------------
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue,
+    pdftitle={CO3103 - Software Engineering Project Report - Group 4},
+    pdfauthor={Huynh Minh Tam, Nguyen Duy Tan, Ma Tran Minh Quoc}
+}
+
+% -------------------------------------------------------------
+% Header & Footer
+% -------------------------------------------------------------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\slshape CO3103 -- Software Engineering Project}
+\fancyhead[R]{\small\slshape Group 4 -- CC01}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\setlength{\headheight}{15pt}
+
+% -------------------------------------------------------------
+% Document Body
+% -------------------------------------------------------------
+\begin{document}
+
+% -------------------------------------------------------------
+% Title Page (Official HCMUT Standard Template)
+% -------------------------------------------------------------
+\begin{titlepage}
+\begin{center}
+    {\fontsize{13pt}{15pt}\selectfont \textbf{VIETNAM NATIONAL UNIVERSITY HO CHI MINH CITY}}\\[0.2cm]
+    {\fontsize{13pt}{15pt}\selectfont \textbf{HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY}}\\[0.2cm]
+    {\fontsize{13pt}{15pt}\selectfont \textbf{FACULTY OF COMPUTER SCIENCE AND ENGINEERING}}\\[0.8cm]
+
+    \includegraphics[width=4.2cm]{figures/mockups/logo_bk.png}\\[0.8cm]
+
+    {\fontsize{15pt}{18pt}\selectfont \textbf{SOFTWARE ENGINEERING PROJECT (CO3103)}}\\[0.5cm]
+    {\fontsize{18pt}{22pt}\selectfont \textbf{PROJECT SPECIFICATION REPORT}}\\[0.3cm]
+    {\fontsize{14pt}{17pt}\selectfont \textbf{Tasks 1, 2, and 3: Requirements, UX Modeling, Architecture, Data, and System API Design}}\\[0.6cm]
+    {\fontsize{13pt}{16pt}\selectfont \textbf{Topic: E-Commerce Web Application Platform (\textit{ecomut})}}\\[1.5cm]
+
+    \begin{table}[H]
+    \centering
+    \begin{tabular}{r l}
+        \textbf{Academic Supervisor:} & M.Sc. Nguy\~{\^{e}}n Minh T\^{a}m \\[0.4cm]
+        \textbf{Student Group:} & Group 4 -- Class CC01 \\[0.2cm]
+        \textbf{Group Members:} & Hu\`{y}nh Minh T\^{a}m \quad (\text{ID: } 2453145) \\[0.15cm]
+                                & Nguy\~{\^{e}}n Duy T\^{a}n \quad (\text{ID: } 2453152) \\[0.15cm]
+                                & M\~{a} Tr\^{a}n Minh Qu\^{o}c \quad (\text{ID: } 2353026) \\[0.4cm]
+        \textbf{Academic Year:} & Semester 1 / 2026--2027
+    \end{tabular}
+    \end{table}
+
+    \vfill
+    {\fontsize{12pt}{14pt}\selectfont Ho Chi Minh City, October 2026}
+\end{center}
+\end{titlepage}
+
+% -------------------------------------------------------------
+% Front Matter
+% -------------------------------------------------------------
+\pagenumbering{roman}
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+
+% -------------------------------------------------------------
+% Main Chapters (Continuous Arabic Numbering)
+% -------------------------------------------------------------
+\pagenumbering{arabic}
+
+\input{chapters/task1}
+\input{chapters/task2}
+\input{chapters/task3}
+\input{chapters/references}
+
+\end{document}

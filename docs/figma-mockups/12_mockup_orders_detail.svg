@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580">
+  <title>UC6 — Order Detail Snapshot with Active Cancellation Action</title>
+  <defs>
+      <linearGradient id="ecomutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#9B8AFB"/>
+        <stop offset="55%" stop-color="#7A5AF8"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#A48AFB"/>
+        <stop offset="50%" stop-color="#7A5AF8"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+        <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#1E1159" flood-opacity="0.06"/>
+      </filter>
+      <filter id="modalShadow" x="-8%" y="-8%" width="116%" height="120%">
+        <feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.22"/>
+      </filter>
+    </defs>
+  <rect id="Canvas_Background" x="0" y="0" width="1200" height="580" fill="#F6F6FA"/>
+  <g id="Storefront_Navbar">
+<rect id="Navbar_BG" x="0" y="0" width="1200" height="64" fill="#FFFFFF" stroke="#EAECF0" stroke-width="1"/>
+<g id="Logo_ecomut_36_10">
+<g transform="translate(36,10) scale(0.72)">
+        <path d="M2 6 H14 L18 14" fill="none" stroke="#9B8AFB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 14 H58 L52 44 H18 Z" fill="url(#ecomutGrad)"/>
+        <text x="35" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">e</text>
+        <circle cx="24" cy="52" r="5" fill="#F97316"/>
+        <circle cx="46" cy="52" r="5" fill="#F97316"/>
+      </g>
+<text x="84.96000000000001" y="38.08" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="#1E1159" text-anchor="start" font-style="italic">ecomut</text>
+</g>
+<text x="205" y="38" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#101828" text-anchor="start">Home</text>
+<text x="275" y="38" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#101828" text-anchor="start">Categories</text>
+<text x="380" y="38" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#101828" text-anchor="start">Orders</text>
+<text x="1065" y="38" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#101828" text-anchor="start">Cart (2)</text>
+<text x="1144" y="38" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#344054" text-anchor="start">Alex</text>
+</g>
+  <text x="36" y="118" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="500" fill="#5227EB" text-anchor="start" text-decoration="underline">← Back to My Orders</text>
+  <g id="Order_Status_Card">
+<rect x="36" y="144" width="710" height="124" rx="14" ry="14" fill="#FFFFFF" stroke="#EAECF0" stroke-width="1" filter="url(#cardShadow)"/>
+<text x="56" y="192" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="#101828" text-anchor="start">Order ID: #1005</text>
+<text x="56" y="238" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#101828" text-anchor="start">Status:</text>
+<g id="Badge_Pending_110_220">
+<rect x="110" y="220" width="82" height="28" rx="14" ry="14" fill="#FEF0C7"/>
+<text x="151" y="238" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#B54708" text-anchor="middle">Pending</text>
+</g>
+<g id="Btn_Customer_Cancel_Order">
+<rect x="588" y="162" width="138" height="46" rx="8" ry="8" fill="#FFFFFF" stroke="#5227EB" stroke-width="1.3"/>
+<text x="657" y="190" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#5227EB" text-anchor="middle">Cancel order</text>
+</g>
+</g>
+  <g id="Delivery_Snapshot_Card">
+<rect x="36" y="288" width="710" height="192" rx="14" ry="14" fill="#FFFFFF" stroke="#EAECF0" stroke-width="1" filter="url(#cardShadow)"/>
+<text x="56" y="326" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#101828" text-anchor="start">Delivery Information</text>
+<text x="56" y="366" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Name: Alex Nguyen</text>
+<text x="56" y="392" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Phone Number: +84 912 345 678</text>
+<text x="56" y="418" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Delivery Address: 268 Ly Thuong Kiet Street, Ward 14, District 10, Ho Chi Minh City</text>
+<text x="56" y="444" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Payment method: Online payment (Mock payment)</text>
+</g>
+  <g id="Order_Summary_Snapshot">
+<rect x="774" y="144" width="390" height="200" rx="14" ry="14" fill="#FFFFFF" stroke="#EAECF0" stroke-width="1" filter="url(#cardShadow)"/>
+<text x="796" y="182" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#101828" text-anchor="start">Order Summary  3 items</text>
+<text x="796" y="216" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Smart Watch ×1</text>
+<text x="1142" y="216" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="end">$249.00</text>
+<text x="796" y="246" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Mechanical Keyboard ×2</text>
+<text x="1142" y="246" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="end">$178.00</text>
+<text x="796" y="276" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Shipping fee</text>
+<text x="1142" y="276" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="end">$5.00</text>
+<text x="796" y="312" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#101828" text-anchor="start">Total</text>
+<text x="1142" y="312" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#101828" text-anchor="end">$432.00</text>
+</g>
+</svg>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="600" viewBox="0 0 1200 600">
+  <title>UC8 — Admin Product and Stock Overview (Screen A1)</title>
+  <defs>
+      <linearGradient id="ecomutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#9B8AFB"/>
+        <stop offset="55%" stop-color="#7A5AF8"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#A48AFB"/>
+        <stop offset="50%" stop-color="#7A5AF8"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+        <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#1E1159" flood-opacity="0.06"/>
+      </filter>
+      <filter id="modalShadow" x="-8%" y="-8%" width="116%" height="120%">
+        <feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.22"/>
+      </filter>
+    </defs>
+  <rect id="Canvas_Background" x="0" y="0" width="1200" height="600" fill="#F6F6FA"/>
+  <g id="Admin_Shell">
+<rect id="Admin_Topbar" x="0" y="0" width="1200" height="60" fill="#1E1159"/>
+<g id="Logo_ecomut_28_9">
+<g transform="translate(28,9) scale(0.68)">
+        <path d="M2 6 H14 L18 14" fill="none" stroke="#9B8AFB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 14 H58 L52 44 H18 Z" fill="url(#ecomutGrad)"/>
+        <text x="35" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">e</text>
+        <circle cx="24" cy="52" r="5" fill="#F97316"/>
+        <circle cx="46" cy="52" r="5" fill="#F97316"/>
+      </g>
+<text x="74.24000000000001" y="35.52" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF" text-anchor="start" font-style="italic">ecomut</text>
+</g>
+<text x="185" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#D0D5DD" text-anchor="start">Admin</text>
+<text x="1168" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="end">Hello, seller01 | Log out</text>
+<rect id="Admin_Sidebar" x="0" y="60" width="195" height="540" fill="#FFFFFF" stroke="#EAECF0" stroke-width="1"/>
+<rect id="Nav_Products_Active" x="18" y="82" width="158" height="44" rx="10" ry="10" fill="#5227EB"/>
+<text x="34" y="110" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="start">Products</text>
+<text x="34" y="162" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#101828" text-anchor="start">Orders</text>
+</g>
+  <text x="228" y="124" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" font-weight="800" fill="#101828" text-anchor="start">Product Management</text>
+  <g id="Btn_Admin_Add_Product">
+<rect x="1024" y="92" width="144" height="46" rx="8" ry="8" fill="#5227EB"/>
+<text x="1096" y="120" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">+ Add product</text>
+</g>
+  <g id="Admin_Products_Table">
+<rect x="228" y="152" width="940" height="404" rx="14" ry="14" fill="#FFFFFF" stroke="#EAECF0" stroke-width="1" filter="url(#cardShadow)"/>
+<text x="258" y="196" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#101828" text-anchor="start">Product</text>
+<text x="454" y="196" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#101828" text-anchor="start">Category</text>
+<text x="566" y="196" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#101828" text-anchor="start">Price</text>
+<text x="706" y="196" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#101828" text-anchor="start">Stock</text>
+<text x="836" y="196" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#101828" text-anchor="start">Status</text>
+<text x="964" y="196" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#101828" text-anchor="start">Actions</text>
+<line x1="246" y1="214" x2="1150" y2="214" stroke="#EAECF0" stroke-width="1"/>
+<text x="258" y="262" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Basic T-shirt</text>
+<text x="454" y="262" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Fashion</text>
+<text x="566" y="262" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">$19.99 – $21.99</text>
+<text x="706" y="262" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">45 (4 variants)</text>
+<g id="Badge_In_stock_836_243">
+<rect x="836" y="243" width="98" height="28" rx="14" ry="14" fill="#DCFCE7"/>
+<text x="885" y="261" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#166534" text-anchor="middle">In stock</text>
+</g>
+<g id="Btn_Edit">
+<rect x="964" y="236" width="74" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#5227EB" stroke-width="1.3"/>
+<text x="1001" y="262" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#5227EB" text-anchor="middle">Edit</text>
+</g>
+<g id="Btn_Delete">
+<rect x="1046" y="236" width="90" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.3"/>
+<text x="1091" y="262" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#B42318" text-anchor="middle">Delete</text>
+</g>
+<line x1="246" y1="296" x2="1150" y2="296" stroke="#EAECF0" stroke-width="1"/>
+<text x="258" y="342" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Bluetooth Headphones</text>
+<text x="454" y="342" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Electronics</text>
+<text x="566" y="342" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">$45.00</text>
+<text x="706" y="342" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">3</text>
+<g id="Badge_Low_stock_836_323">
+<rect x="836" y="323" width="98" height="28" rx="14" ry="14" fill="#FEF0C7"/>
+<text x="885" y="341" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#B54708" text-anchor="middle">Low stock</text>
+</g>
+<g id="Btn_Edit">
+<rect x="964" y="316" width="74" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#5227EB" stroke-width="1.3"/>
+<text x="1001" y="342" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#5227EB" text-anchor="middle">Edit</text>
+</g>
+<g id="Btn_Delete">
+<rect x="1046" y="316" width="90" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.3"/>
+<text x="1091" y="342" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#B42318" text-anchor="middle">Delete</text>
+</g>
+<line x1="246" y1="376" x2="1150" y2="376" stroke="#EAECF0" stroke-width="1"/>
+<text x="258" y="422" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Insulated Bottle 500ml</text>
+<text x="454" y="422" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Home</text>
+<text x="566" y="422" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">$23.00</text>
+<text x="706" y="422" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">0</text>
+<g id="Badge_Out_of_stock_836_403">
+<rect x="836" y="403" width="98" height="28" rx="14" ry="14" fill="#FEE4E2"/>
+<text x="885" y="421" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#B42318" text-anchor="middle">Out of stock</text>
+</g>
+<g id="Btn_Edit">
+<rect x="964" y="396" width="74" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#5227EB" stroke-width="1.3"/>
+<text x="1001" y="422" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#5227EB" text-anchor="middle">Edit</text>
+</g>
+<g id="Btn_Delete">
+<rect x="1046" y="396" width="90" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.3"/>
+<text x="1091" y="422" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#B42318" text-anchor="middle">Delete</text>
+</g>
+<line x1="246" y1="456" x2="1150" y2="456" stroke="#EAECF0" stroke-width="1"/>
+<text x="258" y="502" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Wireless Mouse</text>
+<text x="454" y="502" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Accessories</text>
+<text x="566" y="502" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">$18.00</text>
+<text x="706" y="502" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">12</text>
+<g id="Badge_Archived_836_483">
+<rect x="836" y="483" width="98" height="28" rx="14" ry="14" fill="#F2F4F7"/>
+<text x="885" y="501" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#344054" text-anchor="middle">Archived</text>
+</g>
+<g id="Btn_Edit">
+<rect x="964" y="476" width="74" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#5227EB" stroke-width="1.3"/>
+<text x="1001" y="502" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#5227EB" text-anchor="middle">Edit</text>
+</g>
+</g>
+</svg>

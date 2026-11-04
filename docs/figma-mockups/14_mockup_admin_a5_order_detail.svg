@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+  <title>UC9 — Admin Order Fulfillment and Status Actions (Screen A5)</title>
+  <defs>
+      <linearGradient id="ecomutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#9B8AFB"/>
+        <stop offset="55%" stop-color="#7A5AF8"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#A48AFB"/>
+        <stop offset="50%" stop-color="#7A5AF8"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
+        <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#1E1159" flood-opacity="0.06"/>
+      </filter>
+      <filter id="modalShadow" x="-8%" y="-8%" width="116%" height="120%">
+        <feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.22"/>
+      </filter>
+    </defs>
+  <rect id="Canvas_Background" x="0" y="0" width="1200" height="620" fill="#F6F6FA"/>
+  <g id="Admin_Shell">
+<rect id="Admin_Topbar" x="0" y="0" width="1200" height="60" fill="#1E1159"/>
+<g id="Logo_ecomut_28_9">
+<g transform="translate(28,9) scale(0.68)">
+        <path d="M2 6 H14 L18 14" fill="none" stroke="#9B8AFB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 14 H58 L52 44 H18 Z" fill="url(#ecomutGrad)"/>
+        <text x="35" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">e</text>
+        <circle cx="24" cy="52" r="5" fill="#F97316"/>
+        <circle cx="46" cy="52" r="5" fill="#F97316"/>
+      </g>
+<text x="74.24000000000001" y="35.52" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF" text-anchor="start" font-style="italic">ecomut</text>
+</g>
+<text x="185" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="500" fill="#D0D5DD" text-anchor="start">Admin</text>
+<text x="1168" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="end">Hello, seller01 | Log out</text>
+<rect id="Admin_Sidebar" x="0" y="60" width="195" height="560" fill="#FFFFFF" stroke="#EAECF0" stroke-width="1"/>
+<text x="34" y="110" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#101828" text-anchor="start">Products</text>
+<rect id="Nav_Orders_Active" x="18" y="134" width="158" height="44" rx="10" ry="10" fill="#5227EB"/>
+<text x="34" y="162" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="start">Orders</text>
+</g>
+  <text x="228" y="124" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" font-weight="800" fill="#101828" text-anchor="start">Order #1005 Details</text>
+  <g id="Badge_Pending_522_102">
+<rect x="522" y="102" width="82" height="28" rx="14" ry="14" fill="#FEF0C7"/>
+<text x="563" y="120" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#B54708" text-anchor="middle">Pending</text>
+</g>
+  <text x="228" y="168" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#101828" text-anchor="start">Customer: Nguyen Van A</text>
+  <text x="228" y="194" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#101828" text-anchor="start">Order date: 2026-09-28</text>
+  <text x="228" y="220" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#101828" text-anchor="start">Payment: Mock payment – Successful</text>
+  <text x="228" y="246" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#101828" text-anchor="start">Shipping address: 12 Nguyen Trai, District 1, HCMC</text>
+  <g id="Admin_Order_Items_Table">
+<rect x="228" y="268" width="940" height="232" rx="14" ry="14" fill="#FFFFFF" stroke="#EAECF0" stroke-width="1" filter="url(#cardShadow)"/>
+<text x="258" y="312" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#101828" text-anchor="start">Product</text>
+<text x="694" y="312" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#101828" text-anchor="start">Unit price</text>
+<text x="888" y="312" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#101828" text-anchor="start">Qty</text>
+<text x="990" y="312" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#101828" text-anchor="start">Subtotal</text>
+<line x1="246" y1="330" x2="1150" y2="330" stroke="#EAECF0" stroke-width="1"/>
+<text x="258" y="364" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Basic T-shirt (S / White)</text>
+<text x="694" y="364" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">$19.99</text>
+<text x="888" y="364" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">1</text>
+<text x="990" y="364" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">$19.99</text>
+<line x1="246" y1="382" x2="1150" y2="382" stroke="#EAECF0" stroke-width="1"/>
+<text x="258" y="416" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Laptop Backpack 15&quot; (Black)</text>
+<text x="694" y="416" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">$52.00</text>
+<text x="888" y="416" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">1</text>
+<text x="990" y="416" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">$52.00</text>
+<line x1="246" y1="434" x2="1150" y2="434" stroke="#EAECF0" stroke-width="1"/>
+<text x="926" y="468" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" fill="#101828" text-anchor="start">Total</text>
+<text x="990" y="468" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" fill="#101828" text-anchor="start">$71.99</text>
+</g>
+  <text x="228" y="540" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#101828" text-anchor="start">Progress:</text>
+  <g id="Badge_Pending_308_521">
+<rect x="308" y="521" width="76" height="28" rx="14" ry="14" fill="#5227EB"/>
+<text x="346" y="539" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Pending</text>
+</g>
+  <text x="396" y="540" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#101828" text-anchor="start">Shipped   Delivered</text>
+  <g id="Btn_Change_To_Shipped">
+<rect x="228" y="562" width="184" height="44" rx="8" ry="8" fill="#5227EB"/>
+<text x="320" y="589" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">Change to Shipped</text>
+</g>
+  <g id="Btn_Admin_Cancel_Order">
+<rect x="422" y="562" width="138" height="44" rx="8" ry="8" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.3"/>
+<text x="491" y="589" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#B42318" text-anchor="middle">Cancel order</text>
+</g>
+  <g id="Btn_Admin_Back">
+<rect x="570" y="562" width="96" height="44" rx="8" ry="8" fill="#FFFFFF" stroke="#5227EB" stroke-width="1.3"/>
+<text x="618" y="589" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#5227EB" text-anchor="middle">« Back</text>
+</g>
+</svg>
