@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import EcomutLogo from '../components/EcomutLogo';
+import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/useAuth';
 
 export default function RegisterPage() {
@@ -123,19 +124,13 @@ export default function RegisterPage() {
               <label htmlFor="reg-password" className="block text-sm font-medium text-slate-800">
                 Password
               </label>
-              <input
+              <PasswordInput
                 id="reg-password"
-                type="password"
-                required
                 autoComplete="new-password"
+                placeholder="At least 8 characters"
+                hasError={Boolean(fieldErrors.password)}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters"
-                className={`mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:ring-2 ${
-                  fieldErrors.password
-                    ? 'border-rose-500 focus:border-rose-600 focus:ring-rose-200'
-                    : 'border-slate-300 focus:border-[#5532f0] focus:ring-[#5532f0]/20'
-                }`}
               />
               {fieldErrors.password && (
                 <p className="mt-1.5 text-xs font-medium text-rose-700">{fieldErrors.password}</p>
@@ -146,19 +141,13 @@ export default function RegisterPage() {
               <label htmlFor="reg-confirm" className="block text-sm font-medium text-slate-800">
                 Confirm Password
               </label>
-              <input
+              <PasswordInput
                 id="reg-confirm"
-                type="password"
-                required
                 autoComplete="new-password"
+                placeholder="Re-enter password"
+                hasError={Boolean(fieldErrors.confirmPassword)}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter password"
-                className={`mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:ring-2 ${
-                  fieldErrors.confirmPassword
-                    ? 'border-rose-500 focus:border-rose-600 focus:ring-rose-200'
-                    : 'border-slate-300 focus:border-[#5532f0] focus:ring-[#5532f0]/20'
-                }`}
               />
               {fieldErrors.confirmPassword && (
                 <p className="mt-1.5 text-xs font-medium text-rose-700">

@@ -169,6 +169,26 @@
   gap: 8px;
   margin-bottom: 4px;
 }
+.adm-pwd-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.adm-pwd-wrap input {
+  width: 100%;
+  padding-right: 38px;
+}
+.adm-eye-btn {
+  position: absolute;
+  right: 6px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px 6px;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--muted);
+}
 .adm-table { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
 .adm-table th, .adm-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 .adm-table th { color: #1e293b; font-weight: 700; font-size: 13px; }

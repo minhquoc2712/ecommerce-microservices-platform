@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import EcomutLogo from '../components/EcomutLogo';
+import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/useAuth';
 
 export default function LoginPage() {
@@ -93,15 +94,11 @@ export default function LoginPage() {
               <label htmlFor="login-password" className="block text-sm font-medium text-slate-800">
                 Password
               </label>
-              <input
+              <PasswordInput
                 id="login-password"
-                type="password"
-                required
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#5532f0] focus:ring-2 focus:ring-[#5532f0]/20"
               />
             </div>
 
