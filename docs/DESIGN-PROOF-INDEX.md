@@ -11,7 +11,7 @@ This index maps **every single diagram, wireframe, and high-fidelity UI mockup f
 - **Individual files:** Open any individual `.drawio` file in `docs/diagrams/academic/`.
 
 ### 2. Opening Wireframes & High-Fidelity Mockups in **Figma** (or **Draw.io**)
-- **Live Cloud Figma Design File (MinhQuoc's Team):** `https://www.figma.com/design/0sIibK9XVmEfTnrpyXuqkn`
+- **Live Cloud Figma Design File (MinhQuoc's Team):** `https://www.figma.com/design/0sIibK9XVmEfTnrpyXuqkn?node-id=4-2`
 - **In Figma Desktop / Figma Web:**
   1. Open `https://www.figma.com/design/0sIibK9XVmEfTnrpyXuqkn` (or create a `New design file`), then **drag & drop** (or `File → Place image...` / `Ctrl+Shift+K`) either:
      - **Master High-Fidelity Board (All 14 Mockups + Design Tokens):** `docs/figma-mockups/00_ECOMUT_ALL_14_MOCKUPS_FIGMA_CANVAS.svg`

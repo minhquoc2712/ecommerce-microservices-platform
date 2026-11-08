@@ -11,7 +11,7 @@ A full-stack **Layered Modular Monolith** e-commerce platform built for **CO3103
 - **GitHub Repository:** `https://github.com/minhquoc2712/ecommerce-microservices-platform.git`
 - **Overleaf LaTeX Report (Cloud):** `https://www.overleaf.com/project/6adf00f998e1731c214fd698`
 - **Overleaf 1-Click Upload `.zip` (Local in Repo):** `docs/ecomut-overleaf-project.zip` (source tree in `docs/overleaf-report/`)
-- **Figma Design File (Cloud):** `https://www.figma.com/design/0sIibK9XVmEfTnrpyXuqkn`
+- **Figma Design File (Cloud — All 13 Wireframes & 14 Mockups):** `https://www.figma.com/design/0sIibK9XVmEfTnrpyXuqkn?node-id=4-2`
 - **Master Editable Draw.io & Figma Vector Proofs:**
   - All 22 UML / ER / Architecture / Workflow Diagrams (1 file, 22 tabs): `docs/diagrams/all-21-report-diagrams.drawio`
   - All 14 High-Fidelity `ecomut` UI Mockups (Figma SVG + Draw.io): `docs/figma-mockups/00_ECOMUT_ALL_14_MOCKUPS_FIGMA_CANVAS.svg` & `docs/figma-mockups/ecomut-mockups-all-14-screens.drawio`
