@@ -2,6 +2,14 @@ const path = require("path");
 require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
 require("dotenv").config({ quiet: true });
 
+// Provide safe local development defaults so cloning & running without a .env file works out of the box
+if (process.env.NODE_ENV !== "production") {
+  process.env.JWT_SECRET =
+    process.env.JWT_SECRET || "ecomut_local_dev_secret_co3103";
+  process.env.PAYMENT_MOCK_MODE =
+    process.env.PAYMENT_MOCK_MODE || "success";
+}
+
 const express = require("express");
 const cors = require("cors");
 const connectDB = require("./db");
@@ -45,7 +53,7 @@ const PORT = process.env.PORT || 5000;
 if (require.main === module) {
   connectDB().then(() => {
     app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
+      console.log(`Server is running on port ${PORT} -> http://localhost:${PORT}`);
     });
   });
 }

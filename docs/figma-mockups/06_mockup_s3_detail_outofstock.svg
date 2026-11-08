@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="660" viewBox="0 0 1200 660">
-  <title>UC3 — S3: Product Detail (Out of Stock Disabled State)</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740">
+  <title>UC3 — S3: Product Detail (Out-of-Stock SKU Disabled State)</title>
   <defs>
       <linearGradient id="ecomutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#9B8AFB"/>
@@ -8,8 +8,13 @@
         <stop offset="100%" stop-color="#5227EB"/>
       </linearGradient>
       <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#A48AFB"/>
-        <stop offset="50%" stop-color="#7A5AF8"/>
+        <stop offset="0%" stop-color="#2E1065"/>
+        <stop offset="52%" stop-color="#4C1D95"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <linearGradient id="bannerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#1E1159"/>
+        <stop offset="55%" stop-color="#3B1D9E"/>
         <stop offset="100%" stop-color="#5227EB"/>
       </linearGradient>
       <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
@@ -19,65 +24,125 @@
         <feDropShadow dx="0" dy="12" stdDeviation="20" flood-color="#0F172A" flood-opacity="0.22"/>
       </filter>
     </defs>
-  <rect id="Canvas_Background" x="0" y="0" width="1200" height="660" fill="#F6F6FA"/>
+  <rect id="Canvas_Background" x="0" y="0" width="1200" height="740" fill="#F6F6FA"/>
   <g id="Storefront_Navbar">
-<rect id="Navbar_BG" x="0" y="0" width="1200" height="64" fill="#FFFFFF" stroke="#EAECF0" stroke-width="1"/>
-<g id="Logo_ecomut_36_10">
-<g transform="translate(36,10) scale(0.72)">
+<rect id="Navbar_BG" x="0" y="0" width="1200" height="62" fill="#FFFFFF" stroke="#EAECF0" stroke-width="1"/>
+<g id="Logo_ecomut_28_9">
+<g transform="translate(28,9) scale(0.68)">
         <path d="M2 6 H14 L18 14" fill="none" stroke="#9B8AFB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M12 14 H58 L52 44 H18 Z" fill="url(#ecomutGrad)"/>
         <text x="35" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" text-anchor="middle">e</text>
         <circle cx="24" cy="52" r="5" fill="#F97316"/>
         <circle cx="46" cy="52" r="5" fill="#F97316"/>
       </g>
-<text x="84.96000000000001" y="38.08" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="#1E1159" text-anchor="start" font-style="italic">ecomut</text>
+<text x="74.24000000000001" y="35.52" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#1E1159" text-anchor="start" font-style="italic">ecomut</text>
 </g>
-<text x="205" y="38" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#101828" text-anchor="start">Home</text>
-<text x="275" y="38" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#101828" text-anchor="start">Categories</text>
-<text x="380" y="38" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#101828" text-anchor="start">Orders</text>
-<text x="1065" y="38" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#101828" text-anchor="start">Cart (2)</text>
-<text x="1144" y="38" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#344054" text-anchor="start">Alex</text>
+<text x="184" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="500" fill="#344054" text-anchor="start">Home</text>
+<text x="242" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#5227EB" text-anchor="start">Gaming Mice</text>
+<line x1="242" y1="46" x2="313.5" y2="46" stroke="#5227EB" stroke-width="2.2"/>
+<text x="344" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="500" fill="#344054" text-anchor="start">Keyboards</text>
+<text x="432" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="500" fill="#344054" text-anchor="start">Mousepads</text>
+<text x="524" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="500" fill="#344054" text-anchor="start">Accessories</text>
+<text x="618" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="500" fill="#344054" text-anchor="start">Headsets</text>
+<text x="696" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="500" fill="#344054" text-anchor="start">Chairs</text>
+<text x="756" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="500" fill="#344054" text-anchor="start">Laptops</text>
+<text x="972" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="500" fill="#344054" text-anchor="start">My Orders</text>
+<rect x="1054" y="17" width="74" height="28" rx="14" ry="14" fill="#F4F3FF" stroke="#D9D6FE" stroke-width="1"/>
+<text x="1091" y="35" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#5227EB" text-anchor="middle">Cart (4)</text>
+<text x="1164" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="end">Alex</text>
 </g>
-  <text x="36" y="110" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#475467" text-anchor="start">Home  &gt;  Categories  &gt;  Smartphone Pro</text>
-  <g id="Illustration_phone_36_132">
-<rect x="36" y="132" width="480" height="395" rx="10" ry="10" fill="#F2F4F7"/>
-<rect x="240" y="267.5" width="72" height="124" rx="12" ry="12" fill="#111827" stroke="#374151" stroke-width="2"/>
-<rect x="245" y="277.5" width="62" height="104" rx="6" ry="6" fill="#38BDF8"/>
-<circle cx="276" cy="283.5" r="3" fill="#0F172A"/>
-<rect x="254" y="297.5" width="11" height="11" rx="3" ry="3" fill="#FFFFFF" opacity="0.88"/>
-<rect x="270" y="297.5" width="11" height="11" rx="3" ry="3" fill="#FFFFFF" opacity="0.88"/>
-<rect x="286" y="297.5" width="11" height="11" rx="3" ry="3" fill="#FFFFFF" opacity="0.88"/>
-<rect x="254" y="315.5" width="11" height="11" rx="3" ry="3" fill="#FFFFFF" opacity="0.88"/>
-<rect x="270" y="315.5" width="11" height="11" rx="3" ry="3" fill="#FFFFFF" opacity="0.88"/>
-<rect x="286" y="315.5" width="11" height="11" rx="3" ry="3" fill="#FFFFFF" opacity="0.88"/>
-<rect x="254" y="333.5" width="11" height="11" rx="3" ry="3" fill="#FFFFFF" opacity="0.88"/>
-<rect x="270" y="333.5" width="11" height="11" rx="3" ry="3" fill="#FFFFFF" opacity="0.88"/>
-<rect x="286" y="333.5" width="11" height="11" rx="3" ry="3" fill="#FFFFFF" opacity="0.88"/>
+  <text x="36" y="96" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#475467" text-anchor="start">Home   &gt;   Gaming Mice   &gt;   Lamzu Maya X 8K Wireless Gaming Mouse</text>
+  <g id="Multi_Angle_Gallery_OOS">
+<g id="Illustration_mouse_pink_36_114">
+<rect x="36" y="114" width="480" height="380" rx="10" ry="10" fill="#FDF2F8" stroke="#EAECF0" stroke-width="1"/>
+<rect x="206.5" y="189.5" width="139" height="229" rx="70" ry="70" fill="#FBCFE8" stroke="#EC4899" stroke-width="5.333333333333333"/>
+<line x1="210.5" y1="283" x2="341.5" y2="283" stroke="#EC4899" stroke-width="1.2"/>
+<line x1="276" y1="192.5" x2="276" y2="283" stroke="#EC4899" stroke-width="1.2"/>
+<rect x="265" y="224" width="21" height="43" rx="11" ry="11" fill="#5227EB"/>
+<rect x="372" y="341" width="43" height="59" rx="4" ry="4" fill="#1E1159"/>
+<circle cx="393" cy="363" r="6.666666666666666" fill="#22C55E"/>
+</g>
+<rect x="36" y="508" width="108" height="84" rx="10" ry="10" fill="#FFFFFF" stroke="#5227EB" stroke-width="2.2"/>
+<g id="Illustration_mouse_pink_42_514">
+<rect x="42" y="514" width="96" height="52" rx="10" ry="10" fill="#FDF2F8" stroke="#EAECF0" stroke-width="1"/>
+<rect x="79.5" y="523" width="21" height="34" rx="11" ry="11" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.5"/>
+<line x1="83.5" y1="537" x2="96.5" y2="537" stroke="#EC4899" stroke-width="1.2"/>
+<line x1="90" y1="526" x2="90" y2="537" stroke="#EC4899" stroke-width="1.2"/>
+<rect x="88" y="528" width="3" height="6" rx="2" ry="2" fill="#5227EB"/>
+<rect x="104" y="546" width="6" height="9" rx="4" ry="4" fill="#1E1159"/>
+<circle cx="108" cy="549" r="2" fill="#22C55E"/>
+</g>
+<text x="90" y="584" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="700" fill="#5227EB" text-anchor="middle">Sakura Top</text>
+<rect x="160" y="508" width="108" height="84" rx="10" ry="10" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1"/>
+<g id="Illustration_mouse_pink_166_514">
+<rect x="166" y="514" width="96" height="52" rx="10" ry="10" fill="#FDF2F8" stroke="#EAECF0" stroke-width="1"/>
+<rect x="203.5" y="523" width="21" height="34" rx="11" ry="11" fill="#FBCFE8" stroke="#EC4899" stroke-width="1.5"/>
+<line x1="207.5" y1="537" x2="220.5" y2="537" stroke="#EC4899" stroke-width="1.2"/>
+<line x1="214" y1="526" x2="214" y2="537" stroke="#EC4899" stroke-width="1.2"/>
+<rect x="212" y="528" width="3" height="6" rx="2" ry="2" fill="#5227EB"/>
+<rect x="228" y="546" width="6" height="9" rx="4" ry="4" fill="#1E1159"/>
+<circle cx="232" cy="549" r="2" fill="#22C55E"/>
+</g>
+<text x="214" y="584" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="500" fill="#667085" text-anchor="middle">Side Profile</text>
+<rect x="284" y="508" width="108" height="84" rx="10" ry="10" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1"/>
+<g id="Illustration_accessories_290_514">
+<rect x="290" y="514" width="96" height="52" rx="10" ry="10" fill="#F4F3FF" stroke="#EAECF0" stroke-width="1"/>
+<polygon points="338,527 349,553 327,553" fill="#1E1159" stroke="#7A5AF8" stroke-width="2"/>
+<line x1="333" y1="546" x2="343" y2="546" stroke="#22C55E" stroke-width="3"/>
+</g>
+<text x="338" y="584" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="500" fill="#667085" text-anchor="middle">8K Receiver</text>
+<rect x="408" y="508" width="108" height="84" rx="10" ry="10" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1"/>
+<g id="Illustration_mouse_414_514">
+<rect x="414" y="514" width="96" height="52" rx="10" ry="10" fill="#F5F3FF" stroke="#EAECF0" stroke-width="1"/>
+<rect x="451.5" y="523" width="21" height="34" rx="11" ry="11" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+<line x1="455.5" y1="537" x2="468.5" y2="537" stroke="#94A3B8" stroke-width="1.2"/>
+<line x1="462" y1="526" x2="462" y2="537" stroke="#94A3B8" stroke-width="1.2"/>
+<rect x="460" y="528" width="3" height="6" rx="2" ry="2" fill="#5227EB"/>
+<rect x="476" y="546" width="6" height="9" rx="4" ry="4" fill="#1E1159"/>
+<circle cx="480" cy="549" r="2" fill="#22C55E"/>
+</g>
+<text x="462" y="584" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="500" fill="#667085" text-anchor="middle">Cloud White</text>
 </g>
   <g id="Product_Out_Of_Stock_Column">
-<text x="558" y="165" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="30" font-weight="800" fill="#101828" text-anchor="start">Smartphone Pro</text>
-<text x="558" y="222" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" font-weight="800" fill="#5227EB" text-anchor="start">$699.00</text>
-<text x="558" y="264" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#475467" text-anchor="start">Flagship smartphone with an edge-to-edge display, all-day battery life and a</text>
-<text x="558" y="286" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="400" fill="#475467" text-anchor="start">pro-grade dual camera.</text>
-<text x="558" y="326" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#101828" text-anchor="start">Storage</text>
-<g id="Btn_128GB">
-<rect x="558" y="338" width="96" height="46" rx="8" ry="8" fill="#FFFFFF" stroke="#5227EB" stroke-width="1.3"/>
-<text x="606" y="366" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#5227EB" text-anchor="middle">128GB</text>
+<g id="Badge_LAMZU_552_114">
+<rect x="552" y="114" width="74" height="24" rx="12" ry="12" fill="#F4F3FF"/>
+<text x="589" y="130" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#5227EB" text-anchor="middle">LAMZU</text>
 </g>
-<g id="Btn_256GB">
-<rect x="670" y="338" width="96" height="46" rx="8" ry="8" fill="#FFFFFF" stroke="#5227EB" stroke-width="1.3"/>
-<text x="718" y="366" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#5227EB" text-anchor="middle">256GB</text>
+<text x="638" y="130" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#475467" text-anchor="start">★★★★★ 4.9 (128 reviews)   ·   SKU: GM-LMZ-MAYAX-PNK</text>
+<text x="552" y="168" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" font-weight="800" fill="#101828" text-anchor="start">Lamzu Maya X 8K Wireless Mouse</text>
+<text x="552" y="212" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="28" font-weight="800" fill="#5227EB" text-anchor="start">$124.99</text>
+<text x="552" y="246" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#475467" text-anchor="start">Limited Sakura Pink colorway with matching 8K nano receiver and PTFE skates.</text>
+<text x="552" y="286" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#101828" text-anchor="start">Color / Edition Variant</text>
+<g id="Btn_Cloud_White___8K">
+<rect x="552" y="298" width="188" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#5227EB" stroke-width="1.3"/>
+<text x="646" y="324" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#5227EB" text-anchor="middle">Cloud White · 8K</text>
 </g>
-<g id="Variant_512GB_Selected_OOS">
-<rect x="782" y="338" width="96" height="46" rx="8" ry="8" fill="#5227EB"/>
-<text x="830" y="366" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">512GB</text>
+<g id="Btn_Charcoal_Black___8K">
+<rect x="752" y="298" width="194" height="42" rx="8" ry="8" fill="#FFFFFF" stroke="#5227EB" stroke-width="1.3"/>
+<text x="849" y="324" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#5227EB" text-anchor="middle">Charcoal Black · 8K</text>
 </g>
-<rect x="558" y="404" width="606" height="52" rx="10" ry="10" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.2"/>
-<text x="574" y="436" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="600" fill="#D92D20" text-anchor="start">Out of stock</text>
+<g id="Variant_Pink_Selected_OOS">
+<rect x="958" y="298" width="206" height="42" rx="8" ry="8" fill="#5227EB"/>
+<text x="1061" y="324" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#FFFFFF" text-anchor="middle">Sakura Pink · 8K</text>
+</g>
+<rect x="552" y="358" width="612" height="50" rx="10" ry="10" fill="#FEF3F2" stroke="#FECDCA" stroke-width="1.4"/>
+<circle cx="574" cy="383" r="5" fill="#D92D20"/>
+<text x="590" y="388" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#B42318" text-anchor="start">Out of stock — 0 units remaining for SKU GM-LMZ-MAYAX-PNK</text>
 <g id="Btn_Out_Of_Stock_Disabled">
-<rect x="558" y="476" width="606" height="50" rx="8" ry="8" fill="#D0D5DD"/>
-<text x="861" y="506" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#475467" text-anchor="middle">Out of Stock</text>
+<rect x="552" y="424" width="612" height="48" rx="8" ry="8" fill="#E4E7EC"/>
+<text x="858" y="453" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#667085" text-anchor="middle">Out of Stock — Purchase Disabled</text>
 </g>
-<text x="558" y="554" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#475467" text-anchor="start">Selected option is unavailable: stock status is shown and Add to Cart is disabled.</text>
+<text x="552" y="494" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#667085" text-anchor="start">Selected SKU is unavailable (UC3 alt 2a): stock status is displayed and Add to Cart is locked.</text>
+<rect x="552" y="518" width="612" height="174" rx="12" ry="12" fill="#FFFFFF" stroke="#EAECF0" stroke-width="1.2"/>
+<text x="572" y="546" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="#101828" text-anchor="start">Technical Specifications</text>
+<line x1="572" y1="562" x2="1144" y2="562" stroke="#F2F4F7" stroke-width="1"/>
+<text x="572" y="587" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#667085" text-anchor="start">Sensor</text>
+<text x="764" y="587" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#101828" text-anchor="start">PixArt PAW3950 (30,000 DPI, 750 IPS)</text>
+<line x1="572" y1="602" x2="1144" y2="602" stroke="#F2F4F7" stroke-width="1"/>
+<text x="572" y="627" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#667085" text-anchor="start">Polling Rate</text>
+<text x="764" y="627" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#101828" text-anchor="start">Native 8000 Hz Wireless / USB-C Wired</text>
+<line x1="572" y1="642" x2="1144" y2="642" stroke="#F2F4F7" stroke-width="1"/>
+<text x="572" y="667" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#667085" text-anchor="start">Weight</text>
+<text x="764" y="667" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#101828" text-anchor="start">47g ± 1g Ultra-Lightweight Shell</text>
 </g>
 </svg>

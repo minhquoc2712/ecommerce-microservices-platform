@@ -13,13 +13,21 @@ function _toMoney(val) {
 }
 
 function _formatOrderSummary(order) {
-  const itemCount = (order.items || []).reduce((sum, item) => sum + (item.quantity || 0), 0);
+  const rawItems = order.items || [];
+  const itemCount = rawItems.reduce((sum, item) => sum + (item.quantity || 0), 0);
+  const previewItems = rawItems.slice(0, 3).map((item) => ({
+    productName: item.productName || '',
+    imageUrl: item.imageUrl || null,
+    quantity: item.quantity || 1,
+  }));
+
   return {
     id: order._id.toString(),
     userId: order.userId ? order.userId.toString() : undefined,
     status: order.status,
     totalAmount: _toMoney(order.totalAmount),
     itemCount,
+    previewItems,
     createdAt: order.createdAt ? new Date(order.createdAt).toISOString() : new Date().toISOString(),
   };
 }
@@ -29,12 +37,13 @@ function _formatOrderDetail(order) {
   const items = (order.items || []).map((item) => {
     const priceAtPurchaseNum = parseFloat(item.priceAtPurchase?.toString() || '0');
     const subtotalNum = priceAtPurchaseNum * (item.quantity || 1);
-    
-    // Khớp 100% với OrderItem Schema trong openapi-auth-checkout_4.yaml
+
+    // Conforms to OrderItem Schema in openapi-auth-checkout_4.yaml + optional imageUrl snapshot
     return {
       variantId: item.variantId ? item.variantId.toString() : '',
       sku: item.sku || '',
       productName: item.productName || '',
+      imageUrl: item.imageUrl || null,
       attributes: item.attributes || {},
       priceAtPurchase: _toMoney(priceAtPurchaseNum),
       quantity: item.quantity,

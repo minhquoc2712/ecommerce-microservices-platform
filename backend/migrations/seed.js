@@ -13,15 +13,12 @@ const { Variant } = require('../catalog/models/Variant');
 const { Cart } = require('../cart/models/Cart');
 const { Order, ORDER_STATUS } = require('../orders/models/Order');
 const { PaymentTransaction, PAYMENT_STATUS } = require('../payment/models/PaymentTransaction');
+const { CATALOG_SEED_DATA } = require('./catalogData');
 
 const dec = (n) => mongoose.Types.Decimal128.fromString(Number(n).toFixed(2));
 
-async function seedData() {
-  const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/ecommerce';
-  try {
-    await mongoose.connect(uri);
-    console.log(`Connected to MongoDB (${uri}). Cleaning and seeding ecomut demo data...`);
-
+async function populateDemoData({ reset = true } = {}) {
+  if (reset) {
     await Promise.all([
       PaymentTransaction.deleteMany({}),
       Order.deleteMany({}),
@@ -30,391 +27,312 @@ async function seedData() {
       Product.deleteMany({}),
       User.deleteMany({}),
     ]);
-
-    const passwordHash = await bcrypt.hash('Password123!', 12);
-
-    // 1. Seed Users (Admin + Demo Customers)
-    const [adminUser, customerUser, alexUser] = await User.create([
-      {
-        email: 'admin@shop.com',
-        passwordHash,
-        role: ROLES.SELLER_ADMIN,
-      },
-      {
-        email: 'customer@shop.com',
-        passwordHash,
-        role: ROLES.CUSTOMER,
-      },
-      {
-        email: 'alex@ecomut.edu.vn',
-        passwordHash,
-        role: ROLES.CUSTOMER,
-      },
-    ]);
-    console.log('Seeded accounts: admin@shop.com, customer@shop.com, alex@ecomut.edu.vn (Password123!)');
-
-    // 2. Seed Products & Variants matching Group 4 Storefront + Admin Mockups
-    const catalogBlueprint = [
-      {
-        name: 'Slim Laptop 14-inch',
-        category: 'Electronics',
-        description:
-          'Ultralight 14-inch aluminum laptop engineered for software engineering students and creators, featuring an anti-glare 2.8K display, all-day battery life, and fast NVMe storage.',
-        images: [
-          'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=900&q=80',
-        ],
-        isArchived: false,
-        variants: [
-          {
-            sku: 'LAP-14-16-512',
-            attributes: { ram: '16GB', storage: '512GB SSD', color: 'Space Gray' },
-            price: 899.0,
-            stock: 8,
-          },
-          {
-            sku: 'LAP-14-32-1TB',
-            attributes: { ram: '32GB', storage: '1TB SSD', color: 'Silver' },
-            price: 1099.0,
-            stock: 5,
-          },
-        ],
-      },
-      {
-        name: 'Smartphone Pro',
-        category: 'Electronics',
-        description:
-          'Flagship 5G smartphone with a 120Hz OLED display, triple-lens computational camera system, titanium frame, and fast USB-C charging.',
-        images: [
-          'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=900&q=80',
-        ],
-        isArchived: false,
-        variants: [
-          {
-            sku: 'PHN-PRO-128',
-            attributes: { storage: '128GB', color: 'Graphite' },
-            price: 699.0,
-            stock: 12,
-          },
-          {
-            sku: 'PHN-PRO-256',
-            attributes: { storage: '256GB', color: 'Sierra Blue' },
-            price: 799.0,
-            stock: 6,
-          },
-          {
-            sku: 'PHN-PRO-512',
-            attributes: { storage: '512GB', color: 'Natural Titanium' },
-            price: 899.0,
-            stock: 0, // Out-of-stock variant demo (UC3 alternative flow)
-          },
-        ],
-      },
-      {
-        name: 'Wireless Headphones',
-        category: 'Electronics',
-        description:
-          'Over-ear active noise-cancelling wireless headphones with plush memory-foam ear cushions, multipoint Bluetooth 5.3, and 38-hour battery life.',
-        images: [
-          'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80',
-        ],
-        isArchived: false,
-        variants: [
-          {
-            sku: 'HDP-ANC-RG',
-            attributes: { color: 'Rose Gold' },
-            price: 129.0,
-            stock: 15,
-          },
-          {
-            sku: 'HDP-ANC-BLK',
-            attributes: { color: 'Matte Black' },
-            price: 129.0,
-            stock: 9,
-          },
-        ],
-      },
-      {
-        name: 'Smart Watch',
-        category: 'Electronics',
-        description:
-          'Water-resistant fitness and productivity smartwatch with continuous heart-rate tracking, GPS workouts, sleep insights, and instant notifications.',
-        images: [
-          'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80',
-        ],
-        isArchived: false,
-        variants: [
-          {
-            sku: 'WCH-44-BLK',
-            attributes: { size: '44mm', band: 'Midnight Sport' },
-            price: 249.0,
-            stock: 0, // Out-of-stock product card badge demo (UC2 / Mockup Page 4)
-          },
-        ],
-      },
-      {
-        name: 'Mirrorless Camera',
-        category: 'Electronics',
-        description:
-          'Compact 24MP APS-C mirrorless camera kit with fast eye-autofocus, 4K60 video recording, and versatile 18-55mm optical zoom lens.',
-        images: [
-          'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=80',
-        ],
-        isArchived: false,
-        variants: [
-          {
-            sku: 'CAM-24MP-KIT',
-            attributes: { kit: '18-55mm Lens', color: 'Black' },
-            price: 1199.0,
-            stock: 0, // Out-of-stock product demo (Mockup Page 6)
-          },
-        ],
-      },
-      {
-        name: 'Mechanical Keyboard',
-        category: 'Accessories',
-        description:
-          'Hot-swappable 75% wireless mechanical keyboard with gasket mount acoustics, PBT keycaps, and per-key RGB backlighting.',
-        images: [
-          'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=900&q=80',
-        ],
-        isArchived: false,
-        variants: [
-          {
-            sku: 'KBD-75-TAC',
-            attributes: { switch: 'Tactile Brown', layout: '75% ANSI' },
-            price: 89.0,
-            stock: 3, // Low-stock warning & quantity cap demo (UC4)
-          },
-        ],
-      },
-      {
-        name: 'Basic T-shirt',
-        category: 'Fashion',
-        description:
-          'Everyday heavyweight combed-cotton crewneck T-shirt with a relaxed campus fit and durable ribbed collar.',
-        images: [
-          'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
-        ],
-        isArchived: false,
-        variants: [
-          {
-            sku: 'TSHIRT-S-WHT',
-            attributes: { size: 'S', color: 'White' },
-            price: 19.99,
-            stock: 15,
-          },
-          {
-            sku: 'TSHIRT-M-WHT',
-            attributes: { size: 'M', color: 'White' },
-            price: 19.99,
-            stock: 15,
-          },
-          {
-            sku: 'TSHIRT-L-BLK',
-            attributes: { size: 'L', color: 'Black' },
-            price: 21.99,
-            stock: 12,
-          },
-        ],
-      },
-      {
-        name: 'Insulated Bottle 500ml',
-        category: 'Home',
-        description:
-          'Double-wall vacuum insulated stainless-steel bottle that keeps drinks ice-cold for 24 hours or piping hot for 12 hours.',
-        images: [
-          'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=900&q=80',
-        ],
-        isArchived: false,
-        variants: [
-          {
-            sku: 'BTL-500-NVY',
-            attributes: { capacity: '500ml', color: 'Indigo Navy' },
-            price: 23.0,
-            stock: 10,
-          },
-        ],
-      },
-      {
-        name: 'Wireless Mouse',
-        category: 'Accessories',
-        description:
-          'Ergonomic dual-mode Bluetooth and 2.4GHz silent wireless mouse (archived catalog item shown in Admin view).',
-        images: [
-          'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=900&q=80',
-        ],
-        isArchived: true, // Matches Admin Mockup Page 13 Archived badge!
-        variants: [
-          {
-            sku: 'MSE-WLS-BLK',
-            attributes: { color: 'Matte Black' },
-            price: 18.0,
-            stock: 12,
-            isArchived: true,
-          },
-        ],
-      },
-    ];
-
-    const variantLookup = new Map();
-
-    for (const entry of catalogBlueprint) {
-      const product = await Product.create({
-        name: entry.name,
-        description: entry.description,
-        category: entry.category,
-        images: entry.images,
-        isArchived: entry.isArchived,
-      });
-
-      const createdVariants = await Variant.insertMany(
-        entry.variants.map((v) => ({
-          productId: product._id,
-          sku: v.sku,
-          attributes: v.attributes,
-          price: dec(v.price),
-          stock: v.stock,
-          isArchived: Boolean(v.isArchived),
-        }))
-      );
-
-      for (const v of createdVariants) {
-        variantLookup.set(v.sku, { variant: v, product });
-      }
+  } else {
+    const existingCount = await Product.countDocuments({});
+    if (existingCount >= CATALOG_SEED_DATA.length) {
+      return;
     }
-    console.log(`Seeded ${catalogBlueprint.length} products and ${variantLookup.size} variants`);
-
-    // 3. Pre-populate Cart for customer@shop.com so live demo has ready items immediately
-    const headphoneVar = variantLookup.get('HDP-ANC-RG').variant;
-    const keyboardVar = variantLookup.get('KBD-75-TAC').variant;
-
-    await Cart.create({
-      userId: customerUser._id,
-      totalAmount: dec(129.0 + 89.0),
-      items: [
-        { variantId: headphoneVar._id, quantity: 1 },
-        { variantId: keyboardVar._id, quantity: 1 },
-      ],
-    });
-
-    // 4. Seed Sample Orders & Payment Transactions (for My Orders + Seller/Admin Order Management)
-    const phoneVar = variantLookup.get('PHN-PRO-128').variant;
-    const shirtVar = variantLookup.get('TSHIRT-M-WHT').variant;
-    const bottleVar = variantLookup.get('BTL-500-NVY').variant;
-
-    const order1 = await Order.create({
-      userId: customerUser._id,
-      status: ORDER_STATUS.PENDING,
-      totalAmount: dec(722.0),
-      paymentMethod: 'MOCK_GATEWAY',
-      deliveryInfo: {
-        name: 'Minh Quoc Ma Tran',
-        phone: '+84 912 345 678',
-        address: '268 Ly Thuong Kiet, Ward 14, District 10, Ho Chi Minh City',
-      },
-      items: [
-        {
-          variantId: phoneVar._id,
-          sku: phoneVar.sku,
-          productName: 'Smartphone Pro',
-          attributes: phoneVar.attributes,
-          priceAtPurchase: dec(699.0),
-          quantity: 1,
-        },
-        {
-          variantId: bottleVar._id,
-          sku: bottleVar.sku,
-          productName: 'Insulated Bottle 500ml',
-          attributes: bottleVar.attributes,
-          priceAtPurchase: dec(23.0),
-          quantity: 1,
-        },
-      ],
-      createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
-      updatedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
-    });
-
-    const order2 = await Order.create({
-      userId: customerUser._id,
-      status: ORDER_STATUS.DELIVERED,
-      totalAmount: dec(148.99),
-      paymentMethod: 'MOCK_GATEWAY',
-      deliveryInfo: {
-        name: 'Minh Quoc Ma Tran',
-        phone: '+84 912 345 678',
-        address: '268 Ly Thuong Kiet, Ward 14, District 10, Ho Chi Minh City',
-      },
-      items: [
-        {
-          variantId: headphoneVar._id,
-          sku: headphoneVar.sku,
-          productName: 'Wireless Headphones',
-          attributes: headphoneVar.attributes,
-          priceAtPurchase: dec(129.0),
-          quantity: 1,
-        },
-        {
-          variantId: shirtVar._id,
-          sku: shirtVar.sku,
-          productName: 'Basic T-shirt',
-          attributes: shirtVar.attributes,
-          priceAtPurchase: dec(19.99),
-          quantity: 1,
-        },
-      ],
-      createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
-      updatedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
-    });
-
-    const order3 = await Order.create({
-      userId: alexUser._id,
-      status: ORDER_STATUS.SHIPPED,
-      totalAmount: dec(899.0),
-      paymentMethod: 'COD',
-      deliveryInfo: {
-        name: 'Alex Nguyen',
-        phone: '+84 987 654 321',
-        address: 'KTX Khu A DHQG, Linh Trung, Thu Duc, Ho Chi Minh City',
-      },
-      items: [
-        {
-          variantId: variantLookup.get('LAP-14-16-512').variant._id,
-          sku: 'LAP-14-16-512',
-          productName: 'Slim Laptop 14-inch',
-          attributes: { ram: '16GB', storage: '512GB SSD', color: 'Space Gray' },
-          priceAtPurchase: dec(899.0),
-          quantity: 1,
-        },
-      ],
-      createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
-      updatedAt: new Date(Date.now() - 12 * 60 * 60 * 1000),
-    });
-
-    await PaymentTransaction.create([
-      {
-        orderId: order1._id,
-        idempotencyKey: `checkout:${order1._id.toString()}`,
-        amount: dec(722.0),
-        status: PAYMENT_STATUS.SUCCESS,
-        paymentMethod: 'MOCK_GATEWAY',
-      },
-      {
-        orderId: order2._id,
-        idempotencyKey: `checkout:${order2._id.toString()}`,
-        amount: dec(148.99),
-        status: PAYMENT_STATUS.SUCCESS,
-        paymentMethod: 'MOCK_GATEWAY',
-      },
+    await Promise.all([
+      PaymentTransaction.deleteMany({}),
+      Order.deleteMany({}),
+      Cart.deleteMany({}),
+      Variant.deleteMany({}),
+      Product.deleteMany({}),
+      User.deleteMany({}),
     ]);
+  }
 
-    console.log(`Seeded 3 sample orders (${order1._id}, ${order2._id}, ${order3._id}) and 2 payment records`);
+  const passwordHash = await bcrypt.hash('Password123!', 12);
+
+  // 1. Seed Users (Admin + Demo Customers)
+  const [, customerUser, alexUser] = await User.create([
+    {
+      email: 'admin@shop.com',
+      passwordHash,
+      role: ROLES.SELLER_ADMIN,
+    },
+    {
+      email: 'customer@shop.com',
+      passwordHash,
+      role: ROLES.CUSTOMER,
+    },
+    {
+      email: 'alex@ecomut.edu.vn',
+      passwordHash,
+      role: ROLES.CUSTOMER,
+    },
+  ]);
+  console.log('Seeded accounts: admin@shop.com, customer@shop.com, alex@ecomut.edu.vn (Password123!)');
+
+  // 2. Seed 70 Verified Gaming Gear, Ergonomic Chair & Laptop Products (7 categories × 10 items)
+  const variantLookup = new Map();
+  const categoryCounts = {};
+
+  for (const entry of CATALOG_SEED_DATA) {
+    const product = await Product.create({
+      name: entry.name,
+      brand: entry.brand,
+      subtitle: entry.subtitle,
+      description: entry.description,
+      category: entry.category,
+      specs: entry.specs || {},
+      rating: entry.rating || 4.9,
+      featured: Boolean(entry.featured),
+      images: entry.images,
+      isArchived: false,
+    });
+
+    categoryCounts[entry.category] = (categoryCounts[entry.category] || 0) + 1;
+
+    const variantsPayload = entry.variants.map((v, idx) => {
+      const attributes = {};
+      if (v.color) attributes.color = String(v.color).trim();
+      if (v.size) attributes.size = String(v.size).trim();
+      if (v.edition) attributes.edition = String(v.edition).trim();
+      if (v.ram) attributes.config = String(v.ram).trim();
+
+      const sku = `${entry.skuPrefix}-${String(idx + 1).padStart(2, '0')}`;
+      return {
+        productId: product._id,
+        sku,
+        attributes,
+        price: dec(v.price),
+        stock: v.stock,
+        isArchived: false,
+      };
+    });
+
+    const createdVariants = await Variant.insertMany(variantsPayload);
+    for (const v of createdVariants) {
+      variantLookup.set(v.sku, { variant: v, product });
+    }
+  }
+
+  // Plus 1 archived legacy item so Seller/Admin Portal demonstrates the "Archived" filter & badge
+  const archivedProduct = await Product.create({
+    name: 'Wooting Two HE Full-Size (Discontinued Batch)',
+    brand: 'Wooting',
+    subtitle: '100% Full-Size Analog Hall Effect Keyboard · Legacy Edition',
+    description: 'Archived legacy full-size batch retained for historical order integrity in Seller/Admin Portal.',
+    category: 'Keyboards',
+    specs: {
+      connection: 'Wired USB-C',
+      sensorOrSwitch: 'Lekker L60 V1',
+      pollingRate: '1000 Hz',
+      weightOrSize: '100% Full-Size',
+      warranty: 'Discontinued',
+    },
+    rating: 4.8,
+    featured: false,
+    images: CATALOG_SEED_DATA[10].images.slice(0, 2),
+    isArchived: true,
+  });
+  await Variant.create({
+    productId: archivedProduct._id,
+    sku: 'KB-WTG-2HE-ARC',
+    attributes: { color: 'Classic Black', size: '100% ANSI' },
+    price: dec(194.99),
+    stock: 0,
+    isArchived: true,
+  });
+
+  console.log(
+    `Seeded ${CATALOG_SEED_DATA.length} active storefront products (+1 archived admin item) and ${variantLookup.size} active SKU variants:`,
+    categoryCounts
+  );
+
+  // 3. Pre-populate Cart for customer@shop.com so live demo has ready items immediately
+  const mayaEntry = variantLookup.get('GM-LMZ-MAYAX-01');
+  const wootingEntry = variantLookup.get('KB-WTG-80HE-01');
+
+  await Cart.create({
+    userId: customerUser._id,
+    totalAmount: dec(119.99 + 199.99),
+    items: [
+      { variantId: mayaEntry.variant._id, quantity: 1 },
+      { variantId: wootingEntry.variant._id, quantity: 1 },
+    ],
+  });
+
+  // 4. Seed Sample Orders & Payment Transactions (with product imageUrl snapshots!)
+  const f1Entry = variantLookup.get('GM-ATK-F1V3-01');
+  const zeroPadEntry = variantLookup.get('MP-ART-ZERO-01');
+  const headsetEntry = variantLookup.get('HS-RZR-BSV3PCS-01');
+  const skatesEntry = variantLookup.get('MA-ESP-ICEV2-01');
+  const laptopEntry = variantLookup.get('LP-ASU-G14-01');
+  const chairEntry = variantLookup.get('EC-SIH-C300V2-01');
+
+  const order1 = await Order.create({
+    userId: customerUser._id,
+    status: ORDER_STATUS.PENDING,
+    totalAmount: dec(89.99 + 69.99),
+    paymentMethod: 'MOCK_GATEWAY',
+    deliveryInfo: {
+      name: 'Minh Quoc Ma Tran',
+      phone: '+84 912 345 678',
+      address: '268 Ly Thuong Kiet, Ward 14, District 10, Ho Chi Minh City',
+    },
+    items: [
+      {
+        variantId: f1Entry.variant._id,
+        sku: f1Entry.variant.sku,
+        productName: f1Entry.product.name,
+        imageUrl: f1Entry.product.images[0],
+        attributes: f1Entry.variant.attributes,
+        priceAtPurchase: dec(89.99),
+        quantity: 1,
+      },
+      {
+        variantId: zeroPadEntry.variant._id,
+        sku: zeroPadEntry.variant.sku,
+        productName: zeroPadEntry.product.name,
+        imageUrl: zeroPadEntry.product.images[0],
+        attributes: zeroPadEntry.variant.attributes,
+        priceAtPurchase: dec(69.99),
+        quantity: 1,
+      },
+    ],
+    createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
+    updatedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
+  });
+
+  const order2 = await Order.create({
+    userId: customerUser._id,
+    status: ORDER_STATUS.DELIVERED,
+    totalAmount: dec(219.99 + 12.99),
+    paymentMethod: 'MOCK_GATEWAY',
+    deliveryInfo: {
+      name: 'Minh Quoc Ma Tran',
+      phone: '+84 912 345 678',
+      address: '268 Ly Thuong Kiet, Ward 14, District 10, Ho Chi Minh City',
+    },
+    items: [
+      {
+        variantId: headsetEntry.variant._id,
+        sku: headsetEntry.variant.sku,
+        productName: headsetEntry.product.name,
+        imageUrl: headsetEntry.product.images[0],
+        attributes: headsetEntry.variant.attributes,
+        priceAtPurchase: dec(219.99),
+        quantity: 1,
+      },
+      {
+        variantId: skatesEntry.variant._id,
+        sku: skatesEntry.variant.sku,
+        productName: skatesEntry.product.name,
+        imageUrl: skatesEntry.product.images[0],
+        attributes: skatesEntry.variant.attributes,
+        priceAtPurchase: dec(12.99),
+        quantity: 1,
+      },
+    ],
+    createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+    updatedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+  });
+
+  const order3 = await Order.create({
+    userId: alexUser._id,
+    status: ORDER_STATUS.SHIPPED,
+    totalAmount: dec(1999.0 + 329.99),
+    paymentMethod: 'COD',
+    deliveryInfo: {
+      name: 'Alex Nguyen',
+      phone: '+84 987 654 321',
+      address: 'KTX Khu A DHQG, Linh Trung, Thu Duc, Ho Chi Minh City',
+    },
+    items: [
+      {
+        variantId: laptopEntry.variant._id,
+        sku: laptopEntry.variant.sku,
+        productName: laptopEntry.product.name,
+        imageUrl: laptopEntry.product.images[0],
+        attributes: laptopEntry.variant.attributes,
+        priceAtPurchase: dec(1999.0),
+        quantity: 1,
+      },
+      {
+        variantId: chairEntry.variant._id,
+        sku: chairEntry.variant.sku,
+        productName: chairEntry.product.name,
+        imageUrl: chairEntry.product.images[0],
+        attributes: chairEntry.variant.attributes,
+        priceAtPurchase: dec(329.99),
+        quantity: 1,
+      },
+    ],
+    createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+    updatedAt: new Date(Date.now() - 12 * 60 * 60 * 1000),
+  });
+
+  await PaymentTransaction.create([
+    {
+      orderId: order1._id,
+      idempotencyKey: `checkout:${order1._id.toString()}`,
+      amount: dec(159.98),
+      status: PAYMENT_STATUS.SUCCESS,
+      paymentMethod: 'MOCK_GATEWAY',
+    },
+    {
+      orderId: order2._id,
+      idempotencyKey: `checkout:${order2._id.toString()}`,
+      amount: dec(232.98),
+      status: PAYMENT_STATUS.SUCCESS,
+      paymentMethod: 'MOCK_GATEWAY',
+    },
+  ]);
+
+  console.log(`Seeded 3 sample orders (${order1._id}, ${order2._id}, ${order3._id}) and 2 payment records`);
+}
+
+async function seedData() {
+  const fs = require('fs');
+  const uri = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/ecommerce';
+  let embeddedMongo = null;
+
+  try {
+    try {
+      await mongoose.connect(uri, { serverSelectionTimeoutMS: 3000 });
+      console.log(`Connected to MongoDB (${uri}). Cleaning and seeding ecomut Pro Gear catalog...`);
+    } catch (connErr) {
+      console.log(
+        `[Seed Fallback] MongoDB at ${uri} is offline (${connErr.message}). Seeding local embedded database (.mongo-local-data)...`
+      );
+      const { MongoMemoryServer } = require('mongodb-memory-server');
+      const dbPath = path.join(__dirname, '../.mongo-local-data');
+      fs.mkdirSync(dbPath, { recursive: true });
+      try {
+        embeddedMongo = await MongoMemoryServer.create({
+          instance: { dbName: 'ecommerce', dbPath, storageEngine: 'wiredTiger' },
+        });
+      } catch {
+        embeddedMongo = await MongoMemoryServer.create({
+          instance: { dbName: 'ecommerce' },
+        });
+        console.log(
+          '[Note] Running backend with "npm run dev" will also automatically start embedded MongoDB and seed all 70 products.'
+        );
+      }
+      await mongoose.connect(embeddedMongo.getUri('ecommerce'));
+    }
+
+    await populateDemoData({ reset: true });
     console.log('Seed data completed successfully!');
     await mongoose.disconnect();
+    if (embeddedMongo) {
+      await embeddedMongo.stop();
+    }
     process.exit(0);
   } catch (error) {
     console.error('Error seeding data:', error);
+    if (embeddedMongo) {
+      await embeddedMongo.stop().catch(() => {});
+    }
     process.exit(1);
   }
 }
 
-seedData();
+if (require.main === module) {
+  seedData();
+}
+
+module.exports = { populateDemoData };

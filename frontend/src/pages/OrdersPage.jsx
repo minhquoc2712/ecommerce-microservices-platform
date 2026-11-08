@@ -81,25 +81,58 @@ export default function OrdersPage() {
         <ul className="mt-6 space-y-4">
           {orders.map((o) => {
             const count = o.itemCount ?? o.itemsCount ?? o.items?.length ?? 0;
+            const previews = Array.isArray(o.previewItems) ? o.previewItems : [];
             return (
               <li
                 key={idOf(o)}
-                className="grid items-center gap-4 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80 sm:grid-cols-3"
+                className="grid items-center gap-4 rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80 sm:grid-cols-[1.3fr_1fr_auto]"
               >
-                <div>
-                  <p className="text-base font-bold text-slate-950">Order ID: {shortOrderCode(o)}</p>
-                  <div className="mt-2">
-                    <StatusPill status={o.status} />
+                <div className="flex items-center gap-3.5">
+                  {previews.length > 0 && (
+                    <div className="flex -space-x-2">
+                      {previews.map((item, idx) => (
+                        <div
+                          key={idx}
+                          title={item.productName}
+                          className="h-12 w-12 overflow-hidden rounded-xl bg-slate-50 p-1 ring-2 ring-white"
+                        >
+                          {item.imageUrl ? (
+                            <img
+                              src={item.imageUrl}
+                              alt={item.productName}
+                              className="h-full w-full object-contain"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-indigo-50 text-[9px] font-bold text-indigo-400">
+                              gear
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div>
+                    <p className="text-base font-bold text-slate-950">
+                      Order ID: {shortOrderCode(o)}
+                    </p>
+                    <div className="mt-1.5">
+                      <StatusPill status={o.status} />
+                    </div>
                   </div>
                 </div>
 
                 <div className="text-sm text-slate-600 sm:text-center">
                   <p>Date: {dateText(o.createdAt)}</p>
-                  <p className="mt-1.5">Items: {count}</p>
+                  <p className="mt-1 font-medium text-slate-700">
+                    {count} {count === 1 ? 'item' : 'items'}
+                  </p>
                 </div>
 
                 <div className="flex flex-col items-start gap-2 sm:items-end">
-                  <p className="text-base font-bold text-slate-950">Total: {money(o.totalAmount)}</p>
+                  <p className="text-base font-extrabold text-slate-950">
+                    Total: {money(o.totalAmount)}
+                  </p>
                   <Link
                     to={`/orders/${idOf(o)}`}
                     className="rounded-xl border border-[#5532f0]/45 px-4 py-2 text-sm font-semibold text-[#281b78] transition hover:border-[#5532f0] hover:bg-indigo-50/50"

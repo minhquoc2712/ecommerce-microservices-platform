@@ -34,7 +34,10 @@ export interface PagedResult<ItemType> {
 export interface ProductSummary {
   id: string
   name: string
+  brand?: string
+  subtitle?: string
   category: string
+  featured?: boolean
   images: string[]
   isArchived: boolean
 }
@@ -44,13 +47,25 @@ export interface Product extends ProductSummary {
   description?: string
 }
 
+// Data sent when adding a new variant
+export interface NewVariant {
+  sku: string
+  attributes: Attributes
+  price: Money
+  stock: number
+}
+
 // Data sent when creating or updating a product. When updating, send only the fields to change.
 export interface ProductChanges {
   name?: string
+  brand?: string
+  subtitle?: string
   category?: string
   description?: string
+  featured?: boolean
   images?: string[]
   isArchived?: boolean
+  variants?: NewVariant[]
 }
 
 export interface Variant {
@@ -61,14 +76,6 @@ export interface Variant {
   price: Money
   stock: number
   isArchived: boolean
-}
-
-// Data sent when adding a new variant
-export interface NewVariant {
-  sku: string
-  attributes: Attributes
-  price: Money
-  stock: number
 }
 
 // Data sent when updating a variant (no stock here, stock has its own API)
@@ -90,6 +97,7 @@ export type StockChange = { stock: number } | { adjustment: number }
 export interface OrderItem {
   variantId: string
   productName: string
+  imageUrl?: string | null
   sku: string
   attributes: Attributes
   quantity: number

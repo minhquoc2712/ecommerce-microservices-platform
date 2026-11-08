@@ -8,8 +8,13 @@
         <stop offset="100%" stop-color="#5227EB"/>
       </linearGradient>
       <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#A48AFB"/>
-        <stop offset="50%" stop-color="#7A5AF8"/>
+        <stop offset="0%" stop-color="#2E1065"/>
+        <stop offset="52%" stop-color="#4C1D95"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <linearGradient id="bannerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#1E1159"/>
+        <stop offset="55%" stop-color="#3B1D9E"/>
         <stop offset="100%" stop-color="#5227EB"/>
       </linearGradient>
       <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">

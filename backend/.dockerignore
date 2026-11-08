@@ -1,0 +1,5 @@
+node_modules
+.mongo-local-data
+.env
+*.log
+tests

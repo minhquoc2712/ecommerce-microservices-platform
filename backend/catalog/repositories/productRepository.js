@@ -22,6 +22,10 @@ async function distinctCategories() {
   return Product.distinct('category', { isArchived: false });
 }
 
+async function distinctBrands(filter = {}) {
+  return Product.distinct('brand', { ...filter, isArchived: false });
+}
+
 async function create(data) {
   const product = new Product(data);
   return product.save();
@@ -32,5 +36,6 @@ module.exports = {
   findByIds,
   findVisible,
   distinctCategories,
+  distinctBrands,
   create,
 };

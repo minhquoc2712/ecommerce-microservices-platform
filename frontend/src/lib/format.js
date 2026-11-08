@@ -38,6 +38,15 @@ export const minPrice = (p) => {
   return prices.length ? Math.min(...prices) : null;
 };
 
+export const maxPrice = (p) => {
+  if (!p) return null;
+  if (p.maxPrice != null) return amountOf(p.maxPrice);
+  const prices = (p.variants ?? [])
+    .map((v) => amountOf(v.price))
+    .filter((x) => Number.isFinite(x) && x > 0);
+  return prices.length ? Math.max(...prices) : null;
+};
+
 export const isProductInStock = (p) => {
   if (typeof p?.inStock === 'boolean') return p.inStock;
   return totalStock(p) > 0;

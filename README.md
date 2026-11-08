@@ -1,166 +1,267 @@
-# E-Commerce Platform
+# `ecomut` — Modular-Monolith E-Commerce Platform (CO3103 Group 4)
 
-A modular-monolith e-commerce web application built as part of the **CO3103 – Software Engineering Project** at Ho Chi Minh City University of Technology (HCMUT). The system supports end-to-end e-commerce workflows (browsing, cart, checkout, mock payment, order tracking, seller/admin management) and puts a strong focus on **DevOps practices** (containerization, CI/CD, cloud deployment).
+A full-stack **Layered Modular Monolith** e-commerce platform built for **CO3103 – Software Engineering Project** at **Ho Chi Minh City University of Technology (HCMUT – VNU-HCM)**.
 
-## Demo
+`ecomut` delivers a complete end-to-end retail experience inspired by specialist PC & esports gear storefronts (**70 active products across 7 categories**, **135 SKU variants**, and **273 local multi-angle studio photos**), paired with a dedicated **TypeScript Seller/Admin Portal**, **atomic inventory & checkout safeguards**, **38 automated unit & HTTP/DB integration tests**, **Docker Compose containerization**, and **GitHub Actions CI/CD** (**Track 6a: Cloud-Native Deployment & DevOps**).
 
-- **Live demo:** [add deployed link here]
-- **Video walkthrough:** [add link here]
-- **API documentation (Swagger/OpenAPI):** [add link here]
+---
 
-## Motivation
+## Quick Links & Project Artifacts
 
-Small and medium-sized retailers need an e-commerce system they fully own and control, but small teams often deploy manually, which causes downtime, inconsistent environments, and delayed releases. This project builds a focused e-commerce MVP as a **layered modular monolith** (one backend, one MongoDB database, clear module boundaries) and pairs it with Docker, automated tests, and a CI/CD pipeline so that every release is repeatable and observable.
+- **GitHub Repository:** `https://github.com/minhquoc2712/ecommerce-microservices-platform.git`
+- **Overleaf LaTeX Report (Cloud):** `https://www.overleaf.com/project/6adf00f998e1731c214fd698`
+- **Overleaf 1-Click Upload `.zip` (Local in Repo):** `docs/ecomut-overleaf-project.zip` (source tree in `docs/overleaf-report/`)
+- **Figma Design File (Cloud):** `https://www.figma.com/design/0sIibK9XVmEfTnrpyXuqkn`
+- **Master Editable Draw.io & Figma Vector Proofs:**
+  - All 22 UML / ER / Architecture / Workflow Diagrams (1 file, 22 tabs): `docs/diagrams/all-21-report-diagrams.drawio`
+  - All 14 High-Fidelity `ecomut` UI Mockups (Figma SVG + Draw.io): `docs/figma-mockups/00_ECOMUT_ALL_14_MOCKUPS_FIGMA_CANVAS.svg` & `docs/figma-mockups/ecomut-mockups-all-14-screens.drawio`
+  - All 13 Structural Wireframes (Figma SVG + Draw.io): `docs/wireframes/figma-svg/00_ALL_13_WIREFRAMES_FIGMA_CANVAS.svg` & `docs/wireframes/wireframes-all-13-figures.drawio`
+  - Full 1-to-1 Figure Index: `docs/DESIGN-PROOF-INDEX.md`
 
-## Tech Stack
+---
 
-| Layer | Technology |
-|---|---|
-| Frontend | React 19, Tailwind CSS v4 |
-| Backend | Node.js, Express |
-| Database | MongoDB |
-| Containerization | Docker, Docker Compose |
-| CI/CD | GitHub Actions |
-| Cloud Deployment | [AWS / GCP / Azure — fill in whichever you use] |
-| API Style | REST (OpenAPI/Swagger) |
-| Auth | JWT-based authentication, role-based access (Customer, Seller/Admin) |
-
-## Architecture
-
-The system follows a **client-server, layered architecture implemented as a modular monolith** (see `docs/architecture-decision.md`). It was chosen over microservices because the MVP is built by a three-person team, all modules share one consistent data model (orders, stock, and variants must change together), and a single deployable unit keeps releases, testing, and rollback simple and demonstrable. Module boundaries are kept clear so that a module (e.g. payment) can be extracted into its own service later without rewriting the core domain.
-
-```
-        ┌────────────────┐
-        │   React SPA    │
-        │   (Frontend)   │
-        └───────┬────────┘
-                │  REST / JSON (JWT)
-        ┌───────▼───────────────────────────────────────┐
-        │              Express Backend (one app)          │
-        │  routes → controllers → services → data access  │
-        │                                                 │
-        │  auth │ catalog │ cart │ checkout │ inventory   │
-        │  orders │ payment                               │
-        └───────┬─────────────────────────┬─────────────┘
-                │                         │
-        ┌───────▼────────┐        ┌───────▼────────┐
-        │    MongoDB     │        │  Mock Payment   │
-        │ (one database) │        │    Gateway      │
-        └────────────────┘        └────────────────┘
-```
-
-### Backend modules
-
-| Module | Responsibility |
-|---|---|
-| **auth** | Registration, login, JWT issuance/validation, role-based access |
-| **catalog** | Product listing, search, categories, variants, seller/admin product management |
-| **cart** | Shopping cart per user, stock-aware quantity limits |
-| **checkout** | Converts a cart into an order after successful mock payment |
-| **inventory** | Atomic stock deduction on checkout and stock restoration on cancellation |
-| **orders** | Order history, order details, status transitions (Pending → Shipped → Delivered, Pending → Cancelled) |
-| **payment** | Mock payment authorization behind a gateway interface, idempotency key, payment transaction records |
-
-## Getting Started
+## Getting Started (Run Locally on Any Machine)
 
 ### Prerequisites
-- Node.js ≥ 18
-- Docker & Docker Compose
-- MongoDB (or use the containerized instance via Docker Compose)
+- **Node.js ≥ 18** (recommended: Node.js 20 or 22 LTS) and **npm**
+- *(Optional)* **Docker Desktop** — **NOT required** for local development! If Docker / local MongoDB on port `27017` is not running, `backend/db.js` automatically starts an embedded MongoDB instance (`mongodb-memory-server`) and seeds all **70 products, 135 SKU variants, 3 demo accounts, cart items, and sample orders**.
 
-### Run locally with Docker Compose (recommended)
+---
+
+### Option A — Fastest Local Run (1 Command, No Docker Required)
+
+Works identically on **Windows (PowerShell / CMD / Git Bash)**, **macOS**, and **Linux**:
 
 ```bash
-# Clone the repository
-git clone https://github.com/minhquoc2712/ecommerce-platform.git
-cd ecommerce-platform
+# 1. Clone the repository
+git clone https://github.com/minhquoc2712/ecommerce-microservices-platform.git
+cd ecommerce-microservices-platform
 
-# Copy environment variables (never commit the real .env file)
-cp .env.example .env
-
-# Start the whole system
-docker compose up --build
+# 2. Install backend + frontend dependencies & start both servers
+npm run install:all
+npm run dev
 ```
 
-The frontend will be available at `http://localhost:3000` and the backend API at `http://localhost:5000` (adjust to your actual ports).
+> **Windows PowerShell Tip:** If Windows PowerShell blocks `npm.ps1` (`PSSecurityException`), either run inside **Git Bash / Command Prompt (CMD)** or use `npm.cmd` (e.g., `npm.cmd run install:all` and `npm.cmd run dev`).
 
-### Run the backend manually (for development)
+*(Note: On the very first run without Docker, `mongodb-memory-server` downloads the local MongoDB binary once (~15–30 seconds), persists data in `backend/.mongo-local-data/`, and auto-seeds all 70 products.)*
 
+Once started, open in your browser:
+- **Customer Storefront:** `http://localhost:5173`
+- **Seller / Admin Portal:** `http://localhost:5173/#/admin` (or click the **`Seller Portal`** button in the top navigation bar)
+- **Backend Health Check:** `http://localhost:5000/health`
+
+---
+
+### Option B — Manual 2-Terminal Development Mode
+
+If you prefer running Backend and Frontend in two separate terminals:
+
+**Terminal 1 — Backend API (`http://localhost:5000`):**
 ```bash
 cd backend
 npm install
 npm run dev
 ```
 
-## DevOps / Advanced Track
+**Terminal 2 — React + Vite Frontend (`http://localhost:5173`):**
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-This project's advanced/innovation focus is **Cloud-Native Deployment & DevOps (Track 6a)**:
+*(Optional: To reset the database back to the clean 70-product demo state at any time, run `npm run seed` from the root or inside `backend/`.)*
 
-- **Containerization:** the frontend and backend are containerized with Docker; `docker-compose.yml` starts the whole system locally with one command
-- **CI/CD:** a GitHub Actions pipeline builds, tests, creates the container image, and deploys on push to `main`; failed tests block deployment (see `.github/workflows`)
-- **Cloud deployment:** [describe your actual deployment target and how the database is hosted and backed up]
-- **Monitoring/Logging:** [describe what you use, e.g. container logs and a `/health` endpoint checked by the platform]
-- **Rollback:** [link or describe the documented rollback procedure]
+---
 
-## API Documentation
+### Option C — Full Containerized Stack with Docker Compose
 
-Full OpenAPI specifications are in the `docs/` folder. Representative endpoints (keep this table consistent with the OpenAPI files):
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register a new user |
-| POST | `/api/auth/login` | Authenticate and receive a JWT |
-| GET | `/api/products` | List and search products |
-| GET | `/api/products/:id` | Product details with variants and stock |
-| GET | `/api/cart` | View the current user's cart |
-| POST | `/api/orders/checkout` | Pay (mock) and convert the cart into an order |
-| GET | `/api/orders` | Order history of the current user |
-| POST | `/api/orders/:id/cancel` | Cancel a Pending order (restores stock) |
-| PATCH | `/api/admin/orders/:id/status` | Seller/Admin: update order status |
-| GET | `/health` | Health check |
-
-## Testing
+Make sure **Docker Desktop** is running, then from the repository root run:
 
 ```bash
-cd backend
+docker compose up --build -d
+```
+
+This builds and starts three containers (`ecommerce-mongo`, `ecommerce-backend`, and `ecommerce-frontend` with Nginx reverse proxy) with zero manual `.env` setup required:
+- **Customer Storefront (Nginx + SPA):** `http://localhost:3000`
+- **Seller / Admin Portal:** `http://localhost:3000/#/admin`
+- **Backend API Direct:** `http://localhost:5000/health`
+
+To stop the containers:
+```bash
+docker compose down
+```
+
+---
+
+## Pre-Seeded Demo Accounts
+
+All demo accounts are automatically seeded on startup with password **`Password123!`**:
+
+| Role | Email | Password | Pre-Seeded State & What to Test |
+|---|---|---|---|
+| **Customer** | `customer@shop.com` | `Password123!` | Active cart (`Lamzu Maya X 8K` + `Wooting 80HE`), `PENDING` order (test self-service **Cancel & Restock**), and `DELIVERED` order |
+| **Customer 2** | `alex@ecomut.edu.vn` | `Password123!` | `SHIPPED` high-value order (`ASUS ROG Zephyrus G14` + `Sihoo Doro C300 Pro`) |
+| **Seller / Admin** | `admin@shop.com` | `Password123!` | Full access to `http://localhost:5173/#/admin`: create/edit products + multi-image URLs + SKU variants, `+/-` atomic stock adjustment, Safe Delete (`204`) vs Soft-Archive (`200`), and order status progression (`PENDING → SHIPPED → DELIVERED` or `CANCELLED`) |
+
+---
+
+## Key Features Implemented
+
+1. **Specialist 7-Category Storefront (`frontend/src/` — React 19 + JSX + Tailwind CSS v4):**
+   - **70 Active Products & 135 SKU Variants** across `Gaming Mice`, `Keyboards`, `Mousepads`, `Mouse Accessories`, `Headsets`, `Ergonomic Chairs`, and `Laptops`, backed by **273 local studio images** in `frontend/public/images/products/` (zero external hotlink failures).
+   - **Live Debounced AJAX Search Dropdown** with highlighted query matches and instant navigation.
+   - **Sticky Facet Filter Sidebar** (Category, Brand counts, Price range presets, In-Stock toggle, Sort order).
+   - **Interactive Product Detail View** with multi-angle thumbnail gallery, technical specifications table, dynamic SKU attribute pills, live stock badges, and out-of-stock button guards.
+2. **Stock-Capped Cart, Idempotent Checkout & Simulated Payment Gateway:**
+   - Dynamic subtotal calculation from live `Decimal128` variant prices and stock-capped quantity controls.
+   - Atomic conditional stock reservation (`{ _id, stock: { $gte: qty } }`) preventing overselling under concurrent requests.
+   - Simulated payment gateway supporting both **Payment Approved (`201 Created`)** and **Payment Declined (`402 Payment Required`)** outcomes — automatically rolling back reserved inventory on payment failure.
+3. **Dedicated Seller / Admin Portal (`frontend/admin/` — Strict TypeScript):**
+   - Full product & SKU variant CRUD, atomic stock adjustment (`+/-` delta or exact stock), **Referential Deletion Protection** (physical HTTP `204` delete when unreferenced vs HTTP `200` soft-archival `isArchived = true` when referenced by historical orders), and strict forward-only order fulfillment state machine with single-shot cancellation restock.
+
+---
+
+## Automated Testing & Quality Gates (38 / 38 Passing)
+
+Run the entire test suite (20 backend unit tests + 18 real Express/MongoDB HTTP integration tests) from the repository root:
+
+```bash
 npm test
 ```
 
-Tests cover normal, edge, and failure scenarios for core workflows (e.g. checkout with insufficient stock, failed mock payment, cancelling an order twice, Customer accessing an admin endpoint, invalid or expired JWT).
+Or run individual checks matching the GitHub Actions CI pipeline (`.github/workflows/ci.yml`):
 
-## Project Structure
+```bash
+# 1. Backend Domain Service Unit Tests (20 tests: Auth, RBAC, Catalog facets, Cart caps, Checkout rollback)
+npm run test:unit
 
+# 2. Admin & Persistence HTTP Integration Tests (18 tests: Duplicate SKU rollback, Safe Delete vs Soft-Archive, Concurrent parallel stock race guard, Single-shot cancel restock)
+npm run test:integration
+
+# 3. Frontend ESLint + TypeScript Strict Check + Production Vite Bundle
+npm run lint
+npm run typecheck
+npm run build
 ```
+
+---
+
+## System Architecture
+
+The platform implements a **Layered Modular Monolith** (`docs/architecture-decision.md`), isolating domain modules cleanly inside one deployable Node.js + Express 5 runtime backed by MongoDB:
+
+```text
+        ┌───────────────────────────────────────────────────────┐
+        │          React 19 + Tailwind CSS v4 SPA               │
+        │  Customer Storefront (JSX)  │  Admin Portal (TSX)     │
+        └──────────────────────────────┬────────────────────────┘
+                                       │  REST JSON + Bearer JWT (/api/v1/*)
+        ┌──────────────────────────────▼────────────────────────┐
+        │           Express 5 Modular Monolith (Port 5000)      │
+        │     routes  →  controllers  →  services  →  models    │
+        │                                                       │
+        │  auth │ catalog │ cart │ checkout │ inventory         │
+        │  orders (customer) │ orders-admin │ payment           │
+        └──────────────────┬─────────────────────────┬──────────┘
+                           │                         │
+                ┌──────────▼──────────┐   ┌──────────▼──────────┐
+                │   MongoDB 7 /       │   │  Simulated Payment  │
+                │ Embedded WiredTiger │   │  Gateway (UC5/UC10) │
+                └─────────────────────┘   └─────────────────────┘
+```
+
+### Representative REST API v1 Endpoints (`/api/v1`)
+
+Full OpenAPI 3.0 specifications are located in `docs/task3/` (`openapi.yaml`, `openapi-catalog-cart-orders.yaml`, `openapi-admin.yaml`).
+
+| Method | Endpoint | Access | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/auth/register` | Public | Register a new customer account |
+| `POST` | `/api/v1/auth/login` | Public | Authenticate and receive a signed JWT |
+| `GET` | `/api/v1/auth/me` | Authenticated | Retrieve current user profile & role |
+| `GET` | `/api/v1/products` | Public | Paginated search, category, brand, price & stock filtering |
+| `GET` | `/api/v1/products/:id` | Public | Product details, specs, gallery & active SKU variants |
+| `GET` | `/api/v1/categories` | Public | Distinct active product categories |
+| `GET` | `/api/v1/brands` | Public | Distinct active brands with item counts |
+| `GET` | `/api/v1/cart` | Customer | View cart with live `Decimal128` pricing & stock caps |
+| `POST` | `/api/v1/cart/items` | Customer | Add SKU variant to cart (guarded by live stock) |
+| `PATCH` | `/api/v1/cart/items/:variantId` | Customer | Update item quantity (`1 <= qty <= stock`) |
+| `DELETE` | `/api/v1/cart/items/:variantId` | Customer | Remove variant from cart |
+| `POST` | `/api/v1/checkout` | Customer | Atomic stock reserve + simulated payment + order commit |
+| `GET` | `/api/v1/orders` | Customer | Customer order history with item thumbnail snapshots |
+| `POST` | `/api/v1/orders/:orderId/cancel` | Customer | Cancel `PENDING` order & atomically restore stock |
+| `GET` | `/api/v1/admin/products` | Seller/Admin | List all products (including archived) & SKU counts |
+| `POST` | `/api/v1/admin/products` | Seller/Admin | Create product with gallery images & initial SKU variants |
+| `DELETE` | `/api/v1/admin/products/:id` | Seller/Admin | Physical delete (`204`) if unreferenced; soft-archive (`200`) if ordered |
+| `PATCH` | `/api/v1/admin/products/:id/variants/:vId/stock` | Seller/Admin | Atomic stock set or `+/-` delta adjustment (`>= 0`) |
+| `GET` | `/api/v1/admin/orders` | Seller/Admin | Filter & paginate all customer orders |
+| `PATCH` | `/api/v1/admin/orders/:orderId/status` | Seller/Admin | Advance order `PENDING → SHIPPED → DELIVERED` |
+| `POST` | `/api/v1/admin/orders/:orderId/cancel` | Seller/Admin | Admin cancel `PENDING` order + single-shot restock |
+| `GET` | `/health` | Public | Container & CI/CD liveness health check |
+
+---
+
+## Repository Structure
+
+```text
 .
-├── backend/
-│   ├── auth/
-│   ├── cart/
-│   ├── catalog/
-│   ├── checkout/
-│   ├── inventory/
-│   ├── orders/
-│   ├── payment/
-│   └── index.js          # Express app entry point
-├── frontend/              # React application
-├── docs/                  # Design docs, diagrams, OpenAPI specs
-├── docker-compose.yml
-└── .github/workflows/     # CI/CD pipelines
+├── backend/                     # Node.js + Express 5 Modular Monolith
+│   ├── auth/                    # JWT auth, bcryptjs hashing & RBAC middleware
+│   ├── catalog/                 # Public & Admin product/variant controllers & services
+│   ├── cart/                    # Live stock-capped shopping cart module
+│   ├── checkout/                # Atomic stock reservation, payment & rollback orchestration
+│   ├── inventory/               # Conditional stock decrement & restock helpers
+│   ├── orders/                  # Customer order history, detail & self-service cancel
+│   ├── orders-admin/            # Seller/Admin order listing, status progression & cancel
+│   ├── payment/                 # Idempotent simulated payment gateway service
+│   ├── migrations/              # catalogData.js (70 products) & seed.js
+│   ├── tests/unit/              # 20 domain service unit tests
+│   ├── db.js                    # Zero-config MongoDB resolver (Docker -> Embedded fallback)
+│   ├── Dockerfile               # Production Alpine container build
+│   └── index.js                 # Express app entry point
+├── frontend/                    # React 19 + Vite 8 + Tailwind CSS v4 SPA
+│   ├── src/                     # Customer Storefront (JSX)
+│   ├── admin/                   # Seller/Admin Portal (Strict TypeScript TSX)
+│   ├── public/images/products/  # 273 local studio product photos across 7 categories
+│   ├── nginx.conf               # SPA + /api/v1 reverse proxy config for Docker
+│   └── Dockerfile               # Multi-stage Node build -> Nginx Alpine image
+├── tests/unit/                  # 18 HTTP + MongoDB persistence integration tests
+├── scripts/dev-all.js           # Cross-platform single-command dev launcher
+├── docs/
+│   ├── DESIGN-PROOF-INDEX.md    # Complete 1-to-1 map of all report figures to editable sources
+│   ├── diagrams/                # all-21-report-diagrams.drawio (22 tabs) + academic/*.drawio
+│   ├── figma-mockups/           # 14 editable Figma vector SVGs + Draw.io workbook
+│   ├── wireframes/              # 13 editable Figma wireframe SVGs + .fig + Draw.io workbook
+│   ├── overleaf-report/         # Full LaTeX report source (main.tex, chapters/, figures/)
+│   ├── ecomut-overleaf-project.zip # Ready-to-upload Overleaf project archive
+│   └── task3/                   # OpenAPI 3.0 YAML specifications
+├── docker-compose.yml           # 1-command MongoDB 7 + Backend + Frontend stack
+├── package.json                 # Root convenience scripts (install:all, dev, test, seed)
+└── .github/workflows/ci.yml     # Automated GitHub Actions CI pipeline (Track 6a)
 ```
 
-## Team
+---
 
-| Name | Student ID | Role |
+## Team — Group 4 (CO3103)
+
+**Advisor:** M.Sc. Nguyễn Minh Tâm — Faculty of Computer Science and Engineering, HCMUT.
+
+| Full Name | Student ID | Primary Responsibilities |
 |---|---|---|
-| Huỳnh Minh Tâm | 2453145 | [fill in] |
-| Nguyễn Duy Tân | 2453152 | [fill in] |
-| Mã Trần Minh Quốc | 2353026 | [fill in] |
+| **Mã Trần Minh Quốc** | `2353026` | Project Lead, Storefront UI/UX & Catalog Architecture, Checkout/Inventory Integration, DevOps & Containerization (Track 6a) |
+| **Huỳnh Minh Tâm** | `2453145` | System Architecture, Database & Chen ER Modeling, REST API & OpenAPI Specification, Backend Domain Services |
+| **Nguyễn Duy Tân** | `2453152` | TypeScript Seller/Admin Portal, Order Fulfillment Workflows, Wireframes & Automated Verification Suite |
+
+---
 
 ## Generative AI Usage Declaration
 
-_(Required by CO3103 course policy)_
+*(In compliance with HCMUT CO3103 course policy)*
 
-This project used AI assistance for: [e.g. brainstorming design alternatives, reviewing documents, drafting documentation, debugging]. All AI-assisted code and design decisions were reviewed, tested, and understood by the team before submission.
+Generative AI tools were used selectively during development for boilerplate scaffolding, debugging environment compatibility across Windows/Docker setups, formatting LaTeX tables, and reviewing test edge cases. All domain requirements, architectural decisions, database integrity constraints, source code, and verification tests were reviewed, validated, and understood by all Group 4 members prior to submission.
 
 ## License
 
-This project was developed for educational purposes as part of CO3103 at HCMUT.
+Developed for educational purposes as part of **CO3103 – Software Engineering Project** at **HCMUT (VNU-HCM)**.

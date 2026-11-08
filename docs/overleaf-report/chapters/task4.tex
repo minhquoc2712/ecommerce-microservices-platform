@@ -1,0 +1,237 @@
+\chapter{Task 4: Implementation -- Sprint 1 (MVP)}
+
+\section{Overview of the Sprint 1 Minimum Viable Product}
+In Sprint 1, Group 4 implemented and verified a complete, coherent end-to-end Minimum Viable Product (MVP) of the \textit{ecomut} E-Commerce Web Application Platform following the Layered Modular Monolith architecture designed in Task 3. Rather than building disconnected CRUD screens, the Sprint 1 MVP delivers the full operational lifecycle across both system actors---\textbf{Customer} and \textbf{Seller / Admin}---enforcing live inventory invariants, atomic stock deductions, simulated payment clearance with rollback protection, immutable order snapshotting, and role-based access control.
+
+Figure~\ref{fig:mvp_verification} illustrates the implemented three-tier runtime stack alongside the automated unit and HTTP integration test harness verifying Sprint 1 requirements.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.99\textwidth]{figures/diagrams/fig4_1_mvp_workflow_verification.png}
+    \caption{Implemented \textit{ecomut} Sprint 1 MVP Architecture and Automated Test Harness}
+    \label{fig:mvp_verification}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Task 4.1: End-to-End Business Workflow Implementation}
+
+\subsection{Codebase Organization and Modular Structure}
+The repository is organized into strictly encapsulated backend domain modules and a unified React 19 + Vite 8 frontend supporting both the public customer storefront and the TypeScript-typed administrative portal (Table~\ref{tab:codebase_modules}).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Implemented Codebase Directory and Domain Module Mapping}
+\label{tab:codebase_modules}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{2.3cm}|X|}
+\hline
+\textbf{Repository Path} & \textbf{Use Cases} & \textbf{Implemented Responsibility} \\
+\hline
+\texttt{backend/auth/} & UC1, UC7 & User registration, \texttt{bcryptjs} password hashing, JWT issuance, \texttt{authenticate} and \texttt{requireRole} RBAC middlewares. \\
+\hline
+\texttt{backend/catalog/} & UC2, UC3, UC8 & Public search, multi-facet filtering (\texttt{category}, \texttt{brand}, \texttt{inStock}, \texttt{connection}, \texttt{minPrice}, \texttt{maxPrice}), and Admin SKU/stock management. \\
+\hline
+\texttt{backend/cart/} & UC4 & Single active cart per customer, dynamic live price recalculation, and stock-warning quantity capping. \\
+\hline
+\texttt{backend/checkout/} & UC5, UC11 & Atomic stock reservation, payment charge orchestration, cart clearance, and automatic stock rollback upon payment failure. \\
+\hline
+\texttt{backend/payment/} & UC10 & Idempotent simulated payment gateway (\texttt{SUCCESS} / \texttt{FAILED} outcomes) persisted in \texttt{payment\_transactions}. \\
+\hline
+\texttt{backend/orders/} & UC6, UC11 & Customer order history with item thumbnails, ownership-checked detail view, and guarded \texttt{PENDING} self-cancellation. \\
+\hline
+\texttt{backend/orders-admin/} & UC9, UC11 & Administrative order listing, forward-only status progression (\texttt{PENDING} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}), and restocking cancellation. \\
+\hline
+\texttt{frontend/src/} & UC1--UC6 & React 19 + Tailwind CSS v4 Storefront: AJAX instant search with keyword highlighting, facet sidebar, multi-angle gallery, cart, checkout, and orders. \\
+\hline
+\texttt{frontend/admin/} & UC8, UC9 & TypeScript Seller/Admin Portal (\texttt{\#/admin}): product + multi-image + initial SKU creation, safe delete vs archive, stock delta controls, and order fulfillment. \\
+\hline
+\texttt{frontend/public/images/} & UC2, UC3, UC6 & Local studio product asset repository containing 273 verified product photographs organized across 7 category subdirectories. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Implemented End-to-End Business Journeys}
+Two tightly integrated business workflows operate end-to-end across the implemented MVP:
+
+\begin{enumerate}
+    \item \textbf{Customer Purchasing \& Post-Purchase Workflow (UC1 $\rightarrow$ UC2 $\rightarrow$ UC3 $\rightarrow$ UC4 $\rightarrow$ UC5/UC10 $\rightarrow$ UC6/UC11):}
+    \begin{itemize}
+        \item \textit{Authentication (UC1):} Customers register or sign in via \texttt{/login} and \texttt{/register} with client/server validation and password visibility toggles, receiving a signed JWT stored in session state.
+        \item \textit{Discovery \& AJAX Search (UC2):} The storefront home showcase displays 7 main hardware categories with custom dual-tone vector icons, best-selling gear spotlights, a debounced AJAX search dropdown highlighting matched keywords in real time, and a sticky filter sidebar (\textit{In Stock Only}, \textit{Category}, multi-select \textit{Brand} with live counts, \textit{Connectivity}, and \textit{Price Range}).
+        \item \textit{Variant Inspection \& Cart Capping (UC3, UC4):} Selecting a product opens a multi-angle studio gallery, technical specification table, and SKU variant chips displaying exact per-variant stock. Adding items to the cart enforces live stock bounds ($1 \le \text{qty} \le \text{stock}$) and dynamically recomputes subtotals whenever catalog prices or stock change.
+        \item \textit{Checkout, Mock Payment \& Order Tracking (UC5, UC6, UC10, UC11):} At \texttt{/checkout}, submitting shipping details reserves variant stock atomically and invokes the simulated payment gateway. Upon \texttt{SUCCESS}, an immutable \texttt{Order} with item price and thumbnail snapshots is created and the cart is cleared; upon \texttt{FAILED} (HTTP 402), reserved stock is immediately restored and the cart remains intact for retry. Customers can inspect their orders at \texttt{/orders} and cancel any \texttt{PENDING} order to trigger automatic inventory restocking.
+    \end{itemize}
+    \item \textbf{Seller / Admin Merchandising \& Fulfillment Workflow (UC1 $\rightarrow$ UC8 $\rightarrow$ UC9/UC11):}
+    \begin{itemize}
+        \item \textit{Catalog \& SKU Inventory Control (UC8):} Authenticated \texttt{SELLER\_ADMIN} users access \texttt{\#/admin} to create products with multi-angle gallery URLs and an initial purchasable SKU variant in a single workflow, adjust physical stock via exact counts or \texttt{+/-} deltas, and safely remove products (physically deleting unreferenced items with HTTP 204 while automatically soft-archiving previously ordered items with HTTP 200).
+        \item \textit{Order Fulfillment \& Administrative Cancellation (UC9, UC11):} Administrators filter orders by lifecycle status or date, verify payment clearance before shipping, advance statuses strictly forward (\texttt{PENDING} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}), or cancel \texttt{PENDING} orders with recorded reasons and single-shot stock restoration.
+    \end{itemize}
+\end{enumerate}
+
+% -------------------------------------------------------------
+\section{Task 4.2: Persistent Data Storage and Seed Dataset Integration}
+
+\subsection{MongoDB Persistence, Decimal Precision, and Concurrency Guards}
+All six domain collections (\texttt{users}, \texttt{products}, \texttt{variants}, \texttt{carts}, \texttt{orders}, and \texttt{payment\_transactions}) are persisted in MongoDB via Mongoose 9 ODM schemas. Monetary fields (\texttt{Variant.price}, \texttt{OrderItem.unitPriceSnapshot}, \texttt{Order.totalAmount}, and \texttt{PaymentTransaction.amount}) use BSON \texttt{Decimal128} to eliminate IEEE-754 floating-point rounding errors.
+
+To prevent overselling when multiple requests target the same SKU simultaneously, inventory reservation in \texttt{checkoutService.js} and stock adjustments in \texttt{catalogRoutes.js} execute conditional atomic MongoDB updates rather than unsafe read-modify-write loops (Listing~\ref{lst:atomic_stock}).
+
+\begin{lstlisting}[language=javascript, caption={Conditional Atomic Stock Reservation and Rollback in \texttt{checkoutService.js}}, label={lst:atomic_stock}]
+const reserved = [];
+try {
+  for (const item of requestedItems) {
+    const updated = await Variant.findOneAndUpdate(
+      { _id: item.variantId, isArchived: false, stock: { $gte: item.quantity } },
+      { $inc: { stock: -item.quantity } },
+      { returnDocument: 'after' }
+    );
+    if (!updated) {
+      throw new AppError(409, 'INSUFFICIENT_STOCK', 'Insufficient stock for requested SKU');
+    }
+    reserved.push({ variantId: updated._id, quantity: item.quantity });
+  }
+} catch (err) {
+  for (const r of reserved) {
+    await Variant.updateOne({ _id: r.variantId }, { $inc: { stock: r.quantity } });
+  }
+  throw err;
+}
+\end{lstlisting}
+
+Similarly, order cancellation in \texttt{orderRepository.js} uses an atomic state transition guard (\texttt{findOneAndUpdate(\{ \_id: orderId, status: 'PENDING' \}, \{ \$set: \{ status: 'CANCELLED' \} \})}) so concurrent cancellation requests from customer and admin sessions can transition the order and restore variant stock \textbf{at most once}.
+
+\subsection{Zero-Configuration Database Resolver and 70-Product Studio Dataset}
+To ensure deterministic execution across developer workstations with or without Docker Desktop running, \texttt{backend/db.js} connects first to the configured \texttt{MONGO\_URI} (\texttt{mongodb://127.0.0.1:27017/ecommerce}) and automatically falls back to a local persistent WiredTiger \texttt{MongoMemoryServer} instance if port 27017 is unreachable.
+
+On startup (or via \texttt{npm run seed}), \texttt{backend/migrations/seed.js} populates a realistic retail catalog defined in \texttt{catalogData.js} comprising \textbf{70 active products} (10 products per category across 7 categories), \textbf{135 active SKU variants}, \textbf{273 local studio product images} stored under \texttt{frontend/public/images/products/}, 3 demo accounts (\texttt{admin@shop.com}, \texttt{customer@shop.com}, \texttt{alex@ecomut.edu.vn}), an active shopping cart, and 3 sample orders spanning \texttt{PENDING}, \texttt{SHIPPED}, and \texttt{DELIVERED} states (Table~\ref{tab:seed_catalog}).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Seeded Persistent Storefront Dataset Summary (7 Categories $\times$ 10 Products)}
+\label{tab:seed_catalog}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.3cm}|c|c|c|X|}
+\hline
+\textbf{Category} & \textbf{Products} & \textbf{SKUs} & \textbf{Local Images} & \textbf{Representative Brands \& Models} \\
+\hline
+\texttt{Gaming Mice} & 10 & 22 & 40 & Lamzu Maya X 8K, Razer DeathAdder V4 Pro, Pulsar X2 Crazylight, ATK Blazing Sky F1. \\
+\hline
+\texttt{Keyboards} & 10 & 20 & 40 & Wooting 60HE+ / 80HE, IQUNIX EZ63 Magnetic, MCHOSE Ace 68, NuPhy Air75 HE. \\
+\hline
+\texttt{Mousepads} & 10 & 19 & 39 & Artisan Ninja FX Zero / Hayate Otsu, Wallhack SP-004 Glass, Pulsar eS Saturn Pro. \\
+\hline
+\texttt{Mouse Accessories} & 10 & 18 & 38 & Pulsar 8K Dongle, Superglide 2 Glass Skates, Corepad Skatez Pro, X-Raypad Obsidian. \\
+\hline
+\texttt{Headsets} & 10 & 18 & 36 & MCHOSE V9 Pro / G9 Pro Tri-Mode, ATK Mercury I Esports, Razer BlackShark V2 Pro. \\
+\hline
+\texttt{Ergonomic Chairs} & 10 & 19 & 40 & Sihoo Doro C300 / S100, AndaSeat Kaiser 4 XL, Hbada E3 Pro Ergonomic Mesh. \\
+\hline
+\texttt{Laptops} & 10 & 19 & 40 & ASUS ROG Zephyrus G16 / Strix SCAR 18, MSI Raider 18 HX / Stealth 16 AI Studio. \\
+\hline
+\textbf{Total Active} & \textbf{70} & \textbf{135} & \textbf{273} & \textbf{+1 Archived product for Admin filter verification} \\
+\hline
+\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------------
+\section{Task 4.3: Core System Interfaces and API Demonstration}
+
+All frontend-to-backend communication traverses the versioned RESTful interface \texttt{/api/v1/*} proxied by Vite (\texttt{frontend/vite.config.js}) in development and Nginx in containerized deployment:
+\begin{itemize}
+    \item \textbf{Public Discovery Interfaces:} \texttt{GET /api/v1/products}, \texttt{GET /api/v1/products/:id}, \texttt{GET /api/v1/categories}, and \texttt{GET /api/v1/brands} power live AJAX search suggestions, multi-select brand facets, price/stock filtering, and product detail views without requiring authentication.
+    \item \textbf{Authenticated Customer Interfaces:} Protected by \texttt{authenticate} middleware (\texttt{backend/common/middleware/authMiddleware.js}), \texttt{/api/v1/cart}, \texttt{/api/v1/checkout}, and \texttt{/api/v1/orders} bind every operation strictly to \texttt{req.user.sub} extracted from the verified JWT bearer token, preventing horizontal privilege escalation across customer accounts.
+    \item \textbf{Role-Guarded Administrative Interfaces:} Protected by both \texttt{authenticate} and \texttt{requireRole('SELLER\_ADMIN')}, \texttt{/api/v1/admin/products/*} and \texttt{/api/v1/admin/orders/*} enforce HTTP 401 for unauthenticated requests and HTTP 403 (\texttt{FORBIDDEN}) for non-admin tokens while exposing full catalog, variant stock, and order fulfillment operations to the TypeScript Admin Portal.
+\end{itemize}
+
+% -------------------------------------------------------------
+\section{Task 4.4: Automated Testing and Requirement Verification}
+
+\subsection{Automated Test Suite Architecture}
+To demonstrate objectively that the implemented MVP satisfies functional use cases (UC1--UC11) and semantic integrity constraints (C1--C12), two complementary automated test suites were built using Node.js's native test runner (\texttt{node:test} and \texttt{node:assert/strict}):
+
+\begin{enumerate}
+    \item \textbf{Domain Service \& Middleware Unit Test Suite (\texttt{backend/tests/unit/**/*.test.js} --- 20 Tests):} Isolates core business rules in \texttt{authMiddleware}, \texttt{authService}, \texttt{cartService}, \texttt{catalogReadService}, and \texttt{checkoutService}, verifying RBAC role blocking, password hashing and validation, live cart price recalculation and stock-drop quantity capping, catalog facet filtering, and checkout stock rollback when mock payment fails.
+    \item \textbf{Seller/Admin \& Persistence HTTP Integration Suite (\texttt{tests/unit/admin-api.test.js} --- 18 Tests):} Boots a live Express HTTP server connected to a real MongoDB instance and executes end-to-end HTTP requests testing JWT 401/403 guards, \texttt{Decimal128} formatting, duplicate SKU 409 rollback, safe physical delete (204) vs ordered soft-archive (200), parallel concurrent stock deductions, forward-only order shipping transitions, and parallel concurrent order cancellations.
+\end{enumerate}
+
+Table~\ref{tab:test_traceability} maps all \textbf{38 automated test cases} to the requirements and constraints verified.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Sprint 1 Automated Test Suite and Requirement Traceability Matrix (38 Tests)}
+\label{tab:test_traceability}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.0cm}|c|c|>{\raggedright\arraybackslash}p{2.2cm}|X|}
+\hline
+\textbf{Test File / Module} & \textbf{Tests} & \textbf{Result} & \textbf{Verified UCs / Constraints} & \textbf{Key Scenarios Verified} \\
+\hline
+\texttt{authMiddleware.test.js} & 3 & 3 / 3 Pass & UC7 & Blocks \texttt{CUSTOMER} from \texttt{SELLER\_ADMIN} routes (403); rejects missing user context (401); admits valid admin. \\
+\hline
+\texttt{authService.test.js} & 5 & 5 / 5 Pass & UC1, C1 & Happy-path registration + bcrypt hash; $<8$ char password error; mismatched confirmPassword; duplicate email 409; valid JWT login. \\
+\hline
+\texttt{cartService.test.js} & 4 & 4 / 4 Pass & UC4, C4--C6 & Recalculates live variant prices; caps cart quantity with \texttt{stockWarning} when stock drops; throws \texttt{INSUFFICIENT\_STOCK}; removes item cleanly. \\
+\hline
+\texttt{catalogReadService.test.js} & 4 & 4 / 4 Pass & UC2, UC3, C11 & Computes \texttt{minPrice}, \texttt{maxPrice}, \texttt{inStock}, and \texttt{outOfStockVariantsCount}; filters \texttt{inStock} + price range; returns 404 for archived items. \\
+\hline
+\texttt{checkoutService.test.js} & 4 & 4 / 4 Pass & UC5, UC10, UC11, C3, C7, C8 & Reserves stock, charges gateway, snapshots items, clears cart; blocks insufficient stock; restores reserved stock and preserves cart on 402 payment failure. \\
+\hline
+\texttt{admin-api.test.js} (Catalog \& Stock HTTP) & 12 & 12 / 12 Pass & UC7, UC8, UC11, C2, C3, C11, C12 & 401/403 guards; product + variant creation; duplicate SKU 409 with zero orphan product; blocks price/stock on product PATCH; 204 delete vs 200 soft-archive when ordered; parallel stock subtractions never go negative. \\
+\hline
+\texttt{admin-api.test.js} (Orders \& Cancel HTTP) & 6 & 6 / 6 Pass & UC9, UC11, C7--C10 & Order paging \& payment status; line-item snapshots; blocks shipping unpaid orders; enforces \texttt{PENDING} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}; concurrent parallel cancellations restore stock exactly once. \\
+\hline
+\textbf{Total Verified} & \textbf{38} & \textbf{38 / 38 Pass} & \textbf{UC1--UC11, C1--C12} & \textbf{100\% pass rate (\texttt{fail 0}) across unit and live DB suites.} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Test Execution Verification Output}
+Listing~\ref{lst:test_output} records the execution output of both automated test commands from the repository root, confirming all 20 backend unit tests and all 18 HTTP/MongoDB integration tests pass with zero failures.
+
+\begin{lstlisting}[caption={Automated Unit and Integration Test Execution Transcript (\texttt{38/38 Passed})}, label={lst:test_output}]
+$ node --test "backend/tests/unit/**/*.test.js"
+[PASS] authMiddleware - requireRole: Block CUSTOMER from accessing SELLER_ADMIN functions
+[PASS] authMiddleware - requireRole: Allow SELLER_ADMIN to proceed
+[PASS] authMiddleware - requireRole: Throw error if user info is missing in request
+[PASS] authService - register: Register successfully (Happy Path)
+[PASS] authService - register: Throw VALIDATION_FAILED if password is less than 8 characters
+[PASS] authService - register: Throw VALIDATION_FAILED if 2 passwords do not match
+[PASS] authService - register: Throw EMAIL_ALREADY_EXISTS if email already exists
+[PASS] authService - login: Login successfully
+[PASS] cartService - getCart recalculates live prices and caps quantity with stockWarning
+[PASS] cartService - addItem increments quantity and saves cart when stock is sufficient
+[PASS] cartService - addItem throws INSUFFICIENT_STOCK when requested quantity exceeds stock
+[PASS] cartService - removeItem removes target variant and returns updated empty cart
+[PASS] catalogReadService - listPublicProducts computes minPrice, inStock, and sorts by price_asc
+[PASS] catalogReadService - listPublicProducts filters inStockOnly and price range
+[PASS] catalogReadService - getPublicProductById throws 404 NOT_FOUND for archived products
+[PASS] catalogReadService - listPublicProducts validates limit range
+[PASS] checkout prices current catalog data, reserves stock, charges, and clears cart
+[PASS] checkout does not create an order or clear the cart when stock is insufficient
+[PASS] checkout restores stock and leaves the cart intact when mock payment fails
+[PASS] checkout validates shipping details and payment method
+tests 20 | pass 20 | fail 0 | duration_ms 650.49
+
+$ node --test "tests/unit/**/*.test.js"
+[PASS] Missing token returns 401, a CUSTOMER token returns 403
+[PASS] Creating a product with variants returns 201 and price { amount, currency }
+[PASS] Creating a product with invalid data returns 400 with the list of wrong fields
+[PASS] A duplicate SKU returns 409 and does not leave an extra product behind
+[PASS] Product list: paging, search by name, filter by archived
+[PASS] Updating a product: price and stock cannot be changed, unknown id returns error
+[PASS] Deleting a product that was never ordered returns 204 and deletes its variants too
+[PASS] Deleting a product that was ordered before returns 200 and only archives it
+[PASS] Adding, updating and deleting variants
+[PASS] Deleting a variant that was ordered before returns 200 and only archives it
+[PASS] Stock: set a new number, add or subtract, never negative, one field required
+[PASS] Many stock subtractions at the same time never make stock negative
+[PASS] Order list: filter by status and date, paging, includes the payment status
+[PASS] Order detail: has unit price and line total for each item, unknown id returns 404
+[PASS] Shipping: payment must succeed, statuses follow PENDING -> SHIPPED -> DELIVERED
+[PASS] Cancelling a PENDING order: restores stock and saves reason; cannot cancel twice
+[PASS] Several people cancelling the same order at the same time restore stock only once
+[PASS] Broken JSON in the request returns 400
+tests 18 | pass 18 | fail 0 | duration_ms 4571.72
+\end{lstlisting}

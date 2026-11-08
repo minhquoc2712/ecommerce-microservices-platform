@@ -8,8 +8,13 @@
         <stop offset="100%" stop-color="#5227EB"/>
       </linearGradient>
       <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#A48AFB"/>
-        <stop offset="50%" stop-color="#7A5AF8"/>
+        <stop offset="0%" stop-color="#2E1065"/>
+        <stop offset="52%" stop-color="#4C1D95"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <linearGradient id="bannerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#1E1159"/>
+        <stop offset="55%" stop-color="#3B1D9E"/>
         <stop offset="100%" stop-color="#5227EB"/>
       </linearGradient>
       <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
@@ -21,55 +26,55 @@
     </defs>
   <rect id="Canvas_Background" x="0" y="0" width="1160" height="560" fill="#F6F6FA"/>
   <text x="40" y="48" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#111827" text-anchor="start">UC1-C: Login Credential Error State</text>
-  <rect x="40" y="56" width="510" height="450" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+  <rect x="40" y="56" width="510" height="456" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
   <rect x="40" y="56" width="510" height="34" fill="#F9FAFB" stroke="#374151" stroke-width="1"/>
-  <text x="52" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#111827" text-anchor="start">Site name</text>
-  <text x="538" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#111827" text-anchor="end">Home   Categories   Orders   Cart   Log in</text>
+  <text x="50" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#111827" text-anchor="start">ecomut</text>
+  <text x="540" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#374151" text-anchor="end">Home · Mice · Keyboards · Laptops · Orders · Cart</text>
   <rect x="145" y="120" width="300" height="340" fill="#FFFFFF" stroke="#374151" stroke-width="1.2"/>
   <text x="295" y="152" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#101828" text-anchor="middle">Log in</text>
   <rect x="170" y="168" width="250" height="32" fill="#FEF2F2" stroke="#B42318" stroke-width="1.2"/>
   <text x="180" y="189" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#B42318" text-anchor="start">⚠ Incorrect email or password!</text>
   <g id="Field_Email__">
-<text x="170" y="224" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Email *</text>
+<text x="170" y="224" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#101828" text-anchor="start">Email *</text>
 <rect x="170" y="232" width="250" height="34" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
-<text x="184" y="254" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Alex123456@gmail.com</text>
+<text x="182" y="254" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#101828" text-anchor="start">customer@shop.com</text>
 </g>
   <g id="Field_Password__">
-<text x="170" y="294" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Password *</text>
+<text x="170" y="294" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#101828" text-anchor="start">Password *</text>
 <rect x="170" y="302" width="250" height="34" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
-<text x="184" y="324" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">••••••••••••</text>
+<text x="182" y="324" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#101828" text-anchor="start">••••••••••••</text>
 </g>
   <g id="Btn_Log_in">
 <rect x="170" y="358" width="250" height="38" rx="3" ry="3" fill="#262626" stroke="#111111" stroke-width="1.3"/>
-<text x="295" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Log in</text>
+<text x="295" y="382" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Log in</text>
 </g>
   <text x="610" y="48" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#111827" text-anchor="start">UC1-D: Registration Field Validation Errors</text>
-  <rect x="610" y="56" width="510" height="450" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+  <rect x="610" y="56" width="510" height="456" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
   <rect x="610" y="56" width="510" height="34" fill="#F9FAFB" stroke="#374151" stroke-width="1"/>
-  <text x="622" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#111827" text-anchor="start">Site name</text>
-  <text x="1108" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#111827" text-anchor="end">Home   Categories   Orders   Cart   Log in</text>
-  <rect x="715" y="108" width="300" height="380" fill="#FFFFFF" stroke="#374151" stroke-width="1.2"/>
+  <text x="620" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#111827" text-anchor="start">ecomut</text>
+  <text x="1110" y="78" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#374151" text-anchor="end">Home · Mice · Keyboards · Laptops · Orders · Cart</text>
+  <rect x="715" y="108" width="300" height="384" fill="#FFFFFF" stroke="#374151" stroke-width="1.2"/>
   <text x="865" y="138" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#101828" text-anchor="middle">Sign up</text>
   <g id="Field_Email__">
-<text x="740" y="164" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Email *</text>
+<text x="740" y="164" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#101828" text-anchor="start">Email *</text>
 <rect x="740" y="172" width="250" height="32" rx="8" ry="8" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.4"/>
-<text x="754" y="193" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">anthony33332@gmail.com</text>
-<text x="740" y="222" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="500" fill="#D92D20" text-anchor="start">Email already taken!</text>
+<text x="752" y="193" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#101828" text-anchor="start">customer@shop.com</text>
+<text x="740" y="220" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="500" fill="#D92D20" text-anchor="start">Email already registered!</text>
 </g>
   <g id="Field_Password__">
-<text x="740" y="248" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Password *</text>
+<text x="740" y="248" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#101828" text-anchor="start">Password *</text>
 <rect x="740" y="256" width="250" height="32" rx="8" ry="8" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.4"/>
-<text x="754" y="277" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">••••••</text>
-<text x="740" y="306" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="500" fill="#D92D20" text-anchor="start">Password must be &gt;= 8 chars!</text>
+<text x="752" y="277" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#101828" text-anchor="start">••••••</text>
+<text x="740" y="304" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="500" fill="#D92D20" text-anchor="start">Password must be &gt;= 8 chars!</text>
 </g>
   <g id="Field_Confirm_Password__">
-<text x="740" y="332" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Confirm Password *</text>
+<text x="740" y="332" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#101828" text-anchor="start">Confirm Password *</text>
 <rect x="740" y="340" width="250" height="32" rx="8" ry="8" fill="#FFFFFF" stroke="#D92D20" stroke-width="1.4"/>
-<text x="754" y="361" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">••••••••••</text>
-<text x="740" y="390" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="500" fill="#D92D20" text-anchor="start">Passwords do not match!</text>
+<text x="752" y="361" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#101828" text-anchor="start">••••••••••</text>
+<text x="740" y="388" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="500" fill="#D92D20" text-anchor="start">Passwords do not match!</text>
 </g>
-  <g id="Btn_Register">
+  <g id="Btn_Create_Account">
 <rect x="740" y="412" width="250" height="38" rx="3" ry="3" fill="#262626" stroke="#111111" stroke-width="1.3"/>
-<text x="865" y="436" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Register</text>
+<text x="865" y="436" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Create Account</text>
 </g>
 </svg>

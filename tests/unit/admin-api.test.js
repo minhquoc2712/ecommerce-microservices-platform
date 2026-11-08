@@ -43,6 +43,7 @@ const customerToken = jsonwebtoken.sign(
 
 let server;
 let serverUrl;
+let memoryMongo = null;
 
 /* ---------- Helper functions for the tests ---------- */
 
@@ -149,7 +150,13 @@ async function createOrderInDatabase(options) {
 /* ---------- Setup and cleanup ---------- */
 
 before(async () => {
-  await mongoose.connect(MONGO_URI);
+  try {
+    await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 2000 });
+  } catch {
+    const { MongoMemoryServer } = requireFromBackend("mongodb-memory-server");
+    memoryMongo = await MongoMemoryServer.create({ instance: { dbName: "ecommerce_test" } });
+    await mongoose.connect(memoryMongo.getUri("ecommerce_test"));
+  }
   // Create the indexes up front (for example the unique index of the SKU) before testing.
   await Product.init();
   await Variant.init();
@@ -169,11 +176,18 @@ before(async () => {
 });
 
 after(async () => {
-  await new Promise(function (resolve) {
-    server.close(resolve);
-  });
-  await mongoose.connection.dropDatabase();
-  await mongoose.disconnect();
+  if (server) {
+    await new Promise(function (resolve) {
+      server.close(resolve);
+    });
+  }
+  if (mongoose.connection.readyState === 1) {
+    await mongoose.connection.dropDatabase();
+    await mongoose.disconnect();
+  }
+  if (memoryMongo) {
+    await memoryMongo.stop();
+  }
 });
 
 // Before each test: wipe the data so tests do not affect each other.

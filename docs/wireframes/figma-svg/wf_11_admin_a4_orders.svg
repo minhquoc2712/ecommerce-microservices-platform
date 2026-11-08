@@ -8,8 +8,13 @@
         <stop offset="100%" stop-color="#5227EB"/>
       </linearGradient>
       <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#A48AFB"/>
-        <stop offset="50%" stop-color="#7A5AF8"/>
+        <stop offset="0%" stop-color="#2E1065"/>
+        <stop offset="52%" stop-color="#4C1D95"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <linearGradient id="bannerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#1E1159"/>
+        <stop offset="55%" stop-color="#3B1D9E"/>
         <stop offset="100%" stop-color="#5227EB"/>
       </linearGradient>
       <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
@@ -20,90 +25,94 @@
       </filter>
     </defs>
   <rect id="Canvas_Background" x="0" y="0" width="1200" height="560" fill="#F6F6FA"/>
-  <text x="36" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1D4ED8" text-anchor="start">Screen A4 – Order List (UC9)</text>
-  <text x="36" y="54" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">Seller/Admin views and filters orders by status</text>
-  <rect x="36" y="68" width="1128" height="460" fill="#FFFFFF" stroke="#111827" stroke-width="1.5"/>
+  <text x="36" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1D4ED8" text-anchor="start">Screen A4 – Order Fulfillment List (UC9)</text>
+  <text x="36" y="54" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">Seller/Admin filters orders by lifecycle status and date range</text>
+  <rect x="36" y="68" width="1128" height="468" fill="#FFFFFF" stroke="#111827" stroke-width="1.5"/>
   <rect x="36" y="68" width="1128" height="34" fill="#E5E7EB" stroke="#111827" stroke-width="1.2"/>
-  <text x="48" y="90" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#111827" text-anchor="start">≡ Store Admin</text>
-  <text x="1150" y="90" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#111827" text-anchor="end">Hello, seller01 | Log out</text>
-  <rect x="36" y="102" width="148" height="426" fill="#F3F4F6" stroke="#D1D5DB" stroke-width="1"/>
-  <g id="Btn_Products">
-<rect x="46" y="116" width="128" height="34" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
-<text x="110" y="138" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">Products</text>
+  <text x="48" y="90" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#111827" text-anchor="start">≡ ecomut Admin Portal</text>
+  <text x="1150" y="90" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#111827" text-anchor="end">← Storefront  |  admin@shop.com  |  Log out</text>
+  <rect x="36" y="102" width="152" height="434" fill="#F3F4F6" stroke="#D1D5DB" stroke-width="1"/>
+  <g id="Btn_Products___SKUs">
+<rect x="46" y="116" width="132" height="34" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<text x="112" y="138" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111" text-anchor="middle">Products &amp; SKUs</text>
 </g>
   <g id="Btn_Orders">
-<rect x="46" y="158" width="128" height="34" rx="3" ry="3" fill="#262626" stroke="#111111" stroke-width="1.3"/>
-<text x="110" y="180" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Orders</text>
+<rect x="46" y="158" width="132" height="34" rx="3" ry="3" fill="#262626" stroke="#111111" stroke-width="1.3"/>
+<text x="112" y="180" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Orders</text>
 </g>
   <text x="204" y="132" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#101828" text-anchor="start">Order Management</text>
   <g id="Btn_All">
 <rect x="204" y="148" width="72" height="28" rx="3" ry="3" fill="#262626" stroke="#111111" stroke-width="1.3"/>
-<text x="240" y="167" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">All</text>
+<text x="240" y="167" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">All</text>
 </g>
   <g id="Btn_Pending">
 <rect x="282" y="148" width="72" height="28" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
-<text x="318" y="167" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">Pending</text>
+<text x="318" y="167" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111" text-anchor="middle">Pending</text>
 </g>
   <g id="Btn_Shipped">
 <rect x="360" y="148" width="72" height="28" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
-<text x="396" y="167" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">Shipped</text>
+<text x="396" y="167" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111" text-anchor="middle">Shipped</text>
 </g>
   <g id="Btn_Delivered">
 <rect x="438" y="148" width="72" height="28" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
-<text x="474" y="167" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">Delivered</text>
+<text x="474" y="167" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111" text-anchor="middle">Delivered</text>
 </g>
   <g id="Btn_Cancelled">
 <rect x="516" y="148" width="72" height="28" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
-<text x="552" y="167" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">Cancelled</text>
+<text x="552" y="167" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111" text-anchor="middle">Cancelled</text>
 </g>
   <rect x="602" y="154" width="18" height="16" rx="2" ry="2" fill="#B42318"/>
   <text x="611" y="166" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
-  <rect x="960" y="148" width="184" height="28" fill="#FFFFFF" stroke="#374151" stroke-width="1"/>
-  <text x="970" y="166" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">🔍 Order ID / customer</text>
+  <rect x="936" y="148" width="208" height="28" fill="#FFFFFF" stroke="#374151" stroke-width="1"/>
+  <text x="946" y="166" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#6B7280" text-anchor="start">🔍 Order ID / customer email</text>
   <rect x="204" y="192" width="940" height="30" fill="#D1D5DB" stroke="#374151" stroke-width="1"/>
-  <text x="214" y="212" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#101828" text-anchor="start">Order ID              Customer                           Order date               Total ($)            Status                 Actions</text>
-  <rect x="204" y="222" width="940" height="48" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
-  <text x="214" y="251" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">#1005</text>
-  <text x="340" y="251" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">Nguyen Van A</text>
-  <text x="532" y="251" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">2026-09-28</text>
-  <text x="694" y="251" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">$71.99</text>
-  <rect x="822" y="235" width="68" height="22" fill="#F9FAFB" stroke="#374151" stroke-width="1"/>
-  <text x="856" y="250" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#111827" text-anchor="middle">Pending</text>
-  <g id="Btn_View_details">
-<rect x="936" y="231" width="108" height="30" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
-<text x="990" y="251" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">View details</text>
+  <text x="214" y="212" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#101828" text-anchor="start">Order ID              Customer                     Date                   Payment           Total ($)           Status               Actions</text>
+  <rect x="204" y="222" width="940" height="50" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="214" y="252" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#101828" text-anchor="start">#ORD-1005</text>
+  <text x="338" y="252" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#101828" text-anchor="start">Alex Nguyen</text>
+  <text x="496" y="252" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#101828" text-anchor="start">2026-11-07</text>
+  <text x="628" y="252" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#101828" text-anchor="start">SUCCESS</text>
+  <text x="742" y="252" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#101828" text-anchor="start">$539.96</text>
+  <rect x="850" y="236" width="74" height="22" fill="#F9FAFB" stroke="#374151" stroke-width="1"/>
+  <text x="887" y="251" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#111827" text-anchor="middle">Pending</text>
+  <g id="Btn_Manage_Order">
+<rect x="956" y="232" width="114" height="30" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<text x="1013" y="252" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111" text-anchor="middle">Manage Order</text>
 </g>
-  <rect x="204" y="270" width="940" height="48" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
-  <text x="214" y="299" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">#1004</text>
-  <text x="340" y="299" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">Tran Thi B</text>
-  <text x="532" y="299" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">2026-09-27</text>
-  <text x="694" y="299" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">$19.99</text>
-  <rect x="822" y="283" width="68" height="22" fill="#F9FAFB" stroke="#374151" stroke-width="1"/>
-  <text x="856" y="298" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#111827" text-anchor="middle">Shipped</text>
-  <g id="Btn_View_details">
-<rect x="936" y="279" width="108" height="30" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
-<text x="990" y="299" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">View details</text>
+  <rect x="204" y="272" width="940" height="50" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="214" y="302" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#101828" text-anchor="start">#ORD-1004</text>
+  <text x="338" y="302" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#101828" text-anchor="start">Minh Tam</text>
+  <text x="496" y="302" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#101828" text-anchor="start">2026-11-05</text>
+  <text x="628" y="302" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#101828" text-anchor="start">SUCCESS</text>
+  <text x="742" y="302" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#101828" text-anchor="start">$174.99</text>
+  <rect x="850" y="286" width="74" height="22" fill="#F9FAFB" stroke="#374151" stroke-width="1"/>
+  <text x="887" y="301" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#111827" text-anchor="middle">Shipped</text>
+  <g id="Btn_Manage_Order">
+<rect x="956" y="282" width="114" height="30" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<text x="1013" y="302" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111" text-anchor="middle">Manage Order</text>
 </g>
-  <rect x="204" y="318" width="940" height="48" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
-  <text x="214" y="347" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">#1003</text>
-  <text x="340" y="347" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">Le Van C</text>
-  <text x="532" y="347" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">2026-09-25</text>
-  <text x="694" y="347" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">$52.00</text>
-  <rect x="822" y="331" width="68" height="22" fill="#F9FAFB" stroke="#374151" stroke-width="1"/>
-  <text x="856" y="346" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#111827" text-anchor="middle">Delivered</text>
-  <g id="Btn_View_details">
-<rect x="936" y="327" width="108" height="30" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
-<text x="990" y="347" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">View details</text>
+  <rect x="204" y="322" width="940" height="50" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="214" y="352" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#101828" text-anchor="start">#ORD-0985</text>
+  <text x="338" y="352" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#101828" text-anchor="start">Alex Nguyen</text>
+  <text x="496" y="352" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#101828" text-anchor="start">2026-10-24</text>
+  <text x="628" y="352" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#101828" text-anchor="start">SUCCESS</text>
+  <text x="742" y="352" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#101828" text-anchor="start">$329.99</text>
+  <rect x="850" y="336" width="74" height="22" fill="#F9FAFB" stroke="#374151" stroke-width="1"/>
+  <text x="887" y="351" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#111827" text-anchor="middle">Delivered</text>
+  <g id="Btn_Manage_Order">
+<rect x="956" y="332" width="114" height="30" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<text x="1013" y="352" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111" text-anchor="middle">Manage Order</text>
 </g>
-  <rect x="204" y="366" width="940" height="48" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
-  <text x="214" y="395" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">#1002</text>
-  <text x="340" y="395" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">Pham Thi D</text>
-  <text x="532" y="395" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">2026-09-24</text>
-  <text x="694" y="395" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#101828" text-anchor="start">$45.00</text>
-  <rect x="822" y="379" width="68" height="22" fill="#F9FAFB" stroke="#B42318" stroke-width="1"/>
-  <text x="856" y="394" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#B42318" text-anchor="middle">Cancelled</text>
-  <g id="Btn_View_details">
-<rect x="936" y="375" width="108" height="30" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
-<text x="990" y="395" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">View details</text>
+  <rect x="204" y="372" width="940" height="50" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="214" y="402" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#101828" text-anchor="start">#ORD-0900</text>
+  <text x="338" y="402" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#101828" text-anchor="start">Duy Tan</text>
+  <text x="496" y="402" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#101828" text-anchor="start">2026-10-10</text>
+  <text x="628" y="402" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#101828" text-anchor="start">REFUNDED</text>
+  <text x="742" y="402" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#101828" text-anchor="start">$189.99</text>
+  <rect x="850" y="386" width="74" height="22" fill="#F9FAFB" stroke="#B42318" stroke-width="1"/>
+  <text x="887" y="401" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#B42318" text-anchor="middle">Cancelled</text>
+  <g id="Btn_Manage_Order">
+<rect x="956" y="382" width="114" height="30" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<text x="1013" y="402" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111" text-anchor="middle">Manage Order</text>
 </g>
 </svg>

@@ -54,6 +54,21 @@
 \definecolor{backcolour}{rgb}{0.97,0.97,0.98}
 \definecolor{bordercolor}{rgb}{0.85,0.85,0.85}
 
+\lstdefinelanguage{json}{
+    morestring=[b]",
+    morecomment=[l]{//},
+    morekeywords={true,false,null}
+}
+
+\lstdefinelanguage{javascript}{
+    keywords={async,await,break,case,catch,class,const,continue,default,delete,do,else,export,extends,false,finally,for,function,if,import,in,instanceof,let,new,null,return,super,switch,this,throw,true,try,typeof,var,void,while},
+    sensitive=true,
+    morecomment=[l]{//},
+    morecomment=[s]{/*}{*/},
+    morestring=[b]',
+    morestring=[b]"
+}
+
 \lstdefinestyle{jsonstyle}{
     backgroundcolor=\color{backcolour},
     commentstyle=\color{codegray},
@@ -119,9 +134,9 @@
     \includegraphics[width=4.2cm]{figures/mockups/logo_bk.png}\\[0.8cm]
 
     {\fontsize{15pt}{18pt}\selectfont \textbf{SOFTWARE ENGINEERING PROJECT (CO3103)}}\\[0.5cm]
-    {\fontsize{18pt}{22pt}\selectfont \textbf{PROJECT SPECIFICATION REPORT}}\\[0.3cm]
-    {\fontsize{14pt}{17pt}\selectfont \textbf{Tasks 1, 2, and 3: Requirements, UX Modeling, Architecture, Data, and System API Design}}\\[0.6cm]
-    {\fontsize{13pt}{16pt}\selectfont \textbf{Topic: E-Commerce Web Application Platform (\textit{ecomut})}}\\[1.5cm]
+    {\fontsize{18pt}{22pt}\selectfont \textbf{PROJECT SPECIFICATION \& MVP REPORT}}\\[0.3cm]
+    {\fontsize{13.5pt}{17pt}\selectfont \textbf{Tasks 1, 2, 3, and 4: Requirements, UX Modeling, Architecture, Data, API Design, and Sprint 1 (MVP) Implementation}}\\[0.6cm]
+    {\fontsize{13pt}{16pt}\selectfont \textbf{Topic: E-Commerce Web Application Platform (\textit{ecomut})}}\\[1.4cm]
 
     \begin{table}[H]
     \centering
@@ -136,7 +151,7 @@
     \end{table}
 
     \vfill
-    {\fontsize{12pt}{14pt}\selectfont Ho Chi Minh City, October 2026}
+    {\fontsize{12pt}{14pt}\selectfont Ho Chi Minh City, November 2026}
 \end{center}
 \end{titlepage}
 
@@ -159,6 +174,7 @@
 \input{chapters/task1}
 \input{chapters/task2}
 \input{chapters/task3}
+\input{chapters/task4}
 \input{chapters/references}
 
 \end{document}

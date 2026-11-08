@@ -12,13 +12,42 @@ export const getCurrentUser = () => api('/auth/me');
 export const logoutUser = () =>
   api('/auth/logout', { method: 'POST' }).catch(() => null);
 
-// UC2, UC3: Public Product Catalog
-export const listProducts = ({ q, category, sort, page = 1, limit = 6 } = {}) =>
-  api('/products', { params: { q, category, sort, page, limit } });
+// UC2, UC3: Public Product Catalog & Facets
+export const listProducts = ({
+  q,
+  category,
+  brand,
+  connection,
+  inStock,
+  featured,
+  minPrice,
+  maxPrice,
+  sort,
+  page = 1,
+  limit = 12,
+} = {}) =>
+  api('/products', {
+    params: {
+      q,
+      category,
+      brand,
+      connection,
+      inStock,
+      featured,
+      minPrice,
+      maxPrice,
+      sort,
+      page,
+      limit,
+    },
+  });
 
 export const getProduct = (id) => api(`/products/${id}`);
 
 export const listCategories = () => api('/categories');
+
+export const listBrands = (category) =>
+  api('/brands', { params: category ? { category } : {} });
 
 // UC4: Shopping Cart Operations
 export const getCart = () => api('/cart');

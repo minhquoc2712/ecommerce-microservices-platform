@@ -1,10 +1,10 @@
 \chapter{Task 2: System Modeling and UX Design}
 
 \section{User Interface Design: Wireframes and High-Fidelity Mockups}
-The user experience of \textit{ecomut} was developed through an iterative design methodology, progressing from low-fidelity structural wireframes to responsive high-fidelity interactive mockups. The design focuses on clarity of inventory states, prevention of checkout friction, and robust error feedback.
+The user experience of \textit{ecomut} was developed through an iterative design methodology, progressing from low-fidelity structural wireframes to responsive high-fidelity vector mockups directly mirrored in the React 19 + Tailwind CSS v4 frontend. Designed around a 70-product hardware and esports gear storefront spanning seven categories (\textit{Gaming Mice}, \textit{Keyboards}, \textit{Mousepads}, \textit{Mouse Accessories}, \textit{Headsets}, \textit{Ergonomic Chairs}, and \textit{Laptops}), the interface prioritizes instant discovery, multi-angle visual inspection, real-time SKU stock transparency, and friction-free checkout.
 
 \subsection{Authentication Interface (UC1)}
-Figure~\ref{fig:wf_auth} illustrates the low-fidelity wireframes for customer registration and authentication, establishing the structural layout and real-time validation error messaging for duplicate emails and password mismatch. Figure~\ref{fig:mockup_auth} presents the corresponding high-fidelity mockups.
+Figure~\ref{fig:wf_auth} illustrates the low-fidelity wireframes for customer registration and authentication, establishing the split-layout form structure, one-click demo credential pills (\texttt{customer@shop.com} and \texttt{admin@shop.com}), password visibility toggles, and field-level validation messaging for duplicate emails and password mismatches. Figure~\ref{fig:mockup_auth} presents the corresponding high-fidelity mockups.
 
 \begin{figure}[H]
     \centering
@@ -28,25 +28,25 @@ Figure~\ref{fig:wf_auth} illustrates the low-fidelity wireframes for customer re
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/mockup_auth_login.png}
-        \caption{Customer Login View}
+        \caption{Customer Login View with Demo Pills}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/mockup_auth_signup.png}
-        \caption{Customer Registration View}
+        \caption{Customer Registration Validation View}
     \end{subfigure}
     \caption{Authentication High-Fidelity Visual Mockups (UC1)}
     \label{fig:mockup_auth}
 \end{figure}
 
 \subsection{Storefront Browsing and Shopping Cart (UC2, UC3, UC4)}
-Figure~\ref{fig:wf_shop} shows the comprehensive wireframe progression across product catalog search (S1), product variant details with stock status (S2, S3), active cart adjustments (S4), empty cart state (S5), and zero-result search feedback (S6). Figure~\ref{fig:mockup_shop} displays the implemented high-fidelity user views.
+Figure~\ref{fig:wf_shop} shows the wireframe progression across the 7-category storefront catalog with debounced AJAX search and a sticky multi-facet filter sidebar (S1), multi-angle product detail pages with technical specification tables for both in-stock and sold-out SKU variants (S2, S3), stock-capped shopping cart adjustments (S4), empty cart feedback (S5), and zero-result search recovery (S6). Figure~\ref{fig:mockup_shop} displays the corresponding high-fidelity storefront views.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/mockups/wf_shop_s1_s6.png}
-    \caption{Storefront Browsing and Cart Management Wireframes (S1--S6)}
+    \caption{Storefront Facet Browsing, Multi-Angle Detail, and Cart Wireframes (S1--S6)}
     \label{fig:wf_shop}
 \end{figure}
 
@@ -55,32 +55,32 @@ Figure~\ref{fig:wf_shop} shows the comprehensive wireframe progression across pr
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/mockup_s1_catalog.png}
-        \caption{S1: Catalog Grid with Stock Badges}
+        \caption{S1: 7-Category Strip, Facet Sidebar \& Gear Grid}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/mockup_s2_detail_instock.png}
-        \caption{S2: Product Detail (In Stock)}
+        \caption{S2: Multi-Angle Detail \& Specs (In Stock)}
     \end{subfigure}
     \\[0.3cm]
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/mockup_s3_detail_outofstock.png}
-        \caption{S3: Product Detail (Out of Stock State)}
+        \caption{S3: Product Detail (Sold-Out SKU State)}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/mockup_s4_cart.png}
-        \caption{S4: Shopping Cart with Dynamic Subtotal}
+        \caption{S4: Stock-Capped Gear Cart \& Live Subtotal}
     \end{subfigure}
     \caption{Storefront and Cart High-Fidelity Mockups (UC2, UC3, UC4)}
     \label{fig:mockup_shop}
 \end{figure}
 
 \subsection{Checkout and Mock Payment Simulation (UC5, UC10)}
-The checkout flow guides the customer through shipping details collection, simulated payment execution, and outcome resolution. Figure~\ref{fig:wf_checkout} shows the wireframe sequence, while Figure~\ref{fig:mockup_checkout} presents the high-fidelity mockups.
+The checkout flow guides the customer through recipient delivery collection, live SKU order summary verification, idempotent sandbox payment clearance, and outcome resolution (HTTP 201 order confirmation vs.\ HTTP 402 automatic stock rollback). Figure~\ref{fig:wf_checkout} shows the wireframe sequence, while Figure~\ref{fig:mockup_checkout} presents the high-fidelity mockups.
 
 \begin{figure}[H]
     \centering
@@ -93,7 +93,7 @@ The checkout flow guides the customer through shipping details collection, simul
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/wf_checkout_screens4_5.png}
-        \caption{Screens 4--5: Success and Retry Flows}
+        \caption{Screens 4--5: Success and Rollback Retry}
     \end{subfigure}
     \caption{Checkout and Payment Simulation Wireframes (UC5, UC10)}
     \label{fig:wf_checkout}
@@ -104,26 +104,26 @@ The checkout flow guides the customer through shipping details collection, simul
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/mockup_checkout_delivery.png}
-        \caption{Checkout Delivery Information View}
+        \caption{Checkout Delivery \& Gear Summary View}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/mockup_checkout_gateway.png}
-        \caption{Simulated Payment Modal Dialog}
+        \caption{Idempotent Sandbox Payment Modal}
     \end{subfigure}
     \\[0.3cm]
     \begin{subfigure}[b]{0.65\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/mockup_checkout_outcomes.png}
-        \caption{Order Confirmation and Transaction Error Outcomes}
+        \caption{Order Confirmation (201) and Stock-Restored Decline (402)}
     \end{subfigure}
     \caption{Checkout and Payment High-Fidelity Mockups (UC5, UC10)}
     \label{fig:mockup_checkout}
 \end{figure}
 
 \subsection{Order History and Customer Cancellation (UC6)}
-Figure~\ref{fig:wf_orders} illustrates the wireframe layout for order tracking and the self-service cancellation dialog. Figure~\ref{fig:mockup_orders} displays the final high-fidelity interfaces.
+Figure~\ref{fig:wf_orders} illustrates the wireframe layout for customer order tracking with item thumbnail previews, immutable purchase snapshots, and the guarded \texttt{PENDING} self-cancellation dialog. Figure~\ref{fig:mockup_orders} displays the final high-fidelity interfaces.
 
 \begin{figure}[H]
     \centering
@@ -147,57 +147,57 @@ Figure~\ref{fig:wf_orders} illustrates the wireframe layout for order tracking a
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/mockup_orders_list.png}
-        \caption{Customer Order History Listing}
+        \caption{Order History with Gear Thumbnails}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/mockup_orders_detail.png}
-        \caption{Order Detail with Active Cancellation Action}
+        \caption{Order Snapshot \& Guarded Cancel Action}
     \end{subfigure}
     \caption{Customer Order History High-Fidelity Mockups (UC6)}
     \label{fig:mockup_orders}
 \end{figure}
 
 \subsection{Seller / Admin Dashboard Interfaces (UC8, UC9)}
-The administrative control plane enables store managers to curate inventory and fulfill orders. Figure~\ref{fig:wf_admin} outlines the administrative wireframes (Screens A1--A6). Figure~\ref{fig:mockup_admin} shows the corresponding high-fidelity management screens.
+The TypeScript administrative portal (\texttt{\#/admin}) enables store managers to curate the 70-product hardware catalog, manage multi-angle image galleries and per-SKU stock deltas, enforce safe deletion versus soft-archival, and progress order fulfillment. Figure~\ref{fig:wf_admin} outlines the administrative wireframes (Screens A1--A6), and Figure~\ref{fig:mockup_admin} shows the corresponding high-fidelity screens.
 
 \begin{figure}[H]
     \centering
     \begin{subfigure}[b]{0.32\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/wf_admin_a1_products.png}
-        \caption{A1: Product List}
+        \caption{A1: Catalog \& SKU List}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.32\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/wf_admin_a2_product_form.png}
-        \caption{A2: Product Form}
+        \caption{A2: Product \& SKU Form}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.32\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/wf_admin_a3_variants_stock.png}
-        \caption{A3: Variant Editor}
+        \caption{A3: Safe Delete Modal}
     \end{subfigure}
     \\[0.3cm]
     \begin{subfigure}[b]{0.32\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/wf_admin_a4_orders.png}
-        \caption{A4: Order Table}
+        \caption{A4: Order Fulfillment List}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.32\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/wf_admin_a5_order_detail.png}
-        \caption{A5: Order Detail}
+        \caption{A5: Order Status Progression}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.32\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/wf_admin_a6_cancel_modal.png}
-        \caption{A6: Cancel Modal}
+        \caption{A6: Cancel \& 409 Guard}
     \end{subfigure}
     \caption{Seller / Admin Control Plane Wireframes (Screens A1--A6)}
     \label{fig:wf_admin}
@@ -208,13 +208,13 @@ The administrative control plane enables store managers to curate inventory and 
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/mockup_admin_a1_products.png}
-        \caption{Admin Product and Stock Overview (A1)}
+        \caption{Admin Catalog, Brand \& SKU Overview (A1)}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{figures/mockups/mockup_admin_a5_order_detail.png}
-        \caption{Admin Order Fulfillment and Status Actions (A5)}
+        \caption{Admin Order Fulfillment \& Restock Actions (A5)}
     \end{subfigure}
     \caption{Seller / Admin Control Plane High-Fidelity Mockups (UC8, UC9)}
     \label{fig:mockup_admin}

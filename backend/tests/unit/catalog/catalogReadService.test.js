@@ -17,6 +17,7 @@ test('catalogReadService - listPublicProducts computes minPrice, inStock, and so
     {
       _id: p1,
       name: 'Smartphone Pro',
+      brand: 'ATK',
       category: 'Electronics',
       images: ['https://example.com/phone.jpg'],
       isArchived: false,
@@ -24,6 +25,7 @@ test('catalogReadService - listPublicProducts computes minPrice, inStock, and so
     {
       _id: p2,
       name: 'Smart Watch',
+      brand: 'Pulsar',
       category: 'Electronics',
       images: ['https://example.com/watch.jpg'],
       isArchived: false,
@@ -71,8 +73,62 @@ test('catalogReadService - listPublicProducts computes minPrice, inStock, and so
   assert.equal(res.items[1].name, 'Smartphone Pro');
   assert.equal(res.items[1].inStock, true);
   assert.equal(res.items[1].totalStock, 12);
+  assert.equal(res.items[1].outOfStockVariantsCount, 1);
   assert.deepEqual(res.items[1].minPrice, { amount: 699, currency: 'USD' });
   assert.deepEqual(res.pagination, { page: 1, limit: 12, totalItems: 2, totalPages: 1 });
+});
+
+test('catalogReadService - listPublicProducts filters inStockOnly and price range', async (t) => {
+  t.mock.method(productRepository, 'findVisible', async () => [
+    {
+      _id: p1,
+      name: 'Lamzu Maya X 8K',
+      brand: 'Lamzu',
+      category: 'Gaming Mice',
+      images: ['https://example.com/maya.jpg'],
+      isArchived: false,
+    },
+    {
+      _id: p2,
+      name: 'Logitech G PRO X3',
+      brand: 'Logitech',
+      category: 'Gaming Mice',
+      images: ['https://example.com/gpx3.jpg'],
+      isArchived: false,
+    },
+  ]);
+
+  t.mock.method(variantRepository, 'findActiveByProductIds', async () => [
+    {
+      _id: v1,
+      productId: p1,
+      sku: 'GM-LMZ-01',
+      attributes: { color: 'White' },
+      price: { toString: () => '119.99' },
+      stock: 10,
+      isArchived: false,
+    },
+    {
+      _id: v3,
+      productId: p2,
+      sku: 'GM-LOG-01',
+      attributes: { color: 'Black' },
+      price: { toString: () => '169.00' },
+      stock: 0,
+      isArchived: false,
+    },
+  ]);
+
+  const res = await catalogReadService.listPublicProducts({
+    inStock: 'true',
+    minPrice: '50',
+    maxPrice: '150',
+  });
+
+  assert.equal(res.items.length, 1);
+  assert.equal(res.items[0].name, 'Lamzu Maya X 8K');
+  assert.equal(res.items[0].brand, 'Lamzu');
+  assert.equal(res.items[0].inStock, true);
 });
 
 test('catalogReadService - getPublicProductById throws 404 NOT_FOUND for archived products', async (t) => {

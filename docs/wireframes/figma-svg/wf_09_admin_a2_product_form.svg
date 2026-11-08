@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="580" viewBox="0 0 1200 580">
-  <title>Screen A2 — Add / Edit Product Form &amp; Variant Matrix (UC8)</title>
+  <title>Screen A2 — Add / Edit Product, Multi-Image Gallery &amp; Initial SKU Matrix (UC8)</title>
   <defs>
       <linearGradient id="ecomutGrad" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" stop-color="#9B8AFB"/>
@@ -8,8 +8,13 @@
         <stop offset="100%" stop-color="#5227EB"/>
       </linearGradient>
       <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#A48AFB"/>
-        <stop offset="50%" stop-color="#7A5AF8"/>
+        <stop offset="0%" stop-color="#2E1065"/>
+        <stop offset="52%" stop-color="#4C1D95"/>
+        <stop offset="100%" stop-color="#5227EB"/>
+      </linearGradient>
+      <linearGradient id="bannerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#1E1159"/>
+        <stop offset="55%" stop-color="#3B1D9E"/>
         <stop offset="100%" stop-color="#5227EB"/>
       </linearGradient>
       <filter id="cardShadow" x="-4%" y="-4%" width="108%" height="112%">
@@ -20,78 +25,94 @@
       </filter>
     </defs>
   <rect id="Canvas_Background" x="0" y="0" width="1200" height="580" fill="#F6F6FA"/>
-  <text x="36" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1D4ED8" text-anchor="start">Screen A2 – Add / Edit Product Form (UC8)</text>
-  <text x="36" y="54" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">Each Size / Color combination has its own price and stock</text>
-  <rect x="36" y="68" width="1128" height="460" fill="#FFFFFF" stroke="#111827" stroke-width="1.5"/>
+  <text x="36" y="36" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#1D4ED8" text-anchor="start">Screen A2 – Add / Edit Product &amp; SKU Variants (UC8)</text>
+  <text x="36" y="54" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" text-anchor="start">Creates product metadata, multi-angle gallery URLs, and purchasable SKUs atomically</text>
+  <rect x="36" y="68" width="1128" height="468" fill="#FFFFFF" stroke="#111827" stroke-width="1.5"/>
   <rect x="36" y="68" width="1128" height="34" fill="#E5E7EB" stroke="#111827" stroke-width="1.2"/>
-  <text x="48" y="90" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#111827" text-anchor="start">≡ Store Admin</text>
-  <text x="1150" y="90" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#111827" text-anchor="end">Hello, seller01 | Log out</text>
-  <rect x="36" y="102" width="148" height="426" fill="#F3F4F6" stroke="#D1D5DB" stroke-width="1"/>
-  <g id="Btn_Products">
-<rect x="46" y="116" width="128" height="34" rx="3" ry="3" fill="#262626" stroke="#111111" stroke-width="1.3"/>
-<text x="110" y="138" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Products</text>
+  <text x="48" y="90" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#111827" text-anchor="start">≡ ecomut Admin Portal</text>
+  <text x="1150" y="90" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="400" fill="#111827" text-anchor="end">← Storefront  |  admin@shop.com  |  Log out</text>
+  <rect x="36" y="102" width="152" height="434" fill="#F3F4F6" stroke="#D1D5DB" stroke-width="1"/>
+  <g id="Btn_Products___SKUs">
+<rect x="46" y="116" width="132" height="34" rx="3" ry="3" fill="#262626" stroke="#111111" stroke-width="1.3"/>
+<text x="112" y="138" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Products &amp; SKUs</text>
 </g>
   <g id="Btn_Orders">
-<rect x="46" y="158" width="128" height="34" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
-<text x="110" y="180" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">Orders</text>
+<rect x="46" y="158" width="132" height="34" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<text x="112" y="180" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111" text-anchor="middle">Orders</text>
 </g>
-  <text x="204" y="130" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#101828" text-anchor="start">Add / Edit Product</text>
-  <g id="Field_Product_name__">
-<text x="204" y="154" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Product name *</text>
-<rect x="204" y="162" width="480" height="32" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
-<text x="218" y="183" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Basic T-shirt</text>
+  <text x="204" y="130" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#101828" text-anchor="start">Create / Edit Hardware Product</text>
+  <g id="Field_Product_Name__">
+<text x="204" y="154" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#101828" text-anchor="start">Product Name *</text>
+<rect x="204" y="162" width="320" height="32" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
+<text x="216" y="183" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#101828" text-anchor="start">Lamzu Maya X 8K Wireless</text>
 </g>
-  <g id="Field_Category">
-<text x="204" y="214" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Category</text>
-<rect x="204" y="222" width="480" height="32" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
-<text x="218" y="243" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Fashion ▾</text>
+  <g id="Field_Brand__">
+<text x="540" y="154" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#101828" text-anchor="start">Brand *</text>
+<rect x="540" y="162" width="160" height="32" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
+<text x="552" y="183" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#101828" text-anchor="start">Lamzu</text>
 </g>
-  <g id="Field_Options__Size_">
-<text x="204" y="274" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Options (Size)</text>
-<rect x="204" y="282" width="232" height="32" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
-<text x="218" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Size: S, M</text>
+  <g id="Field_Category__">
+<text x="204" y="216" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#101828" text-anchor="start">Category *</text>
+<rect x="204" y="224" width="240" height="32" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
+<text x="216" y="245" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#101828" text-anchor="start">Gaming Mice ▾</text>
 </g>
-  <g id="Field_Options__Color_">
-<text x="452" y="274" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Options (Color)</text>
-<rect x="452" y="282" width="232" height="32" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
-<text x="466" y="303" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">Color: White, Black</text>
+  <g id="Field_Connectivity_Spec">
+<text x="460" y="216" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#101828" text-anchor="start">Connectivity Spec</text>
+<rect x="460" y="224" width="240" height="32" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
+<text x="472" y="245" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#101828" text-anchor="start">Wireless 8K / USB-C</text>
 </g>
-  <g id="Btn_Generate_variants">
-<rect x="204" y="322" width="150" height="30" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
-<text x="279" y="342" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">Generate variants</text>
+  <g id="Field_Multi-Angle_Image_URLs__1_per_line_">
+<text x="724" y="154" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#101828" text-anchor="start">Multi-Angle Image URLs (1 per line)</text>
+<rect x="724" y="162" width="412" height="54" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
+<text x="736" y="194" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="400" fill="#101828" text-anchor="start">/images/products/gaming-mice/gm-lmz-mayax-1.png ...</text>
 </g>
-  <rect x="362" y="329" width="18" height="16" rx="2" ry="2" fill="#B42318"/>
-  <text x="371" y="341" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
-  <g id="Field_Description">
-<text x="716" y="154" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#101828" text-anchor="start">Description</text>
-<rect x="716" y="162" width="416" height="56" rx="8" ry="8" fill="#FFFFFF" stroke="#D0D5DD" stroke-width="1.1"/>
-<text x="730" y="195" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="400" fill="#101828" text-anchor="start">100% cotton...</text>
-</g>
-  <rect x="716" y="242" width="92" height="66" fill="#E5E7EB" stroke="#4B5563" stroke-width="1"/>
-  <line x1="716" y1="242" x2="808" y2="308" stroke="#9CA3AF" stroke-width="1"/>
-  <line x1="808" y1="242" x2="716" y2="308" stroke="#9CA3AF" stroke-width="1"/>
-  <text x="762" y="279" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#374151" text-anchor="middle">image preview</text>
-  <g id="Btn_Choose_image___">
-<rect x="716" y="316" width="132" height="28" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
-<text x="782" y="335" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">Choose image...</text>
-</g>
-  <text x="204" y="372" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#101828" text-anchor="start">Variants (one row per Size / Color combination)</text>
-  <rect x="204" y="382" width="928" height="26" fill="#D1D5DB" stroke="#374151" stroke-width="1"/>
-  <text x="214" y="399" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#101828" text-anchor="start">Size                          Color                                      Price ($) *                                              Stock *</text>
-  <rect x="204" y="408" width="928" height="24" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
-  <text x="214" y="424" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#111827" text-anchor="start">S                              White                                      19.99                                                        20</text>
-  <rect x="204" y="432" width="928" height="24" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
-  <text x="214" y="448" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#111827" text-anchor="start">S                              Black                                      19.99                                                        15</text>
-  <rect x="204" y="456" width="928" height="24" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
-  <text x="214" y="472" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#111827" text-anchor="start">M                              White                                      21.99                                                        10</text>
-  <rect x="204" y="480" width="928" height="24" fill="#FFFFFF" stroke="#B42318" stroke-width="1.4"/>
-  <text x="214" y="496" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#B42318" text-anchor="start">M                              Black                                      -5                                                        0</text>
-  <g id="Btn_Save">
-<rect x="204" y="510" width="64" height="28" rx="3" ry="3" fill="#262626" stroke="#111111" stroke-width="1.3"/>
-<text x="236" y="529" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Save</text>
+  <rect x="724" y="226" width="54" height="42" fill="#E5E7EB" stroke="#4B5563" stroke-width="1"/>
+  <line x1="724" y1="226" x2="778" y2="268" stroke="#9CA3AF" stroke-width="1"/>
+  <line x1="778" y1="226" x2="724" y2="268" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="751" y="251" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#374151" text-anchor="middle">img 1</text>
+  <rect x="788" y="226" width="54" height="42" fill="#E5E7EB" stroke="#4B5563" stroke-width="1"/>
+  <line x1="788" y1="226" x2="842" y2="268" stroke="#9CA3AF" stroke-width="1"/>
+  <line x1="842" y1="226" x2="788" y2="268" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="815" y="251" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#374151" text-anchor="middle">img 2</text>
+  <rect x="852" y="226" width="54" height="42" fill="#E5E7EB" stroke="#4B5563" stroke-width="1"/>
+  <line x1="852" y1="226" x2="906" y2="268" stroke="#9CA3AF" stroke-width="1"/>
+  <line x1="906" y1="226" x2="852" y2="268" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="879" y="251" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#374151" text-anchor="middle">img 3</text>
+  <rect x="916" y="226" width="54" height="42" fill="#E5E7EB" stroke="#4B5563" stroke-width="1"/>
+  <line x1="916" y1="226" x2="970" y2="268" stroke="#9CA3AF" stroke-width="1"/>
+  <line x1="970" y1="226" x2="916" y2="268" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="943" y="251" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="10" font-weight="400" fill="#374151" text-anchor="middle">img 4</text>
+  <rect x="988" y="238" width="18" height="16" rx="2" ry="2" fill="#B42318"/>
+  <text x="997" y="250" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <text x="204" y="294" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#101828" text-anchor="start">SKU Variants &amp; Physical Stock (+/- Delta Controls)</text>
+  <rect x="204" y="306" width="932" height="28" fill="#D1D5DB" stroke="#374151" stroke-width="1"/>
+  <text x="214" y="325" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11.5" font-weight="700" fill="#101828" text-anchor="start">SKU Code *                            Color / Edition                           Price ($) *                          Stock (+/-) *</text>
+  <rect x="204" y="334" width="932" height="32" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="214" y="355" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#111827" text-anchor="start">GM-LMZ-MAYAX-WHT</text>
+  <text x="440" y="355" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#111827" text-anchor="start">Cloud White · 8K Pack</text>
+  <text x="694" y="355" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#111827" text-anchor="start">119.99</text>
+  <text x="916" y="355" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#111827" text-anchor="start">18   [-1] [+1] [+5]</text>
+  <rect x="204" y="366" width="932" height="32" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="214" y="387" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#111827" text-anchor="start">GM-LMZ-MAYAX-BLK</text>
+  <text x="440" y="387" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#111827" text-anchor="start">Charcoal Black · 8K Pack</text>
+  <text x="694" y="387" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#111827" text-anchor="start">119.99</text>
+  <text x="916" y="387" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#111827" text-anchor="start">12   [-1] [+1] [+5]</text>
+  <rect x="204" y="398" width="932" height="32" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+  <text x="214" y="419" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#111827" text-anchor="start">GM-LMZ-MAYAX-PNK</text>
+  <text x="440" y="419" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#111827" text-anchor="start">Sakura Pink · 8K Pack</text>
+  <text x="694" y="419" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#111827" text-anchor="start">124.99</text>
+  <text x="916" y="419" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#111827" text-anchor="start">0    [-1] [+1] [+5]</text>
+  <rect x="204" y="430" width="932" height="32" fill="#FFFFFF" stroke="#B42318" stroke-width="1.5"/>
+  <text x="214" y="451" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="600" fill="#B42318" text-anchor="start">GM-LMZ-MAYAX-ERR</text>
+  <text x="440" y="451" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#B42318" text-anchor="start">Invalid Negative Price Demo</text>
+  <text x="694" y="451" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#B42318" text-anchor="start">-10.00  (Error: price &gt; 0)</text>
+  <text x="916" y="451" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="11" font-weight="400" fill="#B42318" text-anchor="start">0</text>
+  <g id="Btn_Save_Product___SKUs">
+<rect x="204" y="484" width="144" height="32" rx="3" ry="3" fill="#262626" stroke="#111111" stroke-width="1.3"/>
+<text x="276" y="505" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">Save Product &amp; SKUs</text>
 </g>
   <g id="Btn_Cancel">
-<rect x="276" y="510" width="72" height="28" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
-<text x="312" y="529" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#111111" text-anchor="middle">Cancel</text>
+<rect x="358" y="484" width="84" height="32" rx="3" ry="3" fill="#FFFFFF" stroke="#333333" stroke-width="1.3"/>
+<text x="400" y="505" font-family="Inter, Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#111111" text-anchor="middle">Cancel</text>
 </g>
 </svg>

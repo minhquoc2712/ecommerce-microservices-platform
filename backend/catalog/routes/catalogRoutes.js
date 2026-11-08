@@ -37,7 +37,12 @@ function formatProductSummary(product) {
   return {
     id: String(product._id),
     name: product.name,
+    brand: product.brand || "",
+    subtitle: product.subtitle || "",
     category: product.category,
+    specs: product.specs || {},
+    rating: typeof product.rating === "number" ? product.rating : 4.9,
+    featured: Boolean(product.featured),
     images: product.images,
     isArchived: product.isArchived,
   };
@@ -120,6 +125,11 @@ router.get("/categories", async (request, response) => {
   response.json(result);
 });
 
+router.get("/brands", async (request, response) => {
+  const result = await catalogReadService.listBrands(request.query);
+  response.json(result);
+});
+
 /* ---------- Products ---------- */
 
 // Create a new product (optionally with a list of variants).
@@ -128,7 +138,12 @@ router.post("/products", requireAdmin, async (request, response) => {
 
   const name = request.body.name.trim();
   const category = request.body.category.trim();
+  const brand = typeof request.body.brand === "string" ? request.body.brand.trim() : "";
+  const subtitle = typeof request.body.subtitle === "string" ? request.body.subtitle.trim() : "";
   const description = request.body.description;
+  const specs = request.body.specs || {};
+  const rating = typeof request.body.rating === "number" ? request.body.rating : 4.9;
+  const featured = Boolean(request.body.featured);
   const images = request.body.images;
   let variantsFromClient = request.body.variants;
   if (variantsFromClient === undefined) {
@@ -154,8 +169,13 @@ router.post("/products", requireAdmin, async (request, response) => {
   // Step 2: create the product.
   const product = await Product.create({
     name: name,
+    brand: brand,
+    subtitle: subtitle,
     description: description,
     category: category,
+    specs: specs,
+    rating: rating,
+    featured: featured,
     images: images,
   });
 
@@ -194,10 +214,11 @@ router.get("/admin/products", requireAdmin, async (request, response) => {
     filter.isArchived = request.query.isArchived === "true";
   }
 
-  // Search by name (case-insensitive): ?q=shirt
+  // Search by name or brand (case-insensitive): ?q=wooting
   if (typeof request.query.q === "string" && request.query.q.trim() !== "") {
     const searchText = escapeSpecialCharacters(request.query.q.trim());
-    filter.name = { $regex: searchText, $options: "i" };
+    const regex = { $regex: searchText, $options: "i" };
+    filter.$or = [{ name: regex }, { brand: regex }, { category: regex }];
   }
 
   const numberToSkip = (paging.page - 1) * paging.limit;
@@ -220,13 +241,19 @@ router.patch("/products/:productId", requireAdmin, async (request, response) => 
   checkId(productId, "productId");
   validators.validateProductUpdate(request.body);
 
-  // Take only the allowed fields, and trim extra spaces from the name and category.
+  // Take only the allowed fields, and trim extra spaces from text fields.
   const changes = { ...request.body };
   if (changes.name !== undefined) {
     changes.name = changes.name.trim();
   }
   if (changes.category !== undefined) {
     changes.category = changes.category.trim();
+  }
+  if (changes.brand !== undefined) {
+    changes.brand = changes.brand.trim();
+  }
+  if (changes.subtitle !== undefined) {
+    changes.subtitle = changes.subtitle.trim();
   }
 
   const product = await Product.findByIdAndUpdate(

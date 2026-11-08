@@ -1,4 +1,4 @@
-import { BrowserRouter, Link, Route, Routes, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import EcomutLogo from './components/EcomutLogo';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { useAuth } from './context/useAuth';
@@ -13,10 +13,23 @@ import OrdersPage from './pages/OrdersPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import RegisterPage from './pages/RegisterPage';
 
+const QUICK_NAV_CATEGORIES = [
+  { label: 'Gaming Mice', value: 'Gaming Mice' },
+  { label: 'Keyboards', value: 'Keyboards' },
+  { label: 'Mousepads', value: 'Mousepads' },
+  { label: 'Accessories', value: 'Mouse Accessories' },
+  { label: 'Headsets', value: 'Headsets' },
+  { label: 'Chairs', value: 'Ergonomic Chairs' },
+  { label: 'Laptops', value: 'Laptops' },
+];
+
 function Nav() {
   const { count } = useCart();
   const { isAuthenticated, isAdmin, displayName, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const activeCat =
+    location.pathname === '/' ? new URLSearchParams(location.search).get('category') || '' : '';
 
   const handleLogout = async () => {
     await logout();
@@ -25,25 +38,61 @@ function Nav() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-xs">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 text-sm">
-        <Link to="/" aria-label="ecomut home" className="mr-2">
+      <nav className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 text-sm lg:gap-6">
+        <Link to="/" aria-label="ecomut home" className="shrink-0">
           <EcomutLogo />
         </Link>
 
-        <Link to="/" className="font-medium text-slate-700 transition hover:text-[#5532f0]">
-          Home
-        </Link>
-        <Link
-          to="/?category=Electronics"
-          className="hidden font-medium text-slate-700 transition hover:text-[#5532f0] sm:inline"
-        >
-          Categories
-        </Link>
-        <Link to="/orders" className="font-medium text-slate-700 transition hover:text-[#5532f0]">
-          Orders
-        </Link>
+        {/* Phong Cach Xanh-style clean top category navigation */}
+        <div className="hidden items-center gap-1 lg:flex">
+          <Link
+            to="/"
+            className={`rounded-lg px-2.5 py-1.5 text-[13px] font-semibold transition ${
+              location.pathname === '/' && !activeCat
+                ? 'bg-indigo-50 text-[#5532f0]'
+                : 'text-slate-700 hover:bg-slate-100 hover:text-[#5532f0]'
+            }`}
+          >
+            Home
+          </Link>
 
-        <div className="ml-auto flex items-center gap-4">
+          {QUICK_NAV_CATEGORIES.map((c) => {
+            const isActive = activeCat.toLowerCase() === c.value.toLowerCase();
+            return (
+              <Link
+                key={c.value}
+                to={`/?category=${encodeURIComponent(c.value)}`}
+                className={`rounded-lg px-2.5 py-1.5 text-[13px] font-semibold transition ${
+                  isActive
+                    ? 'bg-indigo-50 text-[#5532f0]'
+                    : 'text-slate-700 hover:bg-slate-100 hover:text-[#5532f0]'
+                }`}
+              >
+                {c.label}
+              </Link>
+            );
+          })}
+
+          <Link
+            to="/orders"
+            className={`rounded-lg px-2.5 py-1.5 text-[13px] font-semibold transition ${
+              location.pathname.startsWith('/orders')
+                ? 'bg-indigo-50 text-[#5532f0]'
+                : 'text-slate-700 hover:bg-slate-100 hover:text-[#5532f0]'
+            }`}
+          >
+            My Orders
+          </Link>
+        </div>
+
+        <div className="ml-auto flex items-center gap-3 sm:gap-4">
+          <Link
+            to="/orders"
+            className="text-xs font-semibold text-slate-700 hover:text-[#5532f0] lg:hidden"
+          >
+            Orders
+          </Link>
+
           <a
             href="#/admin"
             className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
@@ -57,14 +106,29 @@ function Nav() {
 
           <Link
             to="/cart"
-            className="font-medium text-slate-800 transition hover:text-[#5532f0]"
+            className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-bold text-slate-900 transition hover:bg-indigo-50 hover:text-[#5532f0]"
           >
-            Cart ({count})
+            <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4" aria-hidden="true">
+              <path
+                d="M5.5 6.5H15.5L14.5 15.5H6.5L5.5 6.5Z"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M8 6.5V5C8 3.89543 8.89543 3 10 3H11C12.1046 3 13 3.89543 13 5V6.5"
+                stroke="currentColor"
+                strokeWidth="1.6"
+              />
+            </svg>
+            <span>Cart ({count})</span>
           </Link>
 
           {isAuthenticated ? (
             <div className="flex items-center gap-2.5 border-l border-slate-200 pl-3">
-              <span className="font-semibold text-[#1e1354] capitalize">{displayName}</span>
+              <span className="hidden font-semibold text-[#1e1354] capitalize sm:inline">
+                {displayName}
+              </span>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -76,7 +140,7 @@ function Nav() {
           ) : (
             <Link
               to="/login"
-              className="font-semibold text-slate-800 transition hover:text-[#5532f0]"
+              className="rounded-full bg-[#5532f0] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4624e0]"
             >
               Log in
             </Link>
@@ -87,23 +151,43 @@ function Nav() {
   );
 }
 
+function Footer() {
+  return (
+    <footer className="mt-16 border-t border-slate-200/80 bg-white py-8 text-xs text-slate-500">
+      <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 sm:flex-row">
+        <div className="flex items-center gap-3">
+          <EcomutLogo />
+          <span className="text-slate-400">|</span>
+          <span>Official Esports Gear, Hall Effect Keyboards &amp; Creator Laptops</span>
+        </div>
+        <p className="text-slate-400">
+          CO3103 Software Engineering Project · HCMUT Group 4 · USD Storefront
+        </p>
+      </div>
+    </footer>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <CartProvider>
-          <div className="min-h-screen bg-[#f8f8fb] text-slate-900">
+          <div className="flex min-h-screen flex-col bg-[#f5f6fa] text-slate-900">
             <Nav />
-            <Routes>
-              <Route path="/" element={<CatalogPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/products/:id" element={<ProductDetailPage />} />
-              <Route path="/cart" element={<CartPage />} />
-              <Route path="/checkout" element={<CheckoutPage />} />
-              <Route path="/orders" element={<OrdersPage />} />
-              <Route path="/orders/:id" element={<OrderDetailPage />} />
-            </Routes>
+            <main className="flex-1">
+              <Routes>
+                <Route path="/" element={<CatalogPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/products/:id" element={<ProductDetailPage />} />
+                <Route path="/cart" element={<CartPage />} />
+                <Route path="/checkout" element={<CheckoutPage />} />
+                <Route path="/orders" element={<OrdersPage />} />
+                <Route path="/orders/:id" element={<OrderDetailPage />} />
+              </Routes>
+            </main>
+            <Footer />
           </div>
         </CartProvider>
       </AuthProvider>

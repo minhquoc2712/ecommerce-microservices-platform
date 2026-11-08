@@ -9,6 +9,17 @@ const productSchema = new mongoose.Schema(
       required: [true, 'Product name is required'],
       trim: true,
     },
+    brand: {
+      type: String,
+      default: '',
+      index: true,
+      trim: true,
+    },
+    subtitle: {
+      type: String,
+      default: '',
+      trim: true,
+    },
     description: {
       type: String,
       default: '',
@@ -18,6 +29,21 @@ const productSchema = new mongoose.Schema(
       required: [true, 'Category is required'],
       index: true,
       trim: true,
+    },
+    specs: {
+      type: mongoose.Schema.Types.Mixed,
+      default: {},
+    },
+    rating: {
+      type: Number,
+      default: 4.9,
+      min: 0,
+      max: 5,
+    },
+    featured: {
+      type: Boolean,
+      default: false,
+      index: true,
     },
     images: {
       type: [String],

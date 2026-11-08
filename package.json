@@ -1,0 +1,19 @@
+{
+  "name": "ecomut-platform",
+  "private": true,
+  "version": "1.0.0",
+  "description": "ecomut — Modular-Monolith E-Commerce Platform (HCMUT CO3103 Group 4)",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev": "node scripts/dev-all.js",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "seed": "npm --prefix backend run seed",
+    "build": "npm --prefix frontend run build",
+    "lint": "npm --prefix frontend run lint",
+    "typecheck": "npm --prefix frontend run typecheck",
+    "test": "node --test \"backend/tests/unit/**/*.test.js\" && node --test \"tests/unit/**/*.test.js\"",
+    "test:unit": "node --test \"backend/tests/unit/**/*.test.js\"",
+    "test:integration": "node --test \"tests/unit/**/*.test.js\""
+  }
+}

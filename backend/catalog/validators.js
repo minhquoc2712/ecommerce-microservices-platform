@@ -81,8 +81,23 @@ function validateProductCreate(body) {
   if (!isText(body.category) || body.category.trim() === "") {
     details.push({ field: "category", issue: "is required" });
   }
+  if (body.brand !== undefined && !isText(body.brand)) {
+    details.push({ field: "brand", issue: "must be a string" });
+  }
+  if (body.subtitle !== undefined && !isText(body.subtitle)) {
+    details.push({ field: "subtitle", issue: "must be a string" });
+  }
   if (body.description !== undefined && !isText(body.description)) {
     details.push({ field: "description", issue: "must be a string" });
+  }
+  if (body.specs !== undefined && !isPlainObject(body.specs)) {
+    details.push({ field: "specs", issue: "must be an object" });
+  }
+  if (body.rating !== undefined && (typeof body.rating !== "number" || body.rating < 0 || body.rating > 5)) {
+    details.push({ field: "rating", issue: "must be a number between 0 and 5" });
+  }
+  if (body.featured !== undefined && typeof body.featured !== "boolean") {
+    details.push({ field: "featured", issue: "must be a boolean" });
   }
   if (body.images !== undefined) {
     checkImages(body.images, details);
@@ -114,7 +129,18 @@ function validateProductUpdate(body) {
   }
 
   const details = [];
-  const allowedFields = ["name", "description", "category", "images", "isArchived"];
+  const allowedFields = [
+    "name",
+    "brand",
+    "subtitle",
+    "description",
+    "category",
+    "specs",
+    "rating",
+    "featured",
+    "images",
+    "isArchived",
+  ];
   const sentFields = Object.keys(body);
 
   if (sentFields.length === 0) {
@@ -139,8 +165,23 @@ function validateProductUpdate(body) {
       details.push({ field: "category", issue: "must not be empty" });
     }
   }
+  if ("brand" in body && !isText(body.brand)) {
+    details.push({ field: "brand", issue: "must be a string" });
+  }
+  if ("subtitle" in body && !isText(body.subtitle)) {
+    details.push({ field: "subtitle", issue: "must be a string" });
+  }
   if ("description" in body && !isText(body.description)) {
     details.push({ field: "description", issue: "must be a string" });
+  }
+  if ("specs" in body && !isPlainObject(body.specs)) {
+    details.push({ field: "specs", issue: "must be an object" });
+  }
+  if ("rating" in body && (typeof body.rating !== "number" || body.rating < 0 || body.rating > 5)) {
+    details.push({ field: "rating", issue: "must be a number between 0 and 5" });
+  }
+  if ("featured" in body && typeof body.featured !== "boolean") {
+    details.push({ field: "featured", issue: "must be a boolean" });
   }
   if ("images" in body) {
     checkImages(body.images, details);

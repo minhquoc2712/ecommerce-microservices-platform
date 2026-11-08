@@ -125,10 +125,13 @@ async function _buildOrderItems(items) {
     }
     totalCents += subtotalCents;
 
+    const imageUrl = Array.isArray(product.images) && product.images.length > 0 ? product.images[0] : null;
+
     return {
       variantId,
       sku: variant.sku,
       productName: product.name,
+      imageUrl,
       attributes: variant.attributes || {},
       priceAtPurchase: _decimalFromCents(unitPriceCents),
       quantity,
@@ -215,7 +218,7 @@ async function checkout(userId, { items, shippingAddress, paymentMethod, payment
   }
 
   try {
-  await cartRepository.clearCart(userId);
+    await cartRepository.clearCart(userId);
   } catch (cartErr) {
     console.error(`[Checkout] Failed to clear cart for user ${userId} on order ${order._id.toString()}`, cartErr);
   }

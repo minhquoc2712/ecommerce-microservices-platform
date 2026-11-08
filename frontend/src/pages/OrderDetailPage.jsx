@@ -83,8 +83,8 @@ export default function OrderDetailPage() {
         </p>
       )}
 
-      <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_340px]">
-        {/* Left Status + Delivery Cards (Mockup Page 12) */}
+      <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_380px]">
+        {/* Left Status + Delivery Cards */}
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
             <div>
@@ -162,7 +162,7 @@ export default function OrderDetailPage() {
           </div>
         </div>
 
-        {/* Right Order Summary Card */}
+        {/* Right Order Summary Card with Product Thumbnails */}
         <aside className="h-fit rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
           <div className="flex items-baseline gap-2">
             <h2 className="text-base font-bold text-slate-950">Order Summary</h2>
@@ -171,26 +171,48 @@ export default function OrderDetailPage() {
             </span>
           </div>
 
-          <ul className="mt-4 space-y-2.5 text-sm">
+          <ul className="mt-4 divide-y divide-slate-100 text-sm">
             {(order.items ?? []).map((i, k) => {
               const line =
                 i.subtotal != null
                   ? amountOf(i.subtotal)
                   : amountOf(i.priceAtPurchase ?? i.price) * Number(i.quantity ?? 1);
+              const attrText = i.attributes
+                ? Object.values(i.attributes).filter(Boolean).join(' · ')
+                : '';
+
               return (
-                <li key={k} className="flex justify-between gap-3">
-                  <span className="text-slate-700">
-                    {i.productName ?? i.sku} ×{i.quantity}
-                  </span>
-                  <span className="font-medium text-slate-900">{money(line)}</span>
+                <li key={k} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+                  <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-slate-50 p-1 ring-1 ring-slate-200/70">
+                    {i.imageUrl ? (
+                      <img
+                        src={i.imageUrl}
+                        alt={i.productName || i.sku}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-[9px] font-bold text-indigo-400">
+                        gear
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold text-slate-900">
+                      {i.productName ?? i.sku}
+                    </p>
+                    <p className="truncate text-xs text-slate-500">
+                      {attrText ? `${attrText} · ` : ''}Qty: {i.quantity}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-bold text-slate-900">{money(line)}</span>
                 </li>
               );
             })}
           </ul>
 
-          <div className="mt-4 flex justify-between border-t border-slate-200 pt-3 text-base font-bold text-slate-950">
+          <div className="mt-4 flex justify-between border-t border-slate-200 pt-3 text-base font-extrabold text-slate-950">
             <span>Total</span>
-            <span>{money(order.totalAmount)}</span>
+            <span className="text-[#5532f0]">{money(order.totalAmount)}</span>
           </div>
         </aside>
       </div>

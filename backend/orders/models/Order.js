@@ -24,6 +24,10 @@ const orderItemSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Product name snapshot is required'],
     },
+    imageUrl: {
+      type: String,
+      default: null,
+    },
     attributes: {
       type: mongoose.Schema.Types.Mixed,
       default: {},
