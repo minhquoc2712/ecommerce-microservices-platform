@@ -1,5 +1,8 @@
-import { BrowserRouter, Link, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
 import EcomutLogo from './components/EcomutLogo';
+import ProfileMenu from './components/ProfileMenu';
+import SupportChatWidget from './components/SupportChatWidget';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { useAuth } from './context/useAuth';
 import { CartProvider } from './context/CartContext.jsx';
@@ -23,28 +26,47 @@ const QUICK_NAV_CATEGORIES = [
   { label: 'Laptops', value: 'Laptops' },
 ];
 
+const ANNOUNCEMENTS = [
+  'Free Express Shipping on all orders · 0–3 day nationwide delivery',
+  'Official 24-Month Esports Gear Warranty · 1-to-1 Defect Replacement',
+  'True 8000Hz Wireless Mice & Rapid Trigger Hall Effect Keyboards In Stock',
+];
+
+function TopAnnouncementBar() {
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setIdx((prev) => (prev + 1) % ANNOUNCEMENTS.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="bg-[#120b34] px-4 py-1.5 text-center text-[11px] font-semibold tracking-wide text-indigo-100/95">
+      {ANNOUNCEMENTS[idx]}
+    </div>
+  );
+}
+
 function Nav() {
   const { count } = useCart();
-  const { isAuthenticated, isAdmin, displayName, logout } = useAuth();
-  const navigate = useNavigate();
+  const { isAdmin } = useAuth();
   const location = useLocation();
   const activeCat =
     location.pathname === '/' ? new URLSearchParams(location.search).get('category') || '' : '';
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/');
-  };
-
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-xs">
-      <nav className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 text-sm lg:gap-6">
+    <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+      <TopAnnouncementBar />
+      {/* Full-width edge-to-edge navbar: ecomut logo flush left, controls flush right */}
+      <nav className="flex h-16 w-full items-center gap-3 px-4 text-sm sm:px-6 lg:gap-5 lg:px-8">
         <Link to="/" aria-label="ecomut home" className="shrink-0">
           <EcomutLogo />
         </Link>
 
-        {/* Phong Cach Xanh-style clean top category navigation */}
-        <div className="hidden items-center gap-1 lg:flex">
+        {/* Center-left Category Navigation */}
+        <div className="hidden items-center gap-1 xl:flex">
           <Link
             to="/"
             className={`rounded-lg px-2.5 py-1.5 text-[13px] font-semibold transition ${
@@ -85,7 +107,38 @@ function Nav() {
           </Link>
         </div>
 
-        <div className="ml-auto flex items-center gap-3 sm:gap-4">
+        {/* Compact nav for medium desktop widths (lg to xl) */}
+        <div className="hidden items-center gap-0.5 lg:flex xl:hidden">
+          {QUICK_NAV_CATEGORIES.slice(0, 5).map((c) => {
+            const isActive = activeCat.toLowerCase() === c.value.toLowerCase();
+            return (
+              <Link
+                key={c.value}
+                to={`/?category=${encodeURIComponent(c.value)}`}
+                className={`rounded-lg px-2 py-1.5 text-xs font-semibold transition ${
+                  isActive
+                    ? 'bg-indigo-50 text-[#5532f0]'
+                    : 'text-slate-700 hover:bg-slate-100 hover:text-[#5532f0]'
+                }`}
+              >
+                {c.label}
+              </Link>
+            );
+          })}
+          <Link
+            to="/orders"
+            className={`rounded-lg px-2 py-1.5 text-xs font-semibold transition ${
+              location.pathname.startsWith('/orders')
+                ? 'bg-indigo-50 text-[#5532f0]'
+                : 'text-slate-700 hover:bg-slate-100 hover:text-[#5532f0]'
+            }`}
+          >
+            Orders
+          </Link>
+        </div>
+
+        {/* Right Controls: Admin Portal, Cart Pill, Profile Dropdown / Login */}
+        <div className="ml-auto flex items-center gap-2.5 sm:gap-3.5">
           <Link
             to="/orders"
             className="text-xs font-semibold text-slate-700 hover:text-[#5532f0] lg:hidden"
@@ -95,7 +148,7 @@ function Nav() {
 
           <a
             href="#/admin"
-            className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
               isAdmin
                 ? 'bg-[#1e1354] text-white hover:bg-[#5532f0]'
                 : 'border border-slate-200 text-slate-600 hover:border-[#5532f0]/40 hover:text-[#5532f0]'
@@ -124,27 +177,7 @@ function Nav() {
             <span>Cart ({count})</span>
           </Link>
 
-          {isAuthenticated ? (
-            <div className="flex items-center gap-2.5 border-l border-slate-200 pl-3">
-              <span className="hidden font-semibold text-[#1e1354] capitalize sm:inline">
-                {displayName}
-              </span>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="cursor-pointer text-xs font-medium text-slate-500 underline hover:text-rose-600"
-              >
-                Log out
-              </button>
-            </div>
-          ) : (
-            <Link
-              to="/login"
-              className="rounded-full bg-[#5532f0] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4624e0]"
-            >
-              Log in
-            </Link>
-          )}
+          <ProfileMenu />
         </div>
       </nav>
     </header>
@@ -212,6 +245,7 @@ export default function App() {
               </Routes>
             </main>
             <Footer />
+            <SupportChatWidget />
           </div>
         </CartProvider>
       </AuthProvider>

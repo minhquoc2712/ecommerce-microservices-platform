@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { listBrands, listCategories, listProducts } from '../api/shop';
 import { CategoryIcon } from '../components/CategoryIcons';
+import HeroCarousel from '../components/HeroCarousel';
 import ProductCard from '../components/ProductCard';
 import { idOf, isProductInStock, listOf, minPrice, money, thumb } from '../lib/format';
 
@@ -509,9 +510,13 @@ export default function CatalogPage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6">
-      {/* Top AJAX Live Search Bar */}
-      <div ref={searchBoxRef} className="relative flex gap-2.5">
+    <div>
+      {/* Full-Bleed Edge-to-Edge Studio Gaming Gear Hero Carousel on Home */}
+      {showHomeShowcase && <HeroCarousel onSelectCategory={selectCategoryCard} />}
+
+      <div className="mx-auto max-w-7xl px-4 py-6">
+        {/* Top AJAX Live Search Bar */}
+        <div ref={searchBoxRef} className="relative flex gap-2.5">
         <div className="relative flex-1">
           <span
             className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400"
@@ -662,61 +667,11 @@ export default function CatalogPage() {
       </div>
 
       {/* =================================================================== */}
-      {/* HOME SHOWCASE (Hero + "Main Categories" + "Best-Selling Gear")      */}
+      {/* HOME SHOWCASE ("Main Categories" + "Best-Selling Gear")             */}
       {/* =================================================================== */}
       {showHomeShowcase && (
         <div className="mt-6 space-y-9">
-          {/* Sleek Esports & Creator Gear Hero Banner */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#120b38] via-[#1e1354] to-[#3b21b0] px-6 py-8 text-white shadow-md sm:px-10 sm:py-10">
-            <div className="relative z-10 max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide text-indigo-100 backdrop-blur-xs">
-                <span className="h-2 w-2 rounded-full bg-emerald-400" />
-                Official Competitive Esports &amp; Creator Gear Store
-              </span>
-              <h1 className="mt-3.5 text-2xl font-extrabold tracking-tight sm:text-4xl">
-                Aim Faster. Type Sharper. Build Without Bottlenecks.
-              </h1>
-              <p className="mt-3 text-sm leading-relaxed text-indigo-100/90 sm:text-base">
-                Explore 70+ authentic studio-curated products from{' '}
-                <strong className="font-semibold text-white">
-                  Wooting, ATK, MCHOSE, Pulsar, IQUNIX, Lamzu, Artisan, Okamura &amp; ASUS ROG
-                </strong>{' '}
-                — true 8000Hz polling gear, Rapid Trigger Hall Effect keyboards, and OLED laptops.
-              </p>
-
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => selectCategoryCard('Gaming Mice')}
-                  className="cursor-pointer rounded-xl bg-white px-5 py-2.5 text-xs font-extrabold text-[#1e1354] shadow-xs transition hover:bg-indigo-50 sm:text-sm"
-                >
-                  Shop 8K Gaming Mice
-                </button>
-                <button
-                  type="button"
-                  onClick={() => selectCategoryCard('Keyboards')}
-                  className="cursor-pointer rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20 sm:text-sm"
-                >
-                  Hall Effect Keyboards
-                </button>
-                <button
-                  type="button"
-                  onClick={() => selectCategoryCard('Laptops')}
-                  className="cursor-pointer rounded-xl border border-white/30 bg-white/10 px-5 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20 sm:text-sm"
-                >
-                  Creator &amp; ROG Laptops
-                </button>
-              </div>
-            </div>
-
-            {/* Subtle decorative grid glow */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-16 -right-16 h-72 w-72 rounded-full bg-indigo-400/20 blur-3xl"
-            />
-          </div>
-
-          {/* "Main Categories" Strip (Phong Cach Xanh Screenshot 4 aesthetic) */}
+          {/* "Main Categories" Strip (Phong Cach Xanh aesthetic) */}
           <section aria-labelledby="main-categories-heading">
             <div className="flex items-center justify-between">
               <h2 id="main-categories-heading" className="text-xl font-extrabold text-slate-900">
@@ -1027,6 +982,7 @@ export default function CatalogPage() {
             )}
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
