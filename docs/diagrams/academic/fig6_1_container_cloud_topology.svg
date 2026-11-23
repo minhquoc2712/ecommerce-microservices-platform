@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="700" viewBox="0 0 1280 700">
+  <rect width="1280" height="700" fill="#ffffff" />
+  
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111" />
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#111111" stroke-width="1.6" />
+    </marker>
+    <style>
+      text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; fill: #111111; }
+      .title { font-size: 16px; font-weight: 700; }
+      .sec { font-size: 13.5px; font-weight: 700; }
+      .box-title { font-size: 12.5px; font-weight: 700; }
+      .body { font-size: 11.2px; font-weight: 400; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.8px; }
+      .small { font-size: 10.5px; fill: #222222; }
+      .label-bg { fill: #ffffff; }
+      .frame { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+      .box { fill: #ffffff; stroke: #111111; stroke-width: 1.4; }
+      .box-tint { fill: #f5f5f7; stroke: #111111; stroke-width: 1.4; }
+      .box-dash { fill: #ffffff; stroke: #111111; stroke-width: 1.3; stroke-dasharray: 5 4; }
+      .line { fill: none; stroke: #111111; stroke-width: 1.4; }
+      .line-dash { fill: none; stroke: #111111; stroke-width: 1.3; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+
+
+  <text x="640" y="34" text-anchor="middle" class="title">Multi-Stage Containerization &amp; Dual Cloud Deployment Architecture (Track 6a)</text>
+
+  <!-- TOP PANEL: Multi-Stage Container Build -->
+  <rect x="24" y="54" width="1232" height="172" class="frame" />
+  <text x="42" y="80" class="sec">1. Immutable Multi-Stage Docker Image Build Pipeline</text>
+
+  <!-- Frontend Build -->
+  <rect x="44" y="96" width="600" height="114" rx="6" class="box-dash" />
+  <text x="60" y="116" class="box-title">frontend/Dockerfile (Two-Stage Build)</text>
+  <rect x="60" y="128" width="248" height="68" rx="6" class="box" />
+  <text x="184" y="149" text-anchor="middle" class="box-title">Stage 1: node:22-alpine (build)</text>
+  <text x="184" y="167" text-anchor="middle" class="small">npm ci → npm run build (Vite 8)</text>
+  <text x="184" y="183" text-anchor="middle" class="small">Outputs static bundle /app/dist</text>
+
+  <line x1="308" y1="162" x2="368" y2="162" class="line" marker-end="url(#arrow)" />
+  <text x="338" y="153" text-anchor="middle" class="small">COPY dist</text>
+
+  <rect x="372" y="128" width="254" height="68" rx="6" class="box-tint" />
+  <text x="499" y="149" text-anchor="middle" class="box-title">Stage 2: nginx:1.27-alpine (prod)</text>
+  <text x="499" y="167" text-anchor="middle" class="small">nginx.conf · SPA Fallback · 7d Cache</text>
+  <text x="499" y="183" text-anchor="middle" class="small">Reverse Proxy /api/ &amp; /health (:3000)</text>
+
+  <!-- Backend Build -->
+  <rect x="668" y="96" width="568" height="114" rx="6" class="box-dash" />
+  <text x="684" y="116" class="box-title">backend/Dockerfile (Minimal Production Runtime)</text>
+  <rect x="684" y="128" width="242" height="68" rx="6" class="box" />
+  <text x="805" y="149" text-anchor="middle" class="box-title">Base: node:22-alpine</text>
+  <text x="805" y="167" text-anchor="middle" class="small">COPY package*.json</text>
+  <text x="805" y="183" text-anchor="middle" class="small">RUN npm ci --omit=dev</text>
+
+  <line x1="926" y1="162" x2="972" y2="162" class="line" marker-end="url(#arrow)" />
+
+  <rect x="976" y="128" width="242" height="68" rx="6" class="box-tint" />
+  <text x="1097" y="149" text-anchor="middle" class="box-title">Express 5 Modular Monolith</text>
+  <text x="1097" y="167" text-anchor="middle" class="small">NODE_ENV=production · PORT=5000</text>
+  <text x="1097" y="183" text-anchor="middle" class="small">CMD ["node", "index.js"]</text>
+
+  <!-- BOTTOM LEFT PANEL: Production Docker Compose on Cloud VM -->
+  <rect x="24" y="246" width="676" height="430" class="frame" />
+  <text x="42" y="272" class="sec">2. Topology A — Hardened Cloud VM Stack (docker-compose.prod.yml)</text>
+  <text x="42" y="290" class="small">Target: AWS EC2 / GCP Compute Engine / Azure VM · Bridge Network: ecomut-internal-net</text>
+
+  <!-- Client + TLS -->
+  <rect x="44" y="308" width="166" height="54" rx="6" class="box" />
+  <text x="127" y="331" text-anchor="middle" class="box-title">Client Web Browser</text>
+  <text x="127" y="348" text-anchor="middle" class="small">Storefront + #/admin</text>
+
+  <line x1="210" y1="335" x2="262" y2="335" class="line" marker-end="url(#arrow)" />
+  <text x="236" y="326" text-anchor="middle" class="small">HTTPS</text>
+
+  <rect x="266" y="308" width="180" height="54" rx="6" class="box-tint" />
+  <text x="356" y="331" text-anchor="middle" class="box-title">Cloud LB / TLS (:443)</text>
+  <text x="356" y="348" text-anchor="middle" class="small">AWS ALB / Cloudflare</text>
+
+  <line x1="356" y1="362" x2="356" y2="394" class="line" marker-end="url(#arrow)" />
+  <text x="368" y="384" text-anchor="start" class="small">${FRONTEND_PORT:-80} → :3000</text>
+
+  <!-- Isolated Docker Network Box -->
+  <rect x="44" y="398" width="636" height="260" rx="8" class="box-dash" />
+  <text x="60" y="420" class="box-title">Isolated Docker Network: ecomut-internal-net (MongoDB 27017 NOT exposed to host)</text>
+
+  <!-- Frontend container -->
+  <rect x="60" y="438" width="184" height="122" rx="6" class="box" />
+  <text x="152" y="460" text-anchor="middle" class="box-title">ecomut-prod-frontend</text>
+  <text x="152" y="478" text-anchor="middle" class="small">nginx:1.27-alpine (:3000)</text>
+  <text x="152" y="496" text-anchor="middle" class="small">Limits: 0.75 CPU / 512M</text>
+  <text x="152" y="514" text-anchor="middle" class="small">restart: always</text>
+  <text x="152" y="532" text-anchor="middle" class="small">json-file log (10M × 3)</text>
+  <text x="152" y="549" text-anchor="middle" class="small">Waits: backend healthy</text>
+
+  <line x1="244" y1="498" x2="276" y2="498" class="line" marker-end="url(#arrow)" />
+
+  <!-- Backend container -->
+  <rect x="280" y="438" width="186" height="122" rx="6" class="box" />
+  <text x="373" y="460" text-anchor="middle" class="box-title">ecomut-prod-backend</text>
+  <text x="373" y="478" text-anchor="middle" class="small">node:22-alpine (:5000)</text>
+  <text x="373" y="496" text-anchor="middle" class="small">Limits: 1.0 CPU / 1024M</text>
+  <text x="373" y="514" text-anchor="middle" class="small">LOG_FORMAT=json</text>
+  <text x="373" y="532" text-anchor="middle" class="small">HTTP /health probe (15s)</text>
+  <text x="373" y="549" text-anchor="middle" class="small">json-file log (20M × 5)</text>
+
+  <line x1="466" y1="498" x2="498" y2="498" class="line" marker-end="url(#arrow)" />
+
+  <!-- Mongo container -->
+  <rect x="502" y="438" width="164" height="122" rx="6" class="box-tint" />
+  <text x="584" y="460" text-anchor="middle" class="box-title">ecomut-prod-mongo</text>
+  <text x="584" y="478" text-anchor="middle" class="small">mongo:7-jammy (:27017)</text>
+  <text x="584" y="496" text-anchor="middle" class="small">Limits: 1.5 CPU / 1536M</text>
+  <text x="584" y="514" text-anchor="middle" class="small">mongosh ping (10s)</text>
+  <text x="584" y="532" text-anchor="middle" class="small">restart: always</text>
+  <text x="584" y="549" text-anchor="middle" class="small">Internal DNS only</text>
+
+  <!-- Volumes under Mongo -->
+  <line x1="544" y1="560" x2="544" y2="590" class="line" marker-end="url(#arrow)" />
+  <line x1="624" y1="560" x2="624" y2="590" class="line" marker-end="url(#arrow)" />
+
+  <rect x="444" y="594" width="222" height="48" rx="6" class="box" />
+  <text x="555" y="614" text-anchor="middle" class="small" font-weight="700">Persistent Volumes</text>
+  <text x="555" y="631" text-anchor="middle" class="small">ecomut-mongo-prod-data · ./backups</text>
+
+  <!-- Env Override note -->
+  <rect x="60" y="594" width="366" height="48" rx="6" class="box-tint" />
+  <text x="243" y="614" text-anchor="middle" class="small" font-weight="700">Cloud Portability Hook</text>
+  <text x="243" y="631" text-anchor="middle" class="small">MONGO_URI env overrides local container → MongoDB Atlas SRV</text>
+
+  <!-- BOTTOM RIGHT PANEL: Managed Cloud PaaS (render.yaml + Atlas) -->
+  <rect x="720" y="246" width="536" height="430" class="frame" />
+  <text x="738" y="272" class="sec">3. Topology B — Managed Cloud PaaS (render.yaml)</text>
+  <text x="738" y="290" class="small">Target: Render Cloud (Singapore ap-southeast-1) + MongoDB Atlas</text>
+
+  <!-- Frontend Static CDN -->
+  <rect x="752" y="314" width="472" height="84" rx="8" class="box" />
+  <text x="988" y="338" text-anchor="middle" class="box-title">Render Static CDN: ecomut-frontend-web</text>
+  <text x="988" y="358" text-anchor="middle" class="small">Auto-Deploy on main · npm ci &amp;&amp; npm run build → dist/</text>
+  <text x="988" y="376" text-anchor="middle" class="small">Managed TLS HTTPS · SPA Rewrite Rule (/* → /index.html)</text>
+
+  <line x1="988" y1="398" x2="988" y2="436" class="line" marker-end="url(#arrow)" />
+  <text x="1084" y="422" text-anchor="middle" class="small">VITE_API_URL (HTTPS REST)</text>
+
+  <!-- Backend Render Docker Service -->
+  <rect x="752" y="440" width="472" height="96" rx="8" class="box" />
+  <text x="988" y="464" text-anchor="middle" class="box-title">Render Docker Web Service: ecomut-backend-api</text>
+  <text x="988" y="484" text-anchor="middle" class="small">Built from backend/Dockerfile · Region: Singapore · LOG_FORMAT=json</text>
+  <text x="988" y="502" text-anchor="middle" class="small">Zero-Downtime Health Probe: healthCheckPath: /health</text>
+  <text x="988" y="520" text-anchor="middle" class="small">Auto-Generated JWT_SECRET · Secret MONGO_URI (sync: false)</text>
+
+  <line x1="988" y1="536" x2="988" y2="574" class="line" marker-end="url(#arrow)" />
+  <text x="1090" y="560" text-anchor="middle" class="small">TLS mongodb+srv:// Wire Protocol</text>
+
+  <!-- MongoDB Atlas Cylinder-style box -->
+  <rect x="752" y="578" width="472" height="78" rx="10" class="box-tint" />
+  <text x="988" y="604" text-anchor="middle" class="box-title">Managed Cloud Database: MongoDB Atlas (M0 / M10)</text>
+  <text x="988" y="624" text-anchor="middle" class="small">6 Collections · Decimal128 · IP Allowlist · TLS Encryption in Transit</text>
+  <text x="988" y="642" text-anchor="middle" class="small">Automated Daily Cloud Snapshots + Cross-Platform mongodump DR</text>
+</svg>

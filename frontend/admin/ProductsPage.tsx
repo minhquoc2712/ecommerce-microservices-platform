@@ -269,6 +269,14 @@ function VariantsPanel(props: VariantsPanelProps) {
   const [newPrice, setNewPrice] = useState('')
   const [newStock, setNewStock] = useState('')
 
+  // Styled modals replacing native browser prompt()/confirm() dialogs (Sprint 2 UX refinement)
+  const [setStockVariant, setSetStockVariant] = useState<Variant | null>(null)
+  const [setStockInput, setSetStockInput] = useState('')
+  const [adjustVariant, setAdjustVariant] = useState<Variant | null>(null)
+  const [adjustInput, setAdjustInput] = useState('10')
+  const [deleteVariantTarget, setDeleteVariantTarget] = useState<Variant | null>(null)
+  const [modalBusy, setModalBusy] = useState(false)
+
   async function runAction(action: () => Promise<unknown>, successMessage: string) {
     try {
       await action()
@@ -296,39 +304,64 @@ function VariantsPanel(props: VariantsPanelProps) {
     }, 'Variant added')
   }
 
-  async function handleSetStock(variant: Variant) {
-    const answer = prompt('New stock for ' + variant.sku + ':', String(variant.stock))
-    if (answer === null || answer.trim() === '') {
-      return
-    }
-    const newStockNumber = Number(answer)
-    if (!Number.isInteger(newStockNumber) || newStockNumber < 0) {
+  function handleOpenSetStock(variant: Variant) {
+    setSetStockVariant(variant)
+    setSetStockInput(String(variant.stock))
+  }
+
+  async function handleConfirmSetStock(event: FormEvent) {
+    event.preventDefault()
+    if (!setStockVariant) return
+    const newStockNumber = Number(setStockInput)
+    if (setStockInput.trim() === '' || !Number.isInteger(newStockNumber) || newStockNumber < 0) {
       props.showMessage('Stock must be a non-negative whole number', 'err')
       return
     }
-    await runAction(
-      () => api.updateStock(productId, variant.id, { stock: newStockNumber }),
-      'Stock updated',
-    )
+    setModalBusy(true)
+    try {
+      await api.updateStock(productId, setStockVariant.id, { stock: newStockNumber })
+      props.showMessage(`Stock for ${setStockVariant.sku} set to ${newStockNumber}`, 'ok')
+      setSetStockVariant(null)
+      reload()
+    } catch (actionError) {
+      props.showMessage(getErrorMessage(actionError), 'err')
+    } finally {
+      setModalBusy(false)
+    }
   }
 
-  async function handleAdjustStock(variant: Variant) {
-    const answer = prompt(
-      'Add or subtract stock for ' + variant.sku + ' (for example 20 or -5):',
-      '10',
-    )
-    if (answer === null || answer.trim() === '') {
+  function handleOpenAdjustStock(variant: Variant) {
+    setAdjustVariant(variant)
+    setAdjustInput('10')
+  }
+
+  async function handleConfirmAdjustStock(event: FormEvent) {
+    event.preventDefault()
+    if (!adjustVariant) return
+    const adjustment = Number(adjustInput)
+    if (adjustInput.trim() === '' || !Number.isInteger(adjustment) || adjustment === 0) {
+      props.showMessage('Enter a non-zero whole number (e.g., +10 or -5)', 'err')
       return
     }
-    const adjustment = Number(answer)
-    if (!Number.isInteger(adjustment) || adjustment === 0) {
-      props.showMessage('Enter a whole number other than 0', 'err')
+    if (adjustVariant.stock + adjustment < 0) {
+      props.showMessage(
+        `Cannot reduce stock below 0 (current stock: ${adjustVariant.stock})`,
+        'err',
+      )
       return
     }
-    await runAction(
-      () => api.updateStock(productId, variant.id, { adjustment: adjustment }),
-      'Stock adjusted',
-    )
+    setModalBusy(true)
+    try {
+      await api.updateStock(productId, adjustVariant.id, { adjustment })
+      const sign = adjustment > 0 ? `+${adjustment}` : String(adjustment)
+      props.showMessage(`Stock for ${adjustVariant.sku} adjusted (${sign})`, 'ok')
+      setAdjustVariant(null)
+      reload()
+    } catch (actionError) {
+      props.showMessage(getErrorMessage(actionError), 'err')
+    } finally {
+      setModalBusy(false)
+    }
   }
 
   async function handleToggleArchive(variant: Variant) {
@@ -338,13 +371,26 @@ function VariantsPanel(props: VariantsPanelProps) {
     )
   }
 
-  async function handleDeleteVariant(variant: Variant) {
-    const confirmed = confirm('Delete variant ' + variant.sku + '?')
-    if (!confirmed) {
-      return
+  async function handleConfirmDeleteVariant() {
+    if (!deleteVariantTarget) return
+    setModalBusy(true)
+    try {
+      await api.deleteVariant(productId, deleteVariantTarget.id)
+      props.showMessage(`Variant ${deleteVariantTarget.sku} deleted or archived`, 'ok')
+      setDeleteVariantTarget(null)
+      reload()
+    } catch (actionError) {
+      props.showMessage(getErrorMessage(actionError), 'err')
+    } finally {
+      setModalBusy(false)
     }
-    await runAction(() => api.deleteVariant(productId, variant.id), 'Variant deleted')
   }
+
+  const parsedDelta = Number(adjustInput)
+  const adjustPreview =
+    adjustVariant && adjustInput.trim() !== '' && Number.isInteger(parsedDelta)
+      ? adjustVariant.stock + parsedDelta
+      : null
 
   return (
     <div className="adm-card">
@@ -374,16 +420,19 @@ function VariantsPanel(props: VariantsPanelProps) {
                 <td className={variant.stock === 0 ? 'adm-err' : ''}>{variant.stock}</td>
                 <td>{variant.isArchived ? 'Archived' : 'On sale'}</td>
                 <td className="adm-actions">
-                  <button className="adm-btn sm" onClick={() => handleSetStock(variant)}>
+                  <button className="adm-btn sm" onClick={() => handleOpenSetStock(variant)}>
                     Set stock
                   </button>
-                  <button className="adm-btn sm" onClick={() => handleAdjustStock(variant)}>
+                  <button className="adm-btn sm" onClick={() => handleOpenAdjustStock(variant)}>
                     +/- Stock
                   </button>
                   <button className="adm-btn sm" onClick={() => handleToggleArchive(variant)}>
                     {variant.isArchived ? 'Unarchive' : 'Archive'}
                   </button>
-                  <button className="adm-btn sm danger" onClick={() => handleDeleteVariant(variant)}>
+                  <button
+                    className="adm-btn sm danger"
+                    onClick={() => setDeleteVariantTarget(variant)}
+                  >
                     Delete
                   </button>
                 </td>
@@ -435,6 +484,197 @@ function VariantsPanel(props: VariantsPanelProps) {
           + Add variant
         </button>
       </form>
+
+      {/* Modal 1: Set Exact Stock */}
+      {setStockVariant && (
+        <div
+          className="adm-modal-backdrop"
+          onClick={() => !modalBusy && setSetStockVariant(null)}
+        >
+          <form
+            className="adm-modal"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleConfirmSetStock}
+          >
+            <div className="adm-modal-header">
+              <h3>Set Exact Stock — {setStockVariant.sku}</h3>
+              <button
+                type="button"
+                className="adm-modal-close"
+                disabled={modalBusy}
+                onClick={() => setSetStockVariant(null)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="adm-modal-body">
+              <p style={{ margin: 0 }}>
+                Current catalog inventory: <strong>{setStockVariant.stock}</strong> unit(s). Enter
+                the exact physical count to set atomically.
+              </p>
+              <label className="adm-form">
+                <span>New Stock Count (integer &ge; 0)</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  required
+                  autoFocus
+                  disabled={modalBusy}
+                  value={setStockInput}
+                  onChange={(e) => setSetStockInput(e.target.value)}
+                />
+              </label>
+            </div>
+            <div className="adm-modal-footer">
+              <button
+                type="button"
+                className="adm-btn"
+                disabled={modalBusy}
+                onClick={() => setSetStockVariant(null)}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="adm-btn primary" disabled={modalBusy}>
+                {modalBusy ? 'Saving...' : 'Update Stock'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Modal 2: Atomic +/- Stock Delta Adjustment */}
+      {adjustVariant && (
+        <div
+          className="adm-modal-backdrop"
+          onClick={() => !modalBusy && setAdjustVariant(null)}
+        >
+          <form
+            className="adm-modal"
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={handleConfirmAdjustStock}
+          >
+            <div className="adm-modal-header">
+              <h3>Adjust Stock (+/-) — {adjustVariant.sku}</h3>
+              <button
+                type="button"
+                className="adm-modal-close"
+                disabled={modalBusy}
+                onClick={() => setAdjustVariant(null)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="adm-modal-body">
+              <p style={{ margin: 0 }}>
+                Applies an atomic delta (<code>$inc</code>) guarded against negative inventory.
+              </p>
+              <div className="adm-chip-row">
+                {[-10, -5, -1, 1, 5, 10, 20].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    className={
+                      'adm-chip' + (String(preset) === adjustInput.trim() ? ' active' : '')
+                    }
+                    disabled={modalBusy}
+                    onClick={() => setAdjustInput(String(preset))}
+                  >
+                    {preset > 0 ? `+${preset}` : preset}
+                  </button>
+                ))}
+              </div>
+              <label className="adm-form">
+                <span>Delta Quantity (positive to restock, negative to deduct)</span>
+                <input
+                  type="number"
+                  step="1"
+                  required
+                  autoFocus
+                  disabled={modalBusy}
+                  value={adjustInput}
+                  onChange={(e) => setAdjustInput(e.target.value)}
+                />
+              </label>
+              <p style={{ margin: 0, fontSize: '13px' }}>
+                Current: <strong>{adjustVariant.stock}</strong> &rarr; Resulting:{' '}
+                <strong
+                  className={
+                    adjustPreview !== null && adjustPreview < 0 ? 'adm-err' : undefined
+                  }
+                >
+                  {adjustPreview !== null ? adjustPreview : '—'}
+                </strong>
+              </p>
+            </div>
+            <div className="adm-modal-footer">
+              <button
+                type="button"
+                className="adm-btn"
+                disabled={modalBusy}
+                onClick={() => setAdjustVariant(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="adm-btn primary"
+                disabled={modalBusy || (adjustPreview !== null && adjustPreview < 0)}
+              >
+                {modalBusy ? 'Applying...' : 'Apply Adjustment'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Modal 3: Delete / Safe-Archive Variant Confirmation */}
+      {deleteVariantTarget && (
+        <div
+          className="adm-modal-backdrop"
+          onClick={() => !modalBusy && setDeleteVariantTarget(null)}
+        >
+          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-header">
+              <h3>Delete Variant {deleteVariantTarget.sku}?</h3>
+              <button
+                type="button"
+                className="adm-modal-close"
+                disabled={modalBusy}
+                onClick={() => setDeleteVariantTarget(null)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="adm-modal-body">
+              <p style={{ margin: 0 }}>
+                <strong>Referential Integrity Guard:</strong> If this SKU has never been ordered, it
+                will be permanently deleted (<code>HTTP 204</code>). If referenced by historical
+                orders, it will be safely soft-archived (<code>HTTP 200</code>) to preserve audit
+                history.
+              </p>
+            </div>
+            <div className="adm-modal-footer">
+              <button
+                type="button"
+                className="adm-btn"
+                disabled={modalBusy}
+                onClick={() => setDeleteVariantTarget(null)}
+              >
+                Keep Variant
+              </button>
+              <button
+                type="button"
+                className="adm-btn danger"
+                disabled={modalBusy}
+                onClick={handleConfirmDeleteVariant}
+              >
+                {modalBusy ? 'Processing...' : 'Confirm Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -454,6 +694,8 @@ export default function ProductsPage(props: ProductsPageProps) {
 
   const [formMode, setFormMode] = useState<'new' | ProductSummary | null>(null)
   const [productWithOpenVariants, setProductWithOpenVariants] = useState<ProductSummary | null>(null)
+  const [deleteProductTarget, setDeleteProductTarget] = useState<ProductSummary | null>(null)
+  const [deletingProduct, setDeletingProduct] = useState(false)
 
   const { data, error, loading, reload } = useFetch(
     () =>
@@ -500,20 +742,19 @@ export default function ProductsPage(props: ProductsPageProps) {
     }
   }
 
-  async function handleDeleteProduct(product: ProductSummary) {
-    const confirmed = confirm(
-      'Delete "' + product.name + '"? If the product has been ordered, it will be archived instead.',
-    )
-    if (!confirmed) {
-      return
-    }
+  async function handleConfirmDeleteProduct() {
+    if (!deleteProductTarget) return
+    setDeletingProduct(true)
     try {
-      await api.deleteProduct(product.id)
-      props.showMessage('Product deleted or archived', 'ok')
+      await api.deleteProduct(deleteProductTarget.id)
+      props.showMessage(`"${deleteProductTarget.name}" deleted or safely archived`, 'ok')
+      setDeleteProductTarget(null)
       setProductWithOpenVariants(null)
       reload()
     } catch (deleteError) {
       props.showMessage(getErrorMessage(deleteError), 'err')
+    } finally {
+      setDeletingProduct(false)
     }
   }
 
@@ -624,7 +865,10 @@ export default function ProductsPage(props: ProductsPageProps) {
                       <button className="adm-btn sm" onClick={() => handleToggleArchive(product)}>
                         {product.isArchived ? 'Unarchive' : 'Archive'}
                       </button>
-                      <button className="adm-btn sm danger" onClick={() => handleDeleteProduct(product)}>
+                      <button
+                        className="adm-btn sm danger"
+                        onClick={() => setDeleteProductTarget(product)}
+                      >
                         Delete
                       </button>
                     </td>
@@ -669,6 +913,54 @@ export default function ProductsPage(props: ProductsPageProps) {
           product={productWithOpenVariants}
           showMessage={props.showMessage}
         />
+      )}
+
+      {/* Modal: Delete / Soft-Archive Product Confirmation (UC8 Referential Integrity) */}
+      {deleteProductTarget && (
+        <div
+          className="adm-modal-backdrop"
+          onClick={() => !deletingProduct && setDeleteProductTarget(null)}
+        >
+          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-header">
+              <h3>Delete &ldquo;{deleteProductTarget.name}&rdquo;?</h3>
+              <button
+                type="button"
+                className="adm-modal-close"
+                disabled={deletingProduct}
+                onClick={() => setDeleteProductTarget(null)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="adm-modal-body">
+              <p style={{ margin: 0 }}>
+                <strong>Referential Integrity Rule (C11):</strong> Unreferenced products and their
+                variants are physically deleted (<code>HTTP 204</code>). Products referenced in any
+                historical customer order are automatically soft-archived (<code>HTTP 200</code>)
+                instead so order snapshots remain intact.
+              </p>
+            </div>
+            <div className="adm-modal-footer">
+              <button
+                type="button"
+                className="adm-btn"
+                disabled={deletingProduct}
+                onClick={() => setDeleteProductTarget(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="adm-btn danger"
+                disabled={deletingProduct}
+                onClick={handleConfirmDeleteProduct}
+              >
+                {deletingProduct ? 'Processing...' : 'Confirm Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </>
   )

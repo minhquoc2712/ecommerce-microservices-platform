@@ -1,0 +1,312 @@
+\chapter{Task 5: Implementation -- Sprint 2 \& Final Delivery}
+
+\section{Overview of Sprint 2 Completion}
+Building upon the Sprint~1 Minimum Viable Product (Task~4), Sprint~2 focused on four engineering milestones required for final delivery: (1)~refining user-facing workflows based on Sprint~1 demonstration review, (2)~expanding automated verification into a layered system testing suite covering normal, edge, failure, and operational scenarios, (3)~finalizing OpenAPI, architecture, and operational runbook documentation, and (4)~establishing the final live demonstration plan and Generative AI usage declaration.
+
+% -------------------------------------------------------------
+\section{Task 5.1: System Completion and Sprint 2 Refinements}
+\label{sec:t5_refinements}
+
+Following Sprint~1 interactive evaluation across both the Customer Storefront (\path{frontend/src/}) and the TypeScript Seller/Admin Portal (\path{frontend/admin/}), six concrete refinements were implemented in Sprint~2 to replace browser-native dialogs with branded UI modals, align order filters with backend API capabilities, harden administrative login RBAC, and surface live Track~6a observability directly inside the portal (Table~\ref{tab:t5_refinements}).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Sprint 2 System Refinements Implemented from Sprint 1 Review}
+\label{tab:t5_refinements}
+\renewcommand{\arraystretch}{1.24}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Refinement Area} & \textbf{Modified Files} & \textbf{Implemented Improvement \& Rationale} \\
+\hline
+Admin Cancel Order Modal (Screen A6) & {\scriptsize\path{frontend/admin/OrdersPage.tsx}}\newline{\scriptsize\path{frontend/admin/admin.css}} & Replaced native browser \texttt{prompt()} with a branded confirmation modal capturing the audit cancellation reason, displaying the atomic restock notice, and locking double-submission (UC9, UC11). \\
+\hline
+Admin Stock \& Safe-Delete Modals & {\scriptsize\path{frontend/admin/ProductsPage.tsx}}\newline{\scriptsize\path{frontend/admin/admin.css}} & Replaced all four remaining browser \texttt{prompt()}/\texttt{confirm()} dialogs with dedicated modals: exact stock setter, atomic \texttt{+/-} delta adjuster with preset chips (\texttt{-10} to \texttt{+20}) and live non-negative preview, plus delete dialogs explaining HTTP~204 physical delete vs HTTP~200 soft-archival (UC8, C11). \\
+\hline
+Order Date-Range Filtering & {\scriptsize\path{frontend/admin/OrdersPage.tsx}}\newline{\scriptsize\path{frontend/admin/api.ts}} & Added \texttt{startDate} and \texttt{endDate} date pickers and a \textit{Clear filters} button to the Admin Orders view, matching the full backend \path{GET /api/v1/admin/orders} contract (UC9). \\
+\hline
+Admin Login RBAC Role Guard & {\scriptsize\path{frontend/admin/AdminApp.tsx}}\newline{\scriptsize\path{frontend/admin/types.ts}} & Verified \path{user.role === 'SELLER_ADMIN'} immediately upon administrative login so \texttt{CUSTOMER} credentials receive an inline \textit{Access denied} message rather than entering a 403-failing session (UC7). \\
+\hline
+Live System Health Dashboard & {\scriptsize\path{frontend/admin/SystemHealthPage.tsx}}\newline{\scriptsize\path{frontend/admin/AdminApp.tsx}} & Added a \textbf{System Health} tab querying \path{GET /api/v1/health} with 10-second auto-refresh, showing MongoDB state, uptime, Node.js runtime, heap/RSS memory bar, and Track~6a DevOps controls. \\
+\hline
+Storefront 404 Route Fallback & {\scriptsize\path{frontend/src/App.jsx}} & Added a wildcard fallback route (\texttt{path="*"}) rendering a branded 404 recovery page with one-click navigation back to the storefront catalog. \\
+\hline
+\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------------
+\section{Task 5.2: Comprehensive System Testing}
+\label{sec:t5_testing}
+
+\subsection{Testing Pyramid, Strategy, and Suite Organization}
+In line with software verification best practices, \textit{ecomut} applies a multi-layer \textbf{Testing Pyramid} combining fast static analysis, deterministic domain unit tests, Sprint~2 cross-module system scenario tests, live Express + MongoDB~7 HTTP integration tests, and a Playwright E2E CI hook (Figure~\ref{fig:t5_test_pyramid}). All backend tests run on Node.js~22's built-in \path{node:test} and \path{node:assert/strict} modules with zero third-party test-runner dependencies, totaling \textbf{56 automated tests}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.99\textwidth]{figures/diagrams/fig5_1_system_test_pyramid.png}
+    \caption{Multi-Layer Software Testing Pyramid and Sprint 2 Scenario Coverage Matrix (56 Automated Tests)}
+    \label{fig:t5_test_pyramid}
+\end{figure}
+
+Table~\ref{tab:t5_test_layout} inventories every automated test file across the repository, its exact test count, runner command, and verification scope.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Complete Automated Test Suite Inventory (56 Automated Tests)}
+\label{tab:t5_test_layout}
+\renewcommand{\arraystretch}{1.24}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.8cm}|c|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Test File Path} & \textbf{Count} & \textbf{Runner Command} & \textbf{Verification Scope} \\
+\hline
+{\scriptsize\path{backend/tests/unit/auth/authMiddleware.test.js}} & 3 & {\scriptsize\texttt{npm test}} & RBAC \texttt{requireRole} 401/403/allow guards (Sprint~1). \\
+\hline
+{\scriptsize\path{backend/tests/unit/auth/authService.test.js}} & 5 & {\scriptsize\texttt{npm test}} & Registration, password rules, duplicate email, JWT login (Sprint~1). \\
+\hline
+{\scriptsize\path{backend/tests/unit/cart/cartService.test.js}} & 4 & {\scriptsize\texttt{npm test}} & Live \texttt{Decimal128} pricing, stock-drop cap, removal (Sprint~1). \\
+\hline
+{\scriptsize\path{backend/tests/unit/catalog/catalogReadService.test.js}} & 4 & {\scriptsize\texttt{npm test}} & Public facets, price/stock filters, 404 archived guard (Sprint~1). \\
+\hline
+{\scriptsize\path{backend/tests/unit/checkout/checkoutService.test.js}} & 4 & {\scriptsize\texttt{npm test}} & Checkout reserve, stock guard, payment failure rollback (Sprint~1). \\
+\hline
+{\scriptsize\path{backend/tests/unit/system/system-scenarios.test.js}} & \textbf{18} & {\scriptsize\texttt{npm test}} & \textbf{Sprint~2 System Suite:} Normal N1--N6, Edge E1--E6, Failure F1--F5, Ops O1. \\
+\hline
+\textbf{Subtotal (Unit \& System)} & \textbf{38} & {\scriptsize\texttt{npm test}} & \textbf{38 / 38 Pass} locally and in CI ($\sim$1.2\,s wall time). \\
+\hline
+{\scriptsize\path{tests/unit/admin-api.test.js}} & 18 & {\scriptsize\path{npm run test:integration}} & Live Express + MongoDB~7 HTTP integration suite (CI \texttt{mongo:7} service). \\
+\hline
+\textbf{Total Automated Tests} & \textbf{56} & GitHub CI & Full-stack functional, boundary, fault-tolerance, and DB persistence coverage. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{State Machine and Compensating Rollback Verification}
+Two of the most critical software engineering invariants in an e-commerce platform are \textbf{state transition integrity} (preventing backward or skipped order fulfillment transitions and double stock restoration on concurrent cancellations) and \textbf{compensating rollback fault tolerance} (preventing inventory leaks when a payment gateway declines after stock reservation). Figure~\ref{fig:t5_state_rollback} models the exact UML~2.5 state machine and rollback decision flow verified by system tests \texttt{N4}, \texttt{N5}, \texttt{E1}, \texttt{E6}, \texttt{F1}, and \texttt{F2}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.99\textwidth]{figures/diagrams/fig5_2_state_machine_fault_recovery.png}
+    \caption{UML 2.5 Order Lifecycle State Machine and Checkout Compensating Rollback Flow (Task 5.2)}
+    \label{fig:t5_state_rollback}
+\end{figure}
+
+\subsection{Representative Normal, Edge, Failure, and Operational Scenarios}
+Tables~\ref{tab:t5_normal}, \ref{tab:t5_edge}, and \ref{tab:t5_failure} detail all 18 Sprint~2 system scenarios executed against real production domain services and route handlers.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Task 5.2 Normal System Test Scenarios (N1--N6)}
+\label{tab:t5_normal}
+\renewcommand{\arraystretch}{1.24}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{0.8cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{1.4cm}|}
+\hline
+\textbf{ID} & \textbf{Scenario Title} & \textbf{Verification Against Production Modules} & \textbf{UC} \\
+\hline
+N1 & Registration \& JWT authentication & Invokes \path{authService.register()} and \path{authService.login()}; verifies \texttt{bcryptjs} hashing (hash $\ne$ plaintext), \texttt{CUSTOMER} default role, and signed JWT issuance. & UC1 \\
+\hline
+N2 & Multi-facet catalog search \& sorting & Invokes \path{catalogReadService.listPublicProducts()} across 3 active products/variants; verifies exact \path{price_asc} (\$24.99 $\rightarrow$ \$289.99) and \path{price_desc} ordering. & UC2, UC3 \\
+\hline
+N3 & Live cart \texttt{Decimal128} calculation & Invokes \path{cartService.getCart()}; asserts live recomputed total (\texttt{\$239.98 USD}) and \path{stockWarning === null} when inventory suffices. & UC4 \\
+\hline
+N4 & End-to-end checkout orchestration & Invokes \path{checkoutService.checkout()}; verifies stock check, atomic \path{deductStockWithCompensation()}, \path{MOCK_GATEWAY} approval, order creation, and cart clearance. & UC5, UC10 \\
+\hline
+N5 & Forward-only order status progression & Invokes \path{orderService.adminUpdateStatus()}; verifies \texttt{PENDING} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED} succeed while illegal skips/reversals throw \path{INVALID_STATUS_TRANSITION}. & UC9 \\
+\hline
+N6 & Catalog referential integrity on delete & Invokes the real Express \path{DELETE /products/:productId} handler in \path{catalogRoutes.js}; verifies HTTP~204 physical deletion when unreferenced vs HTTP~200 soft-archival (\path{isArchived: true}) when ordered. & UC8, UC11 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Task 5.2 Edge System Test Scenarios (E1--E6)}
+\label{tab:t5_edge}
+\renewcommand{\arraystretch}{1.24}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{0.8cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{1.4cm}|}
+\hline
+\textbf{ID} & \textbf{Scenario Title} & \textbf{Boundary Condition Verified} & \textbf{UC} \\
+\hline
+E1 & Exact inventory depletion (stock = 0) & Variant holds exactly 2 units; \path{checkoutService.checkout()} for \texttt{quantity: 2} completes cleanly at the exact-zero boundary. & UC5 \\
+\hline
+E2 & Zero and negative quantity guard & Passes \texttt{quantity: 0} and \texttt{quantity: -5} to \path{checkoutService.checkout()}; asserts \path{VALIDATION_FAILED} referencing the \texttt{quantity} field. & UC4, UC5 \\
+\hline
+E3 & Cart stock-cap clamping on stock drop & Cart holds 10 units while catalog stock drops to~4; \path{cartService.getCart()} automatically clamps quantity to~4 and emits \texttt{"Only 4 left in stock"}. & UC4 \\
+\hline
+E4 & Regex metacharacter sanitization & Queries \path{listPublicProducts()} with regex metacharacters (\texttt{( ) [ ] + * ? \^{} \$ |}); confirms safe escaping with zero runtime crashes. & UC2 \\
+\hline
+E5 & Pagination bounds enforcement & Supplies \texttt{page: -3} and oversized \texttt{limit: 999} (above max~50); asserts \path{VALIDATION_FAILED} rejection on \texttt{page} and \texttt{limit}. & UC2 \\
+\hline
+E6 & Cancellation idempotency \& single-shot restock & Invokes \path{orderService.cancelOrder()}; \texttt{PENDING} cancels and invokes \path{inventoryService.restoreStock()} once, while re-cancelling terminal/shipped orders or losing an atomic lock throws \path{ORDER_NOT_CANCELLABLE} with zero duplicate restocks. & UC6, UC9, UC11 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Task 5.2 Failure and Operational System Test Scenarios (F1--F5, O1)}
+\label{tab:t5_failure}
+\renewcommand{\arraystretch}{1.24}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{0.8cm}|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{1.4cm}|}
+\hline
+\textbf{ID} & \textbf{Scenario Title} & \textbf{Failure / Operational Behavior Verified} & \textbf{UC} \\
+\hline
+F1 & Simulated payment decline with rollback & Forces \path{paymentService.processMockPayment()} to return \path{FAILED} (\path{CARD_DECLINED}); confirms \path{checkoutService.checkout()} throws \path{PAYMENT_FAILED}, calls \path{inventoryService.restoreStock()}, and preserves the cart. & UC5, UC10 \\
+\hline
+F2 & Insufficient stock blocks payment & Requests 5 units when only 1 exists; asserts \path{INSUFFICIENT_STOCK} is thrown and \path{processMockPayment()} is never invoked. & UC5 \\
+\hline
+F3 & RBAC authorization guard (HTTP~403) & Invokes \path{requireRole('SELLER_ADMIN')}; confirms \path{SELLER_ADMIN} passes while a \texttt{CUSTOMER} token receives HTTP~403 with \texttt{code: 'FORBIDDEN'}. & UC7--UC9 \\
+\hline
+F4 & Malformed JSON \& Mongo E11000 handling & Invokes global \texttt{errorHandler} from \path{backend/common/http.js}; maps \path{entity.parse.failed} to HTTP~400 (\path{VALIDATION_FAILED}) and duplicate key~11000 to HTTP~409 (\path{DUPLICATE_SKU}). & UC5, UC8 \\
+\hline
+F5 & Unauthenticated access guard (HTTP~401) & Invokes \path{requireRole('CUSTOMER')} when \path{req.user} is absent; asserts HTTP~401 and \texttt{code: 'UNAUTHORIZED'}. & UC1, UC7 \\
+\hline
+O1 & Operational \texttt{/health} telemetry contract & Invokes \path{app.getHealthPayload()} from \path{backend/index.js}; verifies \texttt{status}, \texttt{version: '1.2.0'}, numeric \texttt{uptime}, ISO \texttt{timestamp}, \path{database.status}, and \path{system.memoryMb}. & Track~6a \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Requirement Traceability and Quality Gate Summary}
+Table~\ref{tab:t5_traceability} maps all 18 Sprint~2 system scenarios to functional use cases and semantic integrity constraints, while Listing~\ref{lst:t5_test_output} summarizes the verified quality gate execution across backend tests, ESLint, TypeScript, and Vite production bundling.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Task 5.2 System Test Traceability Matrix}
+\label{tab:t5_traceability}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1.4cm}|>{\raggedright\arraybackslash}p{3.8cm}|>{\centering\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{IDs} & \textbf{Scenario Group} & \textbf{Use Cases} & \textbf{Verified Constraints / NFRs} \\
+\hline
+N1, F5 & Auth, bcrypt, JWT \& 401 guard & UC1, UC7 & C1 (Unique email), Security (bcrypt 12 rounds, JWT HS256). \\
+\hline
+N2, E4, E5 & Catalog facets, regex \& paging & UC2, UC3 & C11 (Visibility), Input sanitization, Pagination bounds. \\
+\hline
+N3, E3 & Cart live pricing \& stock cap & UC4 & C4--C6 (\texttt{Decimal128}, $1 \le \text{qty} \le \text{stock}$, warning). \\
+\hline
+N4, E1, E2 & Checkout, zero-stock \& qty guards & UC5, UC10 & C3 (Atomic reserve), C7 (Order snapshot), Validation. \\
+\hline
+F1, F2 & Payment decline \& stock guard & UC5, UC10 & C3, C8 (Compensating rollback, cart preservation). \\
+\hline
+N5, E6 & Forward status \& cancel restock & UC6, UC9, UC11 & C9, C10 (State machine, single-shot atomic restock). \\
+\hline
+N6, F3, F4 & Safe delete, RBAC \& error envelope & UC7, UC8 & C2 (Unique SKU), C11--C12 (Soft-archive), RBAC 403. \\
+\hline
+O1 & Operational \texttt{/health} diagnostics & Track~6a & Observability, container liveness/readiness telemetry. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[float=H, caption={Verified Sprint 2 Quality Gate Summary (\texttt{npm test}, \texttt{lint}, \texttt{typecheck}, \texttt{build})}, label={lst:t5_test_output}]
+$ npm test   # node --test "backend/tests/unit/**/*.test.js"
+  [PASS] 20 Sprint 1 Domain Unit Tests (Auth, RBAC, Cart, Catalog, Checkout)
+  [PASS] 18 Sprint 2 System & Ops Tests (N1..N6, E1..E6, F1..F5, O1)
+  Result: tests 38 | pass 38 | fail 0 | cancelled 0 | duration_ms 1176ms
+  (+ 18 Live Express/MongoDB HTTP tests in tests/unit/admin-api.test.js = 56 total in CI)
+
+$ npm run lint && npm run typecheck && npm run build
+  eslint .        -> 0 errors, 0 warnings
+  tsc --noEmit    -> 0 errors (strict TypeScript Admin Portal)
+  vite build      -> 51 modules transformed, built in 276ms (dist/assets/index-*.js)
+
+$ docker compose config -q && docker compose -f docker-compose.prod.yml config -q
+  Validation exit -> 0 (both Compose stacks valid)
+\end{lstlisting}
+
+% -------------------------------------------------------------
+\section{Task 5.3: API/System Documentation and Deployment/Run Instructions}
+\label{sec:t5_docs}
+
+Complete API contracts, architecture rationale, and reproducible run instructions are packaged in the repository:
+\begin{itemize}
+    \item \textbf{OpenAPI 3.0 Specifications (\texttt{docs/task3/}):} Three versioned YAML contracts (\path{openapi.yaml}, \path{openapi-catalog-cart-orders.yaml}, and \path{openapi-admin.yaml}) formally define all 22 REST endpoints under \path{/api/v1/*}, request/response schemas, JWT bearer auth, and unified error envelopes.
+    \item \textbf{Architecture \& Design Traceability:} \path{docs/architecture-decision.md} justifies the Layered Modular Monolith; \path{docs/DESIGN-PROOF-INDEX.md} indexes all 26 academic diagrams (Tasks~1--6a), 13 wireframes, and 14 high-fidelity UI mockups.
+    \item \textbf{Operational Runbook (\texttt{docs/DEPLOYMENT-RUN-GUIDE.md} \& \texttt{README.md}):} Documents four launch modes: (A)~1-command local development (\texttt{npm run install:all} then \texttt{npm run dev}) with automatic persistent embedded WiredTiger fallback and auto-seeding of 70 products, 135 variants, 273 local studio photos, and 3 demo accounts; (B)~manual 2-terminal mode with \texttt{npm run seed}; (C)~Docker Compose dev stack (\texttt{docker compose up --build -d}); and (D)~production/cloud deployment (\texttt{npm run docker:prod} or \path{render.yaml} + MongoDB Atlas).
+\end{itemize}
+
+% -------------------------------------------------------------
+\section{Task 5.4: Final Report, Artifact Links, and Demonstration Plan}
+\label{sec:t5_demo}
+
+\subsection{Official Project Repository and Artifact Links}
+\begin{itemize}
+    \item \textbf{GitHub Source-Code Repository:} \url{https://github.com/minhquoc2712/ecommerce-microservices-platform}
+    \item \textbf{Overleaf Final Report Project:} \url{https://www.overleaf.com/project/6adf00f998e1731c214fd698}
+    \item \textbf{Figma UI Wireframes \& Mockups:} \url{https://www.figma.com/design/0sIibK9XVmEfTnrpyXuqkn?node-id=4-2}
+    \item \textbf{Local / Containerized Demo URLs:} Storefront (\path{http://localhost:5173} or \texttt{:3000}), Seller/Admin Portal (\texttt{http://localhost:5173/\#/admin}), Live Telemetry (\path{http://localhost:5000/health}).
+    \item \textbf{Pre-Seeded Demo Accounts (Password: \texttt{Password123!}):} Customer (\path{customer@shop.com}), Secondary Customer (\path{alex@ecomut.edu.vn}), Seller/Admin (\path{admin@shop.com}).
+\end{itemize}
+
+\subsection{Live Demonstration Walkthrough and Engineering Lessons Learned}
+Table~\ref{tab:t5_demo_walkthrough} structures the concise live presentation covering all end-to-end user journeys, fault recovery, administrative controls, automated tests, and Track~6a observability.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Structured Final Demonstration Walkthrough (10--12 Minutes)}
+\label{tab:t5_demo_walkthrough}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1.0cm}|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Stage} & \textbf{Demo Segment} & \textbf{Live Actions \& Expected System Evidence} \\
+\hline
+1 & Storefront Discovery (UC2--UC3) & Browse 7 hardware categories, use live AJAX search with keyword highlighting, apply Brand/Price/In-Stock facets, open multi-angle product gallery, and switch SKU variant pills. \\
+\hline
+2 & Cart \& Checkout Rollback (UC4--UC5, UC10) & Sign in as \path{customer@shop.com}; test cart stock caps; trigger \textit{Simulate Failure} in Payment Gateway to show atomic stock rollback and preserved cart; then click \textit{Simulate Success} to create a \texttt{PENDING} order. \\
+\hline
+3 & Customer Orders \& Self-Cancel (UC6, UC11) & Open \path{/orders}, inspect item thumbnails and snapshots, and self-cancel a \texttt{PENDING} order to verify atomic inventory restoration. \\
+\hline
+4 & Admin RBAC, Catalog \& Safe Delete (UC7--UC8) & Open \texttt{\#/admin}; verify \path{customer@shop.com} is rejected by RBAC login guard; log in as \path{admin@shop.com}; create a product + SKU; adjust stock via the \texttt{+/-} Stock modal; demonstrate Safe Delete (204) vs Soft-Archive (200). \\
+\hline
+5 & Fulfillment, Health Tab \& DevOps (UC9, Track~6a) & Filter orders by status and date; progress \texttt{PENDING} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}; demonstrate Screen A6 Cancel Order modal; inspect live \textbf{System Health} tab; run \texttt{npm test} (38/38 pass) and \texttt{npm run backup} in VS Code. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\paragraph{Key Engineering Lessons Learned.}
+Adopting a \textbf{Layered Modular Monolith} allowed our three-member team to enforce clean domain boundaries across eight backend modules while avoiding premature distributed-transaction overhead and keeping local setup to one command. Using conditional atomic MongoDB updates (\path{findOneAndUpdate} with \texttt{stock: \{\$gte: qty\}} and guarded status checks) eliminated overselling and double-restock races without requiring a multi-node replica set locally. Finally, combining sub-second deterministic unit/system tests (\texttt{npm test}) with live MongoDB HTTP integration tests in CI balanced fast developer iteration with strong persistence assurance.
+
+% -------------------------------------------------------------
+\section{Task 5.5: Declaration of Responsible Generative AI Usage}
+\label{sec:t5_ai_declaration}
+
+In strict compliance with HCMUT Faculty of Computer Science and Engineering and CO3103 course regulations, Group~4 discloses all Generative AI tools utilized across the project lifecycle, the tasks assisted, the approximate AI contribution, and our human verification process (Table~\ref{tab:t5_ai_declaration}).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Task 5.5 Detailed Generative AI Usage and Human Verification Declaration}
+\label{tab:t5_ai_declaration}
+\renewcommand{\arraystretch}{1.24}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Project Phase} & \textbf{AI Tool(s)} & \textbf{Approx.\ AI Share} & \textbf{Tasks Assisted \& Human Verification Summary} \\
+\hline
+Requirements \& Analysis (Task~1) & Google Gemini / Antigravity & $\sim$15\% & Grammar refinement and wording consistency across user stories and NFR tables. All stakeholders, scope, 11 use cases, and 12 semantic constraints were authored and verified by Group~4. \\
+\hline
+Modeling \& UX Design (Task~2) & Google Gemini / Antigravity; Draw.io CLI & $\sim$20\% & Drafting initial vector diagram XML scaffolding and verifying UML~2.5 notation consistency. Every wireframe, Figma mockup, activity, sequence, and class diagram was manually inspected and refined by Group~4. \\
+\hline
+Architecture, Data \& API (Task~3) & Google Gemini / Antigravity & $\sim$20\% & OpenAPI~3.0 YAML formatting and error-code alignment. All architectural decisions (Modular Monolith), MongoDB schemas, \texttt{Decimal128} rules, and REST contracts were designed and verified by Group~4. \\
+\hline
+Implementation (Tasks~4 \& 5.1) & Google Gemini / Antigravity & $\sim$35\% & Boilerplate React/TypeScript modal scaffolding, CSS styling utilities, and Windows/MongoDB fallback troubleshooting. All business logic, atomic stock guards, RBAC checks, and UI interactions were reviewed, tested live, and understood by every team member. \\
+\hline
+Testing \& DevOps (Tasks~5.2 \& 6a) & Google Gemini / Antigravity & $\sim$30\% & Structuring \path{node:test} edge/failure scenarios, drafting \path{docker-compose.prod.yml}, \path{render.yaml}, and cross-platform backup scripts. Group~4 verified all 38 tests against real services, validated Compose schemas, and tested live builds and backups. \\
+\hline
+Final Report (Tasks~5.3--5.5) & Google Gemini / Antigravity & $\sim$25\% & LaTeX table typesetting, cross-reference auditing, diagram vector formatting, and English technical proofreading. All metrics, test results, paths, and claims were cross-checked against the repository by Group~4. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Verification and Accountability Protocol:} No AI-generated code, diagram, configuration, or report passage was accepted without human inspection and execution verification. All three Group~4 members---M\~{a} Tr\^{a}n Minh Qu\^{o}c (2353026), Hu\`{y}nh Minh T\^{a}m (2453145), and Nguy\~{\^{e}}n Duy T\^{a}n (2453152)---understand the complete architecture, source code, test harness, and DevOps pipeline, and are prepared to explain or modify any component during the final demonstration.

@@ -48,6 +48,8 @@
 % -------------------------------------------------------------
 \usepackage{listings}
 \usepackage{xcolor}
+\usepackage{xurl}
+\setlength{\emergencystretch}{3em}
 
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
 \definecolor{codepurple}{rgb}{0.58,0,0.82}
@@ -75,7 +77,8 @@
     keywordstyle=\color{blue},
     numberstyle=\tiny\color{codegray},
     stringstyle=\color{codepurple},
-    basicstyle=\ttfamily\footnotesize,
+    basicstyle=\ttfamily\scriptsize,
+    columns=fullflexible,
     breakatwhitespace=false,
     breaklines=true,
     captionpos=b,
@@ -134,8 +137,8 @@
     \includegraphics[width=4.2cm]{figures/mockups/logo_bk.png}\\[0.8cm]
 
     {\fontsize{15pt}{18pt}\selectfont \textbf{SOFTWARE ENGINEERING PROJECT (CO3103)}}\\[0.5cm]
-    {\fontsize{18pt}{22pt}\selectfont \textbf{PROJECT SPECIFICATION \& MVP REPORT}}\\[0.3cm]
-    {\fontsize{13.5pt}{17pt}\selectfont \textbf{Tasks 1, 2, 3, and 4: Requirements, UX Modeling, Architecture, Data, API Design, and Sprint 1 (MVP) Implementation}}\\[0.6cm]
+    {\fontsize{18pt}{22pt}\selectfont \textbf{FINAL PROJECT SPECIFICATION \& IMPLEMENTATION REPORT}}\\[0.3cm]
+    {\fontsize{13.5pt}{17pt}\selectfont \textbf{Tasks 1--5 \& Advanced Track 6a: Requirements, UX Modeling, Architecture, Sprint 1--2 Implementation, System Testing, and Cloud-Native DevOps}}\\[0.6cm]
     {\fontsize{13pt}{16pt}\selectfont \textbf{Topic: E-Commerce Web Application Platform (\textit{ecomut})}}\\[1.4cm]
 
     \begin{table}[H]
@@ -175,6 +178,8 @@
 \input{chapters/task2}
 \input{chapters/task3}
 \input{chapters/task4}
+\input{chapters/task5}
+\input{chapters/task6a}
 \input{chapters/references}
 
 \end{document}

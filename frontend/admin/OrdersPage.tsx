@@ -39,6 +39,10 @@ function OrderDetailCard(props: OrderDetailCardProps) {
   const orderId = props.orderId
   const { data: order, error, loading, reload } = useFetch(() => api.getOrder(orderId), [orderId])
 
+  const [showCancelModal, setShowCancelModal] = useState(false)
+  const [cancelReason, setCancelReason] = useState('')
+  const [isSubmittingCancel, setIsSubmittingCancel] = useState(false)
+
   // Run one action (ship, cancel...). On success reload the detail and the list.
   async function runAction(action: () => Promise<OrderDetail>, successMessage: string) {
     try {
@@ -59,12 +63,24 @@ function OrderDetailCard(props: OrderDetailCardProps) {
     await runAction(() => api.markOrderDelivered(orderId), 'Order marked as DELIVERED')
   }
 
-  async function handleCancel() {
-    const reason = prompt('Cancellation reason (optional):')
-    if (reason === null) {
-      return // the user closed the dialog
+  function handleOpenCancelModal() {
+    setCancelReason('Customer requested cancellation before dispatch')
+    setShowCancelModal(true)
+  }
+
+  async function handleConfirmCancel() {
+    setIsSubmittingCancel(true)
+    try {
+      await api.cancelOrder(orderId, cancelReason.trim())
+      props.showMessage('Order cancelled and stock restored atomically', 'ok')
+      setShowCancelModal(false)
+      reload()
+      props.onOrderChanged()
+    } catch (actionError) {
+      props.showMessage(getErrorMessage(actionError), 'err')
+    } finally {
+      setIsSubmittingCancel(false)
     }
-    await runAction(() => api.cancelOrder(orderId, reason.trim()), 'Order cancelled and stock restored')
   }
 
   if (loading) {
@@ -162,11 +178,65 @@ function OrderDetailCard(props: OrderDetailCardProps) {
           </button>
         )}
         {order.status === 'PENDING' && (
-          <button className="adm-btn danger" onClick={handleCancel}>
+          <button className="adm-btn danger" onClick={handleOpenCancelModal}>
             Cancel order
           </button>
         )}
       </div>
+
+      {/* Screen A6 Modal: Cancel Order & Concurrency Guard (UC9, UC11) */}
+      {showCancelModal && (
+        <div className="adm-modal-backdrop" onClick={() => !isSubmittingCancel && setShowCancelModal(false)}>
+          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-header">
+              <h3>Cancel Order #{order.id.slice(-6).toUpperCase()} &amp; Restock?</h3>
+              <button
+                type="button"
+                className="adm-modal-close"
+                disabled={isSubmittingCancel}
+                onClick={() => setShowCancelModal(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="adm-modal-body">
+              <p>
+                This action transitions the order status to <strong>CANCELLED</strong> and atomically restores
+                reserved inventory for all {order.items.length} line item(s).
+              </p>
+              <label className="adm-form" style={{ marginTop: '4px' }}>
+                <span style={{ fontWeight: 600, fontSize: '13px' }}>Cancellation Reason (recorded in audit log):</span>
+                <input
+                  type="text"
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  placeholder="e.g., Customer requested specification change before dispatch"
+                  disabled={isSubmittingCancel}
+                  autoFocus
+                />
+              </label>
+            </div>
+            <div className="adm-modal-footer">
+              <button
+                type="button"
+                className="adm-btn"
+                disabled={isSubmittingCancel}
+                onClick={() => setShowCancelModal(false)}
+              >
+                Keep Order
+              </button>
+              <button
+                type="button"
+                className="adm-btn danger"
+                disabled={isSubmittingCancel}
+                onClick={handleConfirmCancel}
+              >
+                {isSubmittingCancel ? 'Cancelling & Restocking...' : 'Confirm Cancellation'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
@@ -181,16 +251,33 @@ export default function OrdersPage(props: OrdersPageProps) {
   const ITEMS_PER_PAGE = 10
 
   const [statusFilter, setStatusFilter] = useState('') // empty = all statuses
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
   const [currentPage, setCurrentPage] = useState(1)
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null)
 
   const { data, error, loading, reload } = useFetch(
-    () => api.listOrders({ status: statusFilter, page: currentPage, limit: ITEMS_PER_PAGE }),
-    [statusFilter, currentPage],
+    () =>
+      api.listOrders({
+        status: statusFilter,
+        startDate,
+        endDate,
+        page: currentPage,
+        limit: ITEMS_PER_PAGE,
+      }),
+    [statusFilter, startDate, endDate, currentPage],
   )
 
   function handleStatusFilterChange(newStatus: string) {
     setStatusFilter(newStatus)
+    setCurrentPage(1)
+    setSelectedOrderId(null)
+  }
+
+  function handleClearFilters() {
+    setStatusFilter('')
+    setStartDate('')
+    setEndDate('')
     setCurrentPage(1)
     setSelectedOrderId(null)
   }
@@ -200,9 +287,11 @@ export default function OrdersPage(props: OrdersPageProps) {
     totalPages = Math.max(1, Math.ceil(data.total / ITEMS_PER_PAGE))
   }
 
+  const hasFilters = Boolean(statusFilter || startDate || endDate)
+
   return (
     <>
-      {/* Filter */}
+      {/* Filters: status + creation date range (UC9) */}
       <div className="adm-row wrap">
         <select value={statusFilter} onChange={(event) => handleStatusFilterChange(event.target.value)}>
           <option value="">All statuses</option>
@@ -212,6 +301,33 @@ export default function OrdersPage(props: OrdersPageProps) {
             </option>
           ))}
         </select>
+        <input
+          type="date"
+          aria-label="Start date"
+          title="Filter from date (startDate)"
+          value={startDate}
+          onChange={(event) => {
+            setStartDate(event.target.value)
+            setCurrentPage(1)
+            setSelectedOrderId(null)
+          }}
+        />
+        <input
+          type="date"
+          aria-label="End date"
+          title="Filter to date (endDate)"
+          value={endDate}
+          onChange={(event) => {
+            setEndDate(event.target.value)
+            setCurrentPage(1)
+            setSelectedOrderId(null)
+          }}
+        />
+        {hasFilters && (
+          <button type="button" className="adm-btn sm" onClick={handleClearFilters}>
+            Clear filters
+          </button>
+        )}
         <button className="adm-btn" onClick={reload}>
           Reload
         </button>

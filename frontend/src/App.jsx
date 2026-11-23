@@ -185,6 +185,30 @@ export default function App() {
                 <Route path="/checkout" element={<CheckoutPage />} />
                 <Route path="/orders" element={<OrdersPage />} />
                 <Route path="/orders/:id" element={<OrderDetailPage />} />
+                <Route
+                  path="*"
+                  element={
+                    <section className="mx-auto max-w-lg px-4 py-16 text-center">
+                      <div className="rounded-2xl bg-white p-10 shadow-xs ring-1 ring-slate-200/80">
+                        <p className="text-xs font-bold tracking-widest text-[#5532f0] uppercase">
+                          404 Not Found
+                        </p>
+                        <h1 className="mt-2 text-2xl font-bold text-slate-950">
+                          Page not found
+                        </h1>
+                        <p className="mt-2 text-sm text-slate-600">
+                          The page you requested does not exist or has moved.
+                        </p>
+                        <Link
+                          to="/"
+                          className="mt-6 inline-block rounded-xl bg-[#5532f0] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4624e0]"
+                        >
+                          Back to Storefront
+                        </Link>
+                      </div>
+                    </section>
+                  }
+                />
               </Routes>
             </main>
             <Footer />

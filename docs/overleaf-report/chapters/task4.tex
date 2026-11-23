@@ -73,9 +73,9 @@ Two tightly integrated business workflows operate end-to-end across the implemen
 \section{Task 4.2: Persistent Data Storage and Seed Dataset Integration}
 
 \subsection{MongoDB Persistence, Decimal Precision, and Concurrency Guards}
-All six domain collections (\texttt{users}, \texttt{products}, \texttt{variants}, \texttt{carts}, \texttt{orders}, and \texttt{payment\_transactions}) are persisted in MongoDB via Mongoose 9 ODM schemas. Monetary fields (\texttt{Variant.price}, \texttt{OrderItem.unitPriceSnapshot}, \texttt{Order.totalAmount}, and \texttt{PaymentTransaction.amount}) use BSON \texttt{Decimal128} to eliminate IEEE-754 floating-point rounding errors.
+All six domain collections (\path{users}, \path{products}, \path{variants}, \path{carts}, \path{orders}, and \path{payment_transactions}) are persisted in MongoDB via Mongoose~9 ODM schemas. Monetary fields (\path{Variant.price}, \path{OrderItem.unitPriceSnapshot}, \path{Order.totalAmount}, and \path{PaymentTransaction.amount}) use BSON \texttt{Decimal128} to eliminate IEEE-754 floating-point rounding errors.
 
-To prevent overselling when multiple requests target the same SKU simultaneously, inventory reservation in \texttt{checkoutService.js} and stock adjustments in \texttt{catalogRoutes.js} execute conditional atomic MongoDB updates rather than unsafe read-modify-write loops (Listing~\ref{lst:atomic_stock}).
+To prevent overselling when multiple requests target the same SKU simultaneously, inventory reservation in \path{checkoutService.js} and stock adjustments in \path{catalogRoutes.js} execute conditional atomic MongoDB updates rather than unsafe read-modify-write loops (Listing~\ref{lst:atomic_stock}).
 
 \begin{lstlisting}[language=javascript, caption={Conditional Atomic Stock Reservation and Rollback in \texttt{checkoutService.js}}, label={lst:atomic_stock}]
 const reserved = [];
@@ -102,9 +102,9 @@ try {
 Similarly, order cancellation in \texttt{orderRepository.js} uses an atomic state transition guard (\texttt{findOneAndUpdate(\{ \_id: orderId, status: 'PENDING' \}, \{ \$set: \{ status: 'CANCELLED' \} \})}) so concurrent cancellation requests from customer and admin sessions can transition the order and restore variant stock \textbf{at most once}.
 
 \subsection{Zero-Configuration Database Resolver and 70-Product Studio Dataset}
-To ensure deterministic execution across developer workstations with or without Docker Desktop running, \texttt{backend/db.js} connects first to the configured \texttt{MONGO\_URI} (\texttt{mongodb://127.0.0.1:27017/ecommerce}) and automatically falls back to a local persistent WiredTiger \texttt{MongoMemoryServer} instance if port 27017 is unreachable.
+To ensure deterministic execution across developer workstations with or without Docker Desktop running, \path{backend/db.js} connects first to the configured \path{MONGO_URI} (\path{mongodb://127.0.0.1:27017/ecommerce}) and automatically falls back to a local persistent WiredTiger \path{MongoMemoryServer} instance if port~27017 is unreachable.
 
-On startup (or via \texttt{npm run seed}), \texttt{backend/migrations/seed.js} populates a realistic retail catalog defined in \texttt{catalogData.js} comprising \textbf{70 active products} (10 products per category across 7 categories), \textbf{135 active SKU variants}, \textbf{273 local studio product images} stored under \texttt{frontend/public/images/products/}, 3 demo accounts (\texttt{admin@shop.com}, \texttt{customer@shop.com}, \texttt{alex@ecomut.edu.vn}), an active shopping cart, and 3 sample orders spanning \texttt{PENDING}, \texttt{SHIPPED}, and \texttt{DELIVERED} states (Table~\ref{tab:seed_catalog}).
+On startup (or via \texttt{npm run seed}), \path{backend/migrations/seed.js} populates a realistic retail catalog defined in \path{catalogData.js} comprising \textbf{70 active products} (10 products per category across 7 categories), \textbf{135 active SKU variants}, \textbf{273 local studio product images} stored under \path{frontend/public/images/products/}, 3 demo accounts (\path{admin@shop.com}, \path{customer@shop.com}, \path{alex@ecomut.edu.vn}), an active shopping cart, and 3 sample orders spanning \texttt{PENDING}, \texttt{SHIPPED}, and \texttt{DELIVERED} states (Table~\ref{tab:seed_catalog}).
 
 \begin{table}[H]
 \centering
@@ -141,8 +141,8 @@ On startup (or via \texttt{npm run seed}), \texttt{backend/migrations/seed.js} p
 All frontend-to-backend communication traverses the versioned RESTful interface \texttt{/api/v1/*} proxied by Vite (\texttt{frontend/vite.config.js}) in development and Nginx in containerized deployment:
 \begin{itemize}
     \item \textbf{Public Discovery Interfaces:} \texttt{GET /api/v1/products}, \texttt{GET /api/v1/products/:id}, \texttt{GET /api/v1/categories}, and \texttt{GET /api/v1/brands} power live AJAX search suggestions, multi-select brand facets, price/stock filtering, and product detail views without requiring authentication.
-    \item \textbf{Authenticated Customer Interfaces:} Protected by \texttt{authenticate} middleware (\texttt{backend/common/middleware/authMiddleware.js}), \texttt{/api/v1/cart}, \texttt{/api/v1/checkout}, and \texttt{/api/v1/orders} bind every operation strictly to \texttt{req.user.sub} extracted from the verified JWT bearer token, preventing horizontal privilege escalation across customer accounts.
-    \item \textbf{Role-Guarded Administrative Interfaces:} Protected by both \texttt{authenticate} and \texttt{requireRole('SELLER\_ADMIN')}, \texttt{/api/v1/admin/products/*} and \texttt{/api/v1/admin/orders/*} enforce HTTP 401 for unauthenticated requests and HTTP 403 (\texttt{FORBIDDEN}) for non-admin tokens while exposing full catalog, variant stock, and order fulfillment operations to the TypeScript Admin Portal.
+    \item \textbf{Authenticated Customer Interfaces:} Protected by \texttt{authenticate} middleware (\path{backend/common/middleware/authMiddleware.js}), \path{/api/v1/cart}, \path{/api/v1/checkout}, and \path{/api/v1/orders} bind every operation strictly to \path{req.user.sub} extracted from the verified JWT bearer token, preventing horizontal privilege escalation across customer accounts.
+    \item \textbf{Role-Guarded Administrative Interfaces:} Protected by both \texttt{authenticate} and \path{requireRole('SELLER_ADMIN')}, \path{/api/v1/admin/products/*} and \path{/api/v1/admin/orders/*} enforce HTTP 401 for unauthenticated requests and HTTP 403 (\texttt{FORBIDDEN}) for non-admin tokens while exposing full catalog, variant stock, and order fulfillment operations to the TypeScript Admin Portal.
 \end{itemize}
 
 % -------------------------------------------------------------

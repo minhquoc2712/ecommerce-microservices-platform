@@ -7,6 +7,7 @@ import type { FormEvent } from 'react'
 import { api, getErrorMessage, getToken, saveToken, removeToken, isMockMode } from './api'
 import ProductsPage from './ProductsPage'
 import OrdersPage from './OrdersPage'
+import SystemHealthPage from './SystemHealthPage'
 import type { ShowMessage } from './types'
 import './admin.css'
 
@@ -24,9 +25,14 @@ function LoginForm(props: LoginFormProps) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    setErrorMessage('')
 
     try {
       const result = await api.login({ email: email, password: password })
+      if (result.user?.role && result.user.role !== 'SELLER_ADMIN') {
+        setErrorMessage('Access denied: This account does not have SELLER_ADMIN privileges.')
+        return
+      }
       saveToken(result.token)
       props.onLoginSuccess()
     } catch (error) {
@@ -108,7 +114,7 @@ function LoginForm(props: LoginFormProps) {
 
 /* ---------- Admin page ---------- */
 
-type TabName = 'products' | 'orders'
+type TabName = 'products' | 'orders' | 'health'
 
 interface ToastMessage {
   text: string
@@ -139,8 +145,10 @@ export default function AdminApp() {
     mainContent = <LoginForm onLoginSuccess={() => setIsLoggedIn(true)} />
   } else if (currentTab === 'products') {
     mainContent = <ProductsPage showMessage={showMessage} />
-  } else {
+  } else if (currentTab === 'orders') {
     mainContent = <OrdersPage showMessage={showMessage} />
+  } else {
+    mainContent = <SystemHealthPage />
   }
 
   return (
@@ -187,6 +195,13 @@ export default function AdminApp() {
               onClick={() => setCurrentTab('orders')}
             >
               Orders
+            </button>
+            <button
+              type="button"
+              className={currentTab === 'health' ? 'active' : ''}
+              onClick={() => setCurrentTab('health')}
+            >
+              System Health
             </button>
           </aside>
           <main>{mainContent}</main>

@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="680" viewBox="0 0 1280 680">
+  <rect width="1280" height="680" fill="#ffffff" />
+  
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111" />
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#111111" stroke-width="1.6" />
+    </marker>
+    <style>
+      text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; fill: #111111; }
+      .title { font-size: 16px; font-weight: 700; }
+      .sec { font-size: 13.5px; font-weight: 700; }
+      .box-title { font-size: 12.5px; font-weight: 700; }
+      .body { font-size: 11.2px; font-weight: 400; }
+      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.8px; }
+      .small { font-size: 10.5px; fill: #222222; }
+      .label-bg { fill: #ffffff; }
+      .frame { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+      .box { fill: #ffffff; stroke: #111111; stroke-width: 1.4; }
+      .box-tint { fill: #f5f5f7; stroke: #111111; stroke-width: 1.4; }
+      .box-dash { fill: #ffffff; stroke: #111111; stroke-width: 1.3; stroke-dasharray: 5 4; }
+      .line { fill: none; stroke: #111111; stroke-width: 1.4; }
+      .line-dash { fill: none; stroke: #111111; stroke-width: 1.3; stroke-dasharray: 5 4; }
+    </style>
+  </defs>
+
+
+  <text x="640" y="34" text-anchor="middle" class="title">Automated CI/CD Pipeline DAG, Operational Observability &amp; Disaster Recovery (Track 6a)</text>
+
+  <!-- TOP PANEL: GitHub Actions CI/CD DAG -->
+  <rect x="24" y="54" width="1232" height="278" class="frame" />
+  <text x="42" y="80" class="sec">1. GitHub Actions CI/CD Pipeline Dependency Graph (.github/workflows/ci.yml — Node 22 LTS)</text>
+
+  <!-- Trigger Node -->
+  <rect x="44" y="160" width="154" height="78" rx="8" class="box-tint" />
+  <text x="121" y="186" text-anchor="middle" class="box-title">Git Push / PR</text>
+  <text x="121" y="205" text-anchor="middle" class="small">Branch: main</text>
+  <text x="121" y="222" text-anchor="middle" class="small">cancel-in-progress</text>
+
+  <!-- Fork arrows -->
+  <path d="M 198 184 L 236 184 L 236 144 L 274 144" class="line" marker-end="url(#arrow)" />
+  <path d="M 198 214 L 236 214 L 236 260 L 274 260" class="line" marker-end="url(#arrow)" />
+
+  <!-- Job 1: frontend -->
+  <rect x="278" y="100" width="276" height="88" rx="8" class="box" />
+  <text x="416" y="122" text-anchor="middle" class="box-title">Job 1: frontend (Parallel)</text>
+  <text x="416" y="141" text-anchor="middle" class="small">1. npm ci (cached lockfile)</text>
+  <text x="416" y="158" text-anchor="middle" class="small">2. npm run lint (ESLint: 0 errors)</text>
+  <text x="416" y="175" text-anchor="middle" class="small">3. tsc --noEmit + Vite prod build</text>
+
+  <!-- Job 2: unit -->
+  <rect x="278" y="212" width="276" height="96" rx="8" class="box" />
+  <text x="416" y="234" text-anchor="middle" class="box-title">Job 2: unit (Parallel + mongo:7)</text>
+  <text x="416" y="253" text-anchor="middle" class="small">Service Container: mongo:7 (:27017)</text>
+  <text x="416" y="270" text-anchor="middle" class="small">• 38 Unit + System Tests (backend/tests)</text>
+  <text x="416" y="287" text-anchor="middle" class="small">• 18 HTTP/DB Integration Tests (tests/unit)</text>
+  <text x="416" y="302" text-anchor="middle" class="small" font-weight="700">Total Verified Gate: 56 / 56 PASS</text>
+
+  <!-- Join arrows to Job 3 & Job 4 -->
+  <path d="M 554 144 L 598 144 L 598 198 L 638 198" class="line" marker-end="url(#arrow)" />
+  <path d="M 554 260 L 598 260 L 598 198 L 638 198" class="line" marker-end="url(#arrow)" />
+  <rect x="568" y="186" width="54" height="16" class="label-bg" />
+  <text x="595" y="198" text-anchor="middle" class="small">needs</text>
+
+  <!-- Job 3: docker-build -->
+  <rect x="642" y="112" width="256" height="92" rx="8" class="box-tint" />
+  <text x="770" y="136" text-anchor="middle" class="box-title">Job 3: docker-build (Track 6a)</text>
+  <text x="770" y="156" text-anchor="middle" class="small">• docker compose config (YAML valid)</text>
+  <text x="770" y="174" text-anchor="middle" class="small">• docker compose build (API + Nginx)</text>
+  <text x="770" y="192" text-anchor="middle" class="small">Blocks merge if image build fails</text>
+
+  <!-- Job 4: e2e -->
+  <rect x="642" y="220" width="256" height="82" rx="8" class="box-dash" />
+  <text x="770" y="242" text-anchor="middle" class="box-title">Job 4: e2e (Conditional Hook)</text>
+  <text x="770" y="261" text-anchor="middle" class="small">Wait /health 200 → Playwright Chromium</text>
+  <text x="770" y="279" text-anchor="middle" class="small">Uploads 7-day HTML report on failure</text>
+
+  <path d="M 598 198 L 598 260 L 638 260" class="line-dash" marker-end="url(#arrow)" />
+
+  <!-- Deploy Gate -->
+  <line x1="898" y1="158" x2="964" y2="158" class="line" marker-end="url(#arrow)" />
+  <text x="931" y="148" text-anchor="middle" class="small">Pass</text>
+
+  <rect x="968" y="112" width="266" height="190" rx="8" class="box" />
+  <text x="1101" y="138" text-anchor="middle" class="box-title">Health-Gated Release</text>
+  <line x1="984" y1="148" x2="1218" y2="148" stroke="#cccccc" stroke-width="1" />
+  <text x="984" y="170" class="small">1. Render Auto-Deploy (render.yaml)</text>
+  <text x="984" y="190" class="small">   or VM: docker compose prod up -d</text>
+  <text x="984" y="214" class="small">2. Probe GET /health == 200 OK</text>
+  <text x="984" y="236" class="small">3. Unhealthy → Automatic rollback</text>
+  <text x="984" y="256" class="small">   to previous verified container image</text>
+  <text x="984" y="284" class="small" font-weight="700">Zero-downtime rollout guaranteed</text>
+
+  <!-- BOTTOM LEFT PANEL: Operational Monitoring & Observability -->
+  <rect x="24" y="352" width="604" height="304" class="frame" />
+  <text x="42" y="378" class="sec">2. Operational Monitoring &amp; Structured Logging Loop</text>
+
+  <rect x="44" y="400" width="244" height="106" rx="8" class="box" />
+  <text x="166" y="424" text-anchor="middle" class="box-title">GET /health &amp; /api/v1/health</text>
+  <text x="166" y="444" text-anchor="middle" class="small">• mongoose.connection.readyState</text>
+  <text x="166" y="462" text-anchor="middle" class="small">• process.uptime() &amp; version 1.2.0</text>
+  <text x="166" y="480" text-anchor="middle" class="small">• memoryMb (heapUsed / Total / RSS)</text>
+
+  <line x1="288" y1="452" x2="340" y2="452" class="line" marker-end="url(#arrow)" />
+
+  <rect x="344" y="400" width="264" height="106" rx="8" class="box-tint" />
+  <text x="476" y="424" text-anchor="middle" class="box-title">Telemetry Consumers</text>
+  <text x="476" y="444" text-anchor="middle" class="small">1. Docker Compose &amp; Render Probes</text>
+  <text x="476" y="462" text-anchor="middle" class="small">2. Admin Portal: System Health Tab</text>
+  <text x="476" y="480" text-anchor="middle" class="small">   (SystemHealthPage.tsx · 10s poll)</text>
+
+  <rect x="44" y="528" width="244" height="108" rx="8" class="box" />
+  <text x="166" y="552" text-anchor="middle" class="box-title">Request Logging Middleware</text>
+  <text x="166" y="572" text-anchor="middle" class="small">LOG_FORMAT=json (NDJSON stdout)</text>
+  <text x="166" y="590" text-anchor="middle" class="small">Fields: level, timestamp, method,</text>
+  <text x="166" y="608" text-anchor="middle" class="small">path, status, durationMs, client IP</text>
+
+  <line x1="288" y1="582" x2="340" y2="582" class="line" marker-end="url(#arrow)" />
+
+  <rect x="344" y="528" width="264" height="108" rx="8" class="box-tint" />
+  <text x="476" y="552" text-anchor="middle" class="box-title">Log Rotation &amp; Aggregation</text>
+  <text x="476" y="572" text-anchor="middle" class="small">Docker json-file driver (max 20m × 5)</text>
+  <text x="476" y="590" text-anchor="middle" class="small">Skips /health probes to avoid noise</text>
+  <text x="476" y="608" text-anchor="middle" class="small">Ready for ELK / CloudWatch / Datadog</text>
+
+  <!-- BOTTOM RIGHT PANEL: Database Backup & Disaster Recovery -->
+  <rect x="652" y="352" width="604" height="304" class="frame" />
+  <text x="670" y="378" class="sec">3. Automated Backup &amp; Disaster Recovery Workflow</text>
+
+  <!-- Step 1 -->
+  <rect x="672" y="400" width="166" height="96" rx="8" class="box" />
+  <text x="755" y="424" text-anchor="middle" class="box-title">Daily Backup Trigger</text>
+  <text x="755" y="444" text-anchor="middle" class="small">Cron / Task Scheduler</text>
+  <text x="755" y="462" text-anchor="middle" class="small">or npm run backup</text>
+  <text x="755" y="480" text-anchor="middle" class="small">backup-db.{sh,ps1,js}</text>
+
+  <line x1="838" y1="448" x2="870" y2="448" class="line" marker-end="url(#arrow)" />
+
+  <!-- Step 2 -->
+  <rect x="874" y="400" width="168" height="96" rx="8" class="box" />
+  <text x="958" y="424" text-anchor="middle" class="box-title">mongodump --gzip</text>
+  <text x="958" y="444" text-anchor="middle" class="small">Resolves priority:</text>
+  <text x="958" y="462" text-anchor="middle" class="small">1. Host / Atlas URI</text>
+  <text x="958" y="480" text-anchor="middle" class="small">2. Docker Container</text>
+
+  <line x1="1042" y1="448" x2="1074" y2="448" class="line" marker-end="url(#arrow)" />
+
+  <!-- Step 3 -->
+  <rect x="1078" y="400" width="158" height="96" rx="8" class="box-tint" />
+  <text x="1157" y="424" text-anchor="middle" class="box-title">Archive &amp; Retention</text>
+  <text x="1157" y="444" text-anchor="middle" class="small">backups/*.gz</text>
+  <text x="1157" y="462" text-anchor="middle" class="small">7-Day Auto Prune</text>
+  <text x="1157" y="480" text-anchor="middle" class="small">Excluded in .gitignore</text>
+
+  <!-- Disaster Recovery Return Flow -->
+  <line x1="1157" y1="496" x2="1157" y2="536" class="line" marker-end="url(#arrow)" />
+  <text x="1100" y="521" text-anchor="middle" class="small">Disaster Event</text>
+
+  <rect x="920" y="540" width="316" height="96" rx="8" class="box" />
+  <text x="1078" y="564" text-anchor="middle" class="box-title">Single-Command Recovery</text>
+  <text x="1078" y="584" text-anchor="middle" class="small">restore-db.{sh,ps1} &lt;archive.gz&gt;</text>
+  <text x="1078" y="602" text-anchor="middle" class="small">mongorestore --gzip --drop (All 6 collections)</text>
+  <text x="1078" y="620" text-anchor="middle" class="small">Verified via /health &amp; Catalog Smoke Check</text>
+
+  <!-- SLA Box -->
+  <rect x="672" y="540" width="224" height="96" rx="8" class="box-tint" />
+  <text x="784" y="564" text-anchor="middle" class="box-title">Target DR Objectives</text>
+  <line x1="686" y1="574" x2="882" y2="574" stroke="#cccccc" stroke-width="1" />
+  <text x="688" y="594" class="small" font-weight="700">• RPO &lt; 24 hours (Daily)</text>
+  <text x="688" y="612" class="small" font-weight="700">• RTO &lt; 30 minutes</text>
+  <text x="688" y="628" class="small">• 7-Day Rolling Retention</text>
+</svg>

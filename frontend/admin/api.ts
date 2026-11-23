@@ -9,6 +9,7 @@
 
 import type {
   ApiError,
+  HealthStatus,
   LoginRequest,
   LoginResponse,
   Money,
@@ -80,12 +81,15 @@ export interface ProductSearch {
 
 export interface OrderSearch {
   status?: string // empty means all statuses
+  startDate?: string // YYYY-MM-DD
+  endDate?: string // YYYY-MM-DD
   page?: number
   limit?: number
 }
 
 export interface Api {
   login(request: LoginRequest): Promise<LoginResponse>
+  getHealth(): Promise<HealthStatus>
 
   listProducts(search?: ProductSearch): Promise<PagedResult<ProductSummary>>
   createProduct(changes: ProductChanges): Promise<ProductSummary>
@@ -166,6 +170,7 @@ async function sendRequest<ResultType>(
 
 const realApi: Api = {
   login: (request) => sendRequest('POST', '/auth/login', request),
+  getHealth: () => sendRequest('GET', '/health'),
 
   listProducts: (search) => sendRequest('GET', '/admin/products' + buildQueryString({ ...search })),
   createProduct: (changes) => sendRequest('POST', '/products', changes),
@@ -303,8 +308,32 @@ function findMockVariant(variantId: string): Variant | undefined {
 const mockApi: Api = {
   login: (request) => {
     return waitThenReturn({
-      user: { id: 'admin', name: 'Admin', email: request.email },
+      user: { id: 'admin', name: 'Admin', email: request.email, role: 'SELLER_ADMIN' },
       token: 'mock-token',
+    })
+  },
+
+  getHealth: () => {
+    return waitThenReturn({
+      status: 'ok',
+      message: 'E-commerce Backend is running! (Mock Mode)',
+      uptime: 1842,
+      timestamp: new Date().toISOString(),
+      database: {
+        status: 'connected',
+        host: 'mock-in-memory',
+        name: 'ecommerce_mock',
+      },
+      system: {
+        nodeVersion: 'v22.x',
+        platform: 'browser',
+        memoryMb: {
+          heapUsed: 42,
+          heapTotal: 78,
+          rss: 112,
+        },
+      },
+      version: '1.2.0',
     })
   },
 
@@ -437,9 +466,16 @@ const mockApi: Api = {
 
     const matchedOrders: OrderDetail[] = []
     for (const order of mockOrders) {
-      if (!search.status || order.status === search.status) {
-        matchedOrders.push(order)
+      if (search.status && order.status !== search.status) {
+        continue
       }
+      if (search.startDate && order.createdAt.slice(0, 10) < search.startDate) {
+        continue
+      }
+      if (search.endDate && order.createdAt.slice(0, 10) > search.endDate) {
+        continue
+      }
+      matchedOrders.push(order)
     }
     // Newest orders first
     matchedOrders.sort((first, second) => second.createdAt.localeCompare(first.createdAt))

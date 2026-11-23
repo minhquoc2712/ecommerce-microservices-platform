@@ -1,0 +1,44 @@
+# ==============================================================================
+# ecomut E-Commerce Platform — Cloud Infrastructure Blueprint (Track 6a)
+# Compatible with Render Cloud PaaS + MongoDB Atlas (M0/M10 Managed Cluster)
+# CO3103 Software Engineering Project — HCMUT Group 4
+# ==============================================================================
+
+services:
+  - type: web
+    name: ecomut-backend-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "5000"
+      - key: LOG_FORMAT
+        value: json
+      - key: PAYMENT_MOCK_MODE
+        value: success
+      - key: MONGO_URI
+        sync: false # Set to MongoDB Atlas SRV URI in Render Dashboard
+      - key: JWT_SECRET
+        generateValue: true
+
+  - type: web
+    name: ecomut-frontend-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_URL
+        sync: false # Set to https://ecomut-backend-api.onrender.com/api/v1
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

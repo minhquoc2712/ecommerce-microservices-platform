@@ -130,8 +130,30 @@ export interface LoginRequest {
 }
 
 export interface LoginResponse {
-  user: { id: string; name: string; email: string }
+  user: { id: string; name?: string; email: string; role?: string }
   token: string
+}
+
+export interface HealthStatus {
+  status: 'ok' | 'degraded' | string
+  message: string
+  uptime: number
+  timestamp: string
+  database: {
+    status: string
+    host: string
+    name: string
+  }
+  system: {
+    nodeVersion: string
+    platform: string
+    memoryMb: {
+      heapUsed: number
+      heapTotal: number
+      rss: number
+    }
+  }
+  version: string
 }
 
 // Function that shows a small message at the corner of the screen. type: "ok" means success, "err" means error.

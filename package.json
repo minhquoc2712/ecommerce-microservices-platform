@@ -12,8 +12,10 @@
     "build": "npm --prefix frontend run build",
     "lint": "npm --prefix frontend run lint",
     "typecheck": "npm --prefix frontend run typecheck",
-    "test": "node --test \"backend/tests/unit/**/*.test.js\" && node --test \"tests/unit/**/*.test.js\"",
+    "test": "node --test \"backend/tests/unit/**/*.test.js\"",
     "test:unit": "node --test \"backend/tests/unit/**/*.test.js\"",
-    "test:integration": "node --test \"tests/unit/**/*.test.js\""
+    "test:integration": "node --test \"tests/unit/**/*.test.js\"",
+    "backup": "node scripts/backup-db.js",
+    "docker:prod": "docker compose -f docker-compose.prod.yml up --build -d"
   }
 }

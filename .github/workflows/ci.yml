@@ -61,6 +61,17 @@ jobs:
           node --test "backend/tests/unit/**/*.test.js"
           node --test "tests/unit/**/*.test.js"
 
+  docker-build:
+    name: Container Build & Health Validation (Track 6a)
+    runs-on: ubuntu-latest
+    needs: [frontend, unit]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Docker Compose Config
+        run: docker compose config
+      - name: Build Application Images
+        run: docker compose build
+
   e2e:
     name: E2E tests
     runs-on: ubuntu-latest

@@ -2,7 +2,7 @@
 
 A full-stack **Layered Modular Monolith** e-commerce platform built for **CO3103 – Software Engineering Project** at **Ho Chi Minh City University of Technology (HCMUT – VNU-HCM)**.
 
-`ecomut` delivers a complete end-to-end retail experience inspired by specialist PC & esports gear storefronts (**70 active products across 7 categories**, **135 SKU variants**, and **273 local multi-angle studio photos**), paired with a dedicated **TypeScript Seller/Admin Portal**, **atomic inventory & checkout safeguards**, **38 automated unit & HTTP/DB integration tests**, **Docker Compose containerization**, and **GitHub Actions CI/CD** (**Track 6a: Cloud-Native Deployment & DevOps**).
+`ecomut` delivers a complete end-to-end retail experience inspired by specialist PC & esports gear storefronts (**70 active products across 7 categories**, **135 SKU variants**, and **273 local multi-angle studio photos**), paired with a dedicated **TypeScript Seller/Admin Portal** (featuring custom modals, date-filtered order fulfillment, and a live **System Health** observability tab), **atomic inventory & checkout safeguards**, **56 automated unit, system-scenario, and HTTP/DB integration tests**, **Docker Compose containerization (dev & production profiles)**, **Cloud Blueprint (`render.yaml`)**, **automated MongoDB backup/restore**, and **GitHub Actions CI/CD** (**Track 6a: Cloud-Native Deployment & DevOps**).
 
 ---
 
@@ -119,13 +119,13 @@ All demo accounts are automatically seeded on startup with password **`Password1
    - Atomic conditional stock reservation (`{ _id, stock: { $gte: qty } }`) preventing overselling under concurrent requests.
    - Simulated payment gateway supporting both **Payment Approved (`201 Created`)** and **Payment Declined (`402 Payment Required`)** outcomes — automatically rolling back reserved inventory on payment failure.
 3. **Dedicated Seller / Admin Portal (`frontend/admin/` — Strict TypeScript):**
-   - Full product & SKU variant CRUD, atomic stock adjustment (`+/-` delta or exact stock), **Referential Deletion Protection** (physical HTTP `204` delete when unreferenced vs HTTP `200` soft-archival `isArchived = true` when referenced by historical orders), and strict forward-only order fulfillment state machine with single-shot cancellation restock.
+   - Full product & SKU variant CRUD with branded custom modals (zero native browser `prompt()`/`confirm()` dialogs), atomic stock adjustment (`+/-` delta presets or exact count), **Referential Deletion Protection** (physical HTTP `204` delete when unreferenced vs HTTP `200` soft-archival `isArchived = true` when referenced by historical orders), date- and status-filtered forward-only order fulfillment (`PENDING → SHIPPED → DELIVERED`) with Screen A6 Cancel Order modal, strict `SELLER_ADMIN` RBAC login guard, and a live **System Health (Track 6a)** observability tab querying `GET /api/v1/health`.
 
 ---
 
-## Automated Testing & Quality Gates (38 / 38 Passing)
+## Automated Testing & Quality Gates (56 Automated Tests)
 
-Run the entire test suite (20 backend unit tests + 18 real Express/MongoDB HTTP integration tests) from the repository root:
+Run the fast deterministic backend unit & Sprint 2 system-scenario suite (**38 tests: 20 domain unit + 18 Normal/Edge/Failure/Ops system scenarios**) from the repository root:
 
 ```bash
 npm test
@@ -134,16 +134,20 @@ npm test
 Or run individual checks matching the GitHub Actions CI pipeline (`.github/workflows/ci.yml`):
 
 ```bash
-# 1. Backend Domain Service Unit Tests (20 tests: Auth, RBAC, Catalog facets, Cart caps, Checkout rollback)
+# 1. Backend Domain Unit & System Scenario Suite (38 tests: 20 Sprint 1 unit + 18 Sprint 2 N1-N6, E1-E6, F1-F5, O1)
 npm run test:unit
 
-# 2. Admin & Persistence HTTP Integration Tests (18 tests: Duplicate SKU rollback, Safe Delete vs Soft-Archive, Concurrent parallel stock race guard, Single-shot cancel restock)
+# 2. Admin & Persistence HTTP Integration Tests (18 tests against live MongoDB: Duplicate SKU rollback, Safe Delete vs Soft-Archive, Concurrent stock race guard, Single-shot cancel restock)
 npm run test:integration
 
 # 3. Frontend ESLint + TypeScript Strict Check + Production Vite Bundle
 npm run lint
 npm run typecheck
 npm run build
+
+# 4. Track 6a DevOps Database Backup Snapshot & Production Stack
+npm run backup
+npm run docker:prod
 ```
 
 ---
@@ -217,29 +221,32 @@ Full OpenAPI 3.0 specifications are located in `docs/task3/` (`openapi.yaml`, `o
 │   ├── orders-admin/            # Seller/Admin order listing, status progression & cancel
 │   ├── payment/                 # Idempotent simulated payment gateway service
 │   ├── migrations/              # catalogData.js (70 products) & seed.js
-│   ├── tests/unit/              # 20 domain service unit tests
+│   ├── tests/unit/              # 38 unit & system scenario tests (20 Sprint 1 + 18 Sprint 2)
 │   ├── db.js                    # Zero-config MongoDB resolver (Docker -> Embedded fallback)
 │   ├── Dockerfile               # Production Alpine container build
-│   └── index.js                 # Express app entry point
+│   └── index.js                 # Express app entry point (with JSON logging & /health telemetry)
 ├── frontend/                    # React 19 + Vite 8 + Tailwind CSS v4 SPA
 │   ├── src/                     # Customer Storefront (JSX)
-│   ├── admin/                   # Seller/Admin Portal (Strict TypeScript TSX)
+│   ├── admin/                   # Seller/Admin Portal (Strict TypeScript TSX + System Health)
 │   ├── public/images/products/  # 273 local studio product photos across 7 categories
 │   ├── nginx.conf               # SPA + /api/v1 reverse proxy config for Docker
 │   └── Dockerfile               # Multi-stage Node build -> Nginx Alpine image
 ├── tests/unit/                  # 18 HTTP + MongoDB persistence integration tests
-├── scripts/dev-all.js           # Cross-platform single-command dev launcher
+├── scripts/                     # dev-all.js + backup-db.{js,sh,ps1} & restore-db.{sh,ps1}
 ├── docs/
+│   ├── DEPLOYMENT-RUN-GUIDE.md  # Task 5.3 & Track 6a deployment, DR & observability runbook
 │   ├── DESIGN-PROOF-INDEX.md    # Complete 1-to-1 map of all report figures to editable sources
 │   ├── diagrams/                # all-21-report-diagrams.drawio (22 tabs) + academic/*.drawio
 │   ├── figma-mockups/           # 14 editable Figma vector SVGs + Draw.io workbook
 │   ├── wireframes/              # 13 editable Figma wireframe SVGs + .fig + Draw.io workbook
-│   ├── overleaf-report/         # Full LaTeX report source (main.tex, chapters/, figures/)
+│   ├── overleaf-report/         # Full LaTeX report source (Tasks 1–5 + Track 6a)
 │   ├── ecomut-overleaf-project.zip # Ready-to-upload Overleaf project archive
 │   └── task3/                   # OpenAPI 3.0 YAML specifications
-├── docker-compose.yml           # 1-command MongoDB 7 + Backend + Frontend stack
-├── package.json                 # Root convenience scripts (install:all, dev, test, seed)
-└── .github/workflows/ci.yml     # Automated GitHub Actions CI pipeline (Track 6a)
+├── docker-compose.yml           # 1-command MongoDB 7 + Backend + Frontend dev stack
+├── docker-compose.prod.yml      # Production Docker Compose (resource limits, JSON logs, DR mounts)
+├── render.yaml                  # Cloud PaaS Blueprint (Render + MongoDB Atlas, Track 6a)
+├── package.json                 # Root convenience scripts (install:all, dev, test, backup, docker:prod)
+└── .github/workflows/ci.yml     # Automated GitHub Actions CI/CD pipeline (Track 6a)
 ```
 
 ---

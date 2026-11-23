@@ -1,0 +1,209 @@
+\chapter{Task 6a (Advanced Track): Cloud-Native Deployment \& DevOps}
+
+\section{Track Selection and Architectural Alignment}
+\label{sec:t6a_overview}
+
+Group~4 selected \textbf{Track 6a --- Cloud-Native Deployment \& DevOps} as the optional advanced track for \textit{ecomut}. Every Track~6a capability is integrated directly into the Layered Modular Monolith architecture from Task~3 (Figure~\ref{fig:deployment_diagram}) and the continuous delivery workflow modeled in Task~1 (Figure~\ref{fig:workflow_devops}).
+
+Table~\ref{tab:t6a_deliverables} maps all five CO3103 Track~6a grading criteria to the verified artifacts implemented in the repository.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{CO3103 Track 6a Requirements Mapped to Implemented Artifacts}
+\label{tab:t6a_deliverables}
+\renewcommand{\arraystretch}{1.24}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Track 6a Criterion} & \textbf{Implemented Artifacts} & \textbf{Key Technical Capability} \\
+\hline
+Cloud platform deployment & {\scriptsize\path{render.yaml}}\newline{\scriptsize\path{docker-compose.prod.yml}} & Declarative Cloud PaaS Blueprint (Render Singapore) and hardened Cloud VM Compose stack (AWS EC2 / GCP / Azure). \\
+\hline
+Cloud database \& backup/recovery & {\scriptsize\path{scripts/backup-db.sh} / \path{.ps1} / \path{.js}}\newline{\scriptsize\path{scripts/restore-db.sh} / \path{.ps1}} & Supports managed MongoDB Atlas (\path{MONGO_URI}) and Docker MongoDB~7 with gzip \texttt{mongodump}, 7-day retention, and \texttt{mongorestore --drop}. \\
+\hline
+Containerization \& deployment docs & {\scriptsize\path{backend/Dockerfile}}\newline{\scriptsize\path{frontend/Dockerfile}, \path{nginx.conf}}\newline{\scriptsize\path{docs/DEPLOYMENT-RUN-GUIDE.md}} & Multi-stage Node~22 Alpine + Nginx~1.27 Alpine containers, SPA reverse proxy, resource quotas, and healthchecks. \\
+\hline
+CI/CD pipeline & {\scriptsize\path{.github/workflows/ci.yml}} & Automated GitHub Actions DAG running frontend lint/tsc/build, 56 backend unit + DB tests, Docker Compose build, and E2E hook. \\
+\hline
+Automated delivery \& observability & {\scriptsize\path{backend/index.js}}\newline{\scriptsize\path{frontend/admin/SystemHealthPage.tsx}} & Live \path{/health} \& \path{/api/v1/health} telemetry, structured NDJSON logs (\path{LOG_FORMAT=json}), and Admin Portal System Health tab. \\
+\hline
+\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------------
+\section{Containerization and Dual Cloud Deployment Architecture}
+\label{sec:t6a_docker}
+
+Rather than scattering configuration across disconnected files, Figure~\ref{fig:t6a_container_cloud} unifies our multi-stage Docker build pipeline alongside both supported cloud deployment topologies: \textbf{Topology A} (hardened Cloud VM stack via \path{docker-compose.prod.yml}) and \textbf{Topology B} (managed Cloud PaaS via \path{render.yaml} backed by \textbf{MongoDB Atlas}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.99\textwidth]{figures/diagrams/fig6_1_container_cloud_topology.png}
+    \caption{Multi-Stage Docker Build Pipeline and Dual Cloud Deployment Topologies (Track 6a)}
+    \label{fig:t6a_container_cloud}
+\end{figure}
+
+\subsection{Multi-Stage Images and Nginx Reverse Proxy Rules}
+\begin{itemize}
+    \item \textbf{Backend Runtime (\texttt{backend/Dockerfile}):} Built on \path{node:22-alpine} with deterministic \texttt{npm ci --omit=dev}, stripping development packages to reduce image footprint and exposure, and running \texttt{CMD ["node", "index.js"]} in exec form for clean \texttt{SIGTERM} shutdown on port~5000.
+    \item \textbf{Frontend Multi-Stage Image (\texttt{frontend/Dockerfile}):} Stage~1 (\path{node:22-alpine AS build}) compiles React~19 + Vite~8 + TypeScript into \path{/app/dist}; Stage~2 (\path{nginx:1.27-alpine}) copies only compiled static files and \path{nginx.conf}, excluding Node.js and build toolchains from production.
+    \item \textbf{Nginx Reverse Proxy (\texttt{frontend/nginx.conf}):} Listens on port~3000 with four routing rules: (1)~\path{location /api/} proxies REST traffic to \path{http://backend:5000/api/} preserving \path{X-Real-IP} and \path{X-Forwarded-For}; (2)~\path{location = /health} forwards readiness probes directly to \path{http://backend:5000/health}; (3)~\path{location /images/} caches the 273 local studio product photos for 7~days (\path{max-age=604800}); and (4)~\path{location /} applies SPA fallback (\texttt{try\_files \$uri \$uri/ /index.html}) for both Storefront and \texttt{\#/admin} routes.
+\end{itemize}
+
+\subsection{Development vs.\ Production Compose and Cloud Blueprint}
+Table~\ref{tab:t6a_compose_profiles} compares the local Compose profile (\path{docker-compose.yml}) against the hardened production profile (\path{docker-compose.prod.yml}), while Listing~\ref{lst:t6a_prod_excerpt} highlights the key production orchestration parameters validated by \texttt{docker compose config}.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Comparison of Development and Production Docker Compose Profiles}
+\label{tab:t6a_compose_profiles}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Aspect} & \textbf{\texttt{docker-compose.yml} (Dev)} & \textbf{\texttt{docker-compose.prod.yml} (Prod)} \\
+\hline
+Restart Policy & \path{restart: unless-stopped} & \path{restart: always} across all three containers. \\
+\hline
+Database & \path{mongo:7}, host port~27017 exposed, volume \path{mongo-data} & \path{mongo:7-jammy}, internal DNS only (no host~27017 exposure), volumes \path{ecomut-mongo-prod-data} \& \path{./backups}. \\
+\hline
+Resource Quotas & Unbounded host resources & Explicit CPU/RAM limits (Mongo 1.5~CPU/1536M, Backend 1.0~CPU/1024M, Frontend 0.75~CPU/512M). \\
+\hline
+Health Checks & MongoDB \texttt{mongosh ping} & MongoDB ping + Backend Node HTTP \path{/health} probe every 15s; Frontend waits for \path{backend: service_healthy}. \\
+\hline
+Logging \& Network & Default stdout \& default network & \path{json-file} log rotation (\texttt{10m--20m} $\times$ 3--5) + \path{LOG_FORMAT=json}; isolated bridge \path{ecomut-internal-net}. \\
+\hline
+Cloud Portability & Local Compose MongoDB & Overridable \path{MONGO_URI} connects seamlessly to managed \textbf{MongoDB Atlas} (\path{mongodb+srv://}); paired with \path{render.yaml} for Render PaaS (Singapore). \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{lstlisting}[float=H, caption={Production Container Quotas, Healthcheck, and Cloud PaaS Blueprint Key Excerpt}, label={lst:t6a_prod_excerpt}]
+# docker-compose.prod.yml (Backend Service Hardening)
+backend:
+  build: { context: ./backend, dockerfile: Dockerfile }
+  restart: always
+  environment:
+    NODE_ENV: production
+    MONGO_URI: ${MONGO_URI:-mongodb://mongo:27017/ecommerce}  # Atlas SRV override
+    LOG_FORMAT: json
+  deploy:
+    resources: { limits: { cpus: '1.0', memory: 1024M }, reservations: { cpus: '0.25', memory: 256M } }
+  healthcheck:
+    test: ["CMD", "node", "-e", "require('http').get('http://localhost:5000/health',r=>process.exit(r.statusCode===200?0:1))"]
+    interval: 15s
+
+# render.yaml (Managed Cloud PaaS + MongoDB Atlas)
+services:
+  - { type: web, name: ecomut-backend-api, runtime: docker, region: singapore, healthCheckPath: /health }
+  - { type: web, name: ecomut-frontend-web, runtime: static, buildCommand: "npm ci && npm run build", staticPublishPath: dist }
+\end{lstlisting}
+
+% -------------------------------------------------------------
+\section{CI/CD Pipeline, Observability, and Disaster Recovery}
+\label{sec:t6a_cicd_ops}
+
+Figure~\ref{fig:t6a_cicd_dr} presents the unified operational architecture covering the GitHub Actions CI/CD job dependency graph (\path{.github/workflows/ci.yml}), the runtime observability loop (\path{/health} telemetry + NDJSON logging), and the automated MongoDB backup and disaster recovery workflow.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.99\textwidth]{figures/diagrams/fig6_2_cicd_dr_observability.png}
+    \caption{GitHub Actions CI/CD DAG, Operational Observability Loop, and Disaster Recovery Workflow (Track 6a)}
+    \label{fig:t6a_cicd_dr}
+\end{figure}
+
+\subsection{Automated GitHub Actions CI/CD Gates}
+Executed on every push and pull request targeting \texttt{main} (with concurrency cancellation \path{cancel-in-progress: true} and npm lockfile caching on Node~22 LTS), the pipeline enforces four gates (Table~\ref{tab:t6a_cicd_jobs}).
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{GitHub Actions CI/CD Pipeline Job Matrix (\texttt{.github/workflows/ci.yml})}
+\label{tab:t6a_cicd_jobs}
+\renewcommand{\arraystretch}{1.24}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Job Name} & \textbf{Dependencies} & \textbf{Automated Verification Steps (\texttt{ubuntu-latest}, Node 22)} \\
+\hline
+\texttt{frontend} & None (parallel) & \texttt{npm ci} $\rightarrow$ \texttt{npm run lint} (ESLint) $\rightarrow$ \texttt{npm run typecheck} (\texttt{tsc --noEmit}) $\rightarrow$ \texttt{npm run build} (Vite bundle). \\
+\hline
+\texttt{unit} & None (parallel) & Boots a \path{mongo:7} service container (:27017); runs all 38 backend unit/system tests (\path{backend/tests/unit/}) plus 18 live HTTP/MongoDB integration tests (\path{tests/unit/}) --- \textbf{56 automated tests total}. \\
+\hline
+\texttt{docker-build} & \texttt{frontend}, \texttt{unit} & Runs \texttt{docker compose config} and \texttt{docker compose build} to block merges if any Dockerfile or Compose manifest breaks. \\
+\hline
+\texttt{e2e} & \texttt{unit}, \texttt{frontend} & Conditional on \path{tests/e2e/**}; waits for \path{GET /health} HTTP~200, runs Playwright Chromium tests, and uploads 7-day failure traces. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{Health Telemetry, Structured NDJSON Logging, and Admin UI}
+Both \path{GET /health} and \path{GET /api/v1/health} in \path{backend/index.js} report live database connectivity (\path{mongoose.connection.readyState}), service uptime, version (\texttt{1.2.0}), and heap/RSS memory telemetry. Container probes poll this endpoint automatically, and Sprint~2 exposed it visually in the Seller/Admin Portal's \textbf{System Health} tab (\path{frontend/admin/SystemHealthPage.tsx}). Concurrently, a request-logging middleware emits structured NDJSON records when \path{LOG_FORMAT=json} is set while excluding \path{/health} probe traffic to keep logs concise (Listing~\ref{lst:t6a_observability}).
+
+\begin{lstlisting}[float=H, language=json, caption={Live \texttt{GET /api/v1/health} Telemetry Payload and Production NDJSON Request Log}, label={lst:t6a_observability}]
+// GET /api/v1/health -> HTTP 200
+{
+  "status": "ok", "version": "1.2.0", "uptime": 1420, "timestamp": "2026-11-23T08:15:00.000Z",
+  "database": { "status": "connected", "host": "mongo", "name": "ecommerce" },
+  "system": { "nodeVersion": "v22.12.0", "platform": "linux", "memoryMb": { "heapUsed": 46, "heapTotal": 72, "rss": 114 } }
+}
+
+// Production Structured Request Logs (LOG_FORMAT=json)
+{"level":"info","timestamp":"2026-11-23T08:16:12.104Z","method":"POST","path":"/api/v1/checkout","status":201,"durationMs":42,"ip":"172.18.0.4"}
+{"level":"warn","timestamp":"2026-11-23T08:16:40.219Z","method":"POST","path":"/api/v1/admin/orders/674a/cancel","status":409,"durationMs":11,"ip":"172.18.0.4"}
+\end{lstlisting}
+
+\subsection{Database Backup and Disaster Recovery Strategy}
+Cross-platform backup and restore scripts (Table~\ref{tab:t6a_backup_scripts}) automatically target host \texttt{mongodump}/\texttt{mongorestore} against \path{MONGO_URI} (including MongoDB Atlas SRV clusters) or running Docker MongoDB containers (\path{ecomut-prod-mongo} / \path{ecommerce-mongo}). Combined with scheduled daily snapshots and 7-day rolling rotation, the platform enforces \textbf{RPO \textless\ 24 hours} and \textbf{RTO \textless\ 30 minutes}, while \path{.gitignore} excludes \path{backups/} from Git version control.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Cross-Platform Database Backup and Disaster Recovery Scripts}
+\label{tab:t6a_backup_scripts}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Script Path} & \textbf{Platform} & \textbf{Operational Behavior} \\
+\hline
+{\scriptsize\path{scripts/backup-db.sh}}\newline{\scriptsize\path{scripts/backup-db.ps1}} & Linux/Cron \& Windows PS & Executes gzip \path{mongodump --archive}, verifies snapshot size, and prunes archives older than \path{RETENTION_DAYS} (default~7). \\
+\hline
+{\scriptsize\path{scripts/backup-db.js}} & Cross-Platform (\texttt{npm run backup}) & Node.js automation wrapper respecting \path{process.env.MONGO_URI} and writing DR snapshot metadata under \path{backups/}. \\
+\hline
+{\scriptsize\path{scripts/restore-db.sh}}\newline{\scriptsize\path{scripts/restore-db.ps1}} & Linux/macOS \& Windows PS & Validates target \path{.gz} archive and executes \path{mongorestore --gzip --drop} across all six domain collections. \\
+\hline
+\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------------
+\section{DevSecOps and Production Security Hardening}
+\label{sec:t6a_security}
+
+Table~\ref{tab:t6a_security} summarizes the defense-in-depth controls verified across application code, containers, CI/CD, and cloud configuration.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Track 6a DevSecOps and Security Hardening Matrix}
+\label{tab:t6a_security}
+\renewcommand{\arraystretch}{1.22}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Security Layer} & \textbf{Mechanism} & \textbf{Verification / Evidence} \\
+\hline
+Auth \& Hashing & JWT HS256 (7-day TTL) + \texttt{bcryptjs} (12 rounds) & Verified by Tests N1, F5 and Sprint~1 \path{authService.test.js}. \\
+\hline
+Role-Based Access Control & Server \path{requireRole('SELLER_ADMIN')} + Admin login role check & Verified by Test F3 (HTTP~403 \texttt{FORBIDDEN}) and Sprint~2 \path{AdminApp.tsx} guard. \\
+\hline
+Monetary \& Stock Safety & BSON \texttt{Decimal128}, atomic \texttt{\$gte} reserve, soft-archive delete & Verified by Tests N3, N4, N6, E1, E6, F1, F2 and 18 DB integration tests. \\
+\hline
+Secrets \& Repo Hygiene & \path{.env}, \path{.env.local}, and \path{backups/} excluded via \path{.gitignore} & Zero credentials or database archives committed to GitHub; secrets injected via cloud env vars. \\
+\hline
+Container Hardening & Multi-stage builds, \texttt{npm ci --omit=dev}, isolated \path{ecomut-internal-net}, CPU/RAM limits & MongoDB port~27017 unexposed on host in \path{docker-compose.prod.yml}; validated in CI \texttt{docker-build}. \\
+\hline
+\end{tabularx}
+\end{table}
