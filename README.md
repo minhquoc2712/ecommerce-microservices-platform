@@ -80,6 +80,7 @@ npm run dev
 Make sure **Docker Desktop** is running, then from the repository root run:
 
 ```bash
+cp .env.example .env   # first time only: sets JWT_SECRET for the containers
 docker compose up --build -d
 ```
 
@@ -92,6 +93,15 @@ To stop the containers:
 ```bash
 docker compose down
 ```
+
+---
+
+## Deployment & Operations
+
+- **Containers:** `docker-compose.yml` runs the full stack locally; `docker-compose.prod.yml` runs the hardened production stack with CPU/RAM quotas, isolated network, healthchecks, and JSON log rotation.
+- **CI/CD & Cloud:** a push to `main` runs CI (`.github/workflows/ci.yml`: frontend lint/tsc/build, 68 backend/integration/security/ops tests, and Docker Compose build validation). Cloud Blueprint (`render.yaml`) supports Render PaaS + MongoDB Atlas.
+- **Configuration:** copy `.env.example` to `.env`. `JWT_SECRET` is required for production Docker deployments.
+- **Full guides:** operational deployment, health checks, rollback, and disaster recovery are documented in [`runbook.md`](runbook.md) and [`docs/DEPLOYMENT-RUN-GUIDE.md`](docs/DEPLOYMENT-RUN-GUIDE.md).
 
 ---
 
@@ -123,7 +133,7 @@ All demo accounts are automatically seeded on startup with password **`Password1
 
 ---
 
-## Automated Testing & Quality Gates (56 Automated Tests)
+## Automated Testing & Quality Gates (68 Automated Tests)
 
 Run the fast deterministic backend unit & Sprint 2 system-scenario suite (**38 tests: 20 domain unit + 18 Normal/Edge/Failure/Ops system scenarios**) from the repository root:
 
@@ -131,21 +141,25 @@ Run the fast deterministic backend unit & Sprint 2 system-scenario suite (**38 t
 npm test
 ```
 
-Or run individual checks matching the GitHub Actions CI pipeline (`.github/workflows/ci.yml`):
+Or run the entire 68-test verification suite (`npm run test:all`) or individual checks matching the GitHub Actions CI pipeline (`.github/workflows/ci.yml`):
 
 ```bash
 # 1. Backend Domain Unit & System Scenario Suite (38 tests: 20 Sprint 1 unit + 18 Sprint 2 N1-N6, E1-E6, F1-F5, O1)
 npm run test:unit
 
-# 2. Admin & Persistence HTTP Integration Tests (18 tests against live MongoDB: Duplicate SKU rollback, Safe Delete vs Soft-Archive, Concurrent stock race guard, Single-shot cancel restock)
+# 2. Admin & Persistence HTTP Integration Tests (18 tests against live MongoDB)
 npm run test:integration
 
-# 3. Frontend ESLint + TypeScript Strict Check + Production Vite Bundle
+# 3. Security RBAC Tests (7 tests across all Admin & Auth routes) and Ops Tests (5 tests: /health, error handling)
+npm run test:security
+npm run test:ops
+
+# 4. Frontend ESLint + TypeScript Strict Check + Production Vite Bundle
 npm run lint
 npm run typecheck
 npm run build
 
-# 4. Track 6a DevOps Database Backup Snapshot & Production Stack
+# 5. Track 6a DevOps Database Backup Snapshot & Production Stack
 npm run backup
 npm run docker:prod
 ```
