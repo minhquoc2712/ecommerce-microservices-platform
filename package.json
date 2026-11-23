@@ -12,8 +12,10 @@
     "build": "npm --prefix frontend run build",
     "lint": "npm --prefix frontend run lint",
     "typecheck": "npm --prefix frontend run typecheck",
-    "test": "node --test \"backend/tests/unit/**/*.test.js\" && node --test \"tests/unit/**/*.test.js\"",
+    "test": "node --test \"backend/tests/unit/**/*.test.js\" && node --test \"tests/unit/**/*.test.js\" && node --test \"tests/security/**/*.test.js\" && node --test \"tests/ops/**/*.test.js\"",
     "test:unit": "node --test \"backend/tests/unit/**/*.test.js\"",
-    "test:integration": "node --test \"tests/unit/**/*.test.js\""
+    "test:integration": "node --test \"tests/unit/**/*.test.js\"",
+    "test:security": "node --test \"tests/security/**/*.test.js\"",
+    "test:ops": "node --test \"tests/ops/**/*.test.js\""
   }
 }
