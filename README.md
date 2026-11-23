@@ -80,6 +80,7 @@ npm run dev
 Make sure **Docker Desktop** is running, then from the repository root run:
 
 ```bash
+cp .env.example .env   # first time only: sets JWT_SECRET for the containers
 docker compose up --build -d
 ```
 
@@ -92,6 +93,15 @@ To stop the containers:
 ```bash
 docker compose down
 ```
+
+---
+
+## Deployment & Operations
+
+- **Containers:** `docker-compose.yml` runs the full stack locally. `docker-compose.prod.yml` runs the same stack from ready-made images on a server.
+- **CI/CD:** a push to `main` runs CI (`.github/workflows/ci.yml`). When CI passes, CD (`.github/workflows/cd.yml`) builds the images, pushes them to GitHub Container Registry, deploys them to the server and checks `/health`.
+- **Configuration:** copy `.env.example` to `.env`. `JWT_SECRET` is required for Docker.
+- **Full guide:** server setup, GitHub secrets, health checks, rollback and common problems are in [`runbook.md`](runbook.md).
 
 ---
 
@@ -140,7 +150,11 @@ npm run test:unit
 # 2. Admin & Persistence HTTP Integration Tests (18 tests: Duplicate SKU rollback, Safe Delete vs Soft-Archive, Concurrent parallel stock race guard, Single-shot cancel restock)
 npm run test:integration
 
-# 3. Frontend ESLint + TypeScript Strict Check + Production Vite Bundle
+# 3. Security tests (Customer cannot use Admin APIs) and ops tests (/health, error handling)
+npm run test:security
+npm run test:ops
+
+# 4. Frontend ESLint + TypeScript Strict Check + Production Vite Bundle
 npm run lint
 npm run typecheck
 npm run build
