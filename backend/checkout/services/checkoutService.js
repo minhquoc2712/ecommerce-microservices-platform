@@ -171,6 +171,14 @@ async function checkout(userId, { items, shippingAddress, paymentMethod, payment
         address: shippingAddress.address.trim(),
       },
       items: orderItems,
+      statusHistory: [
+        {
+          status: ORDER_STATUS.PENDING,
+          at: new Date(),
+          actorRole: 'CUSTOMER',
+          note: paymentMethod === 'COD' ? 'Order placed (Cash on Delivery)' : 'Order placed',
+        },
+      ],
     });
   } catch (err) {
     await inventoryService.restoreStock(normalizedItems);
@@ -196,7 +204,15 @@ async function checkout(userId, { items, shippingAddress, paymentMethod, payment
           order._id,
           ORDER_STATUS.PENDING,
           ORDER_STATUS.CANCELLED,
-          { cancelReason: 'Payment failed' }
+          { cancelReason: 'Payment failed' },
+          {
+            historyEntry: {
+              status: ORDER_STATUS.CANCELLED,
+              at: new Date(),
+              actorRole: 'SYSTEM',
+              note: 'Payment failed',
+            },
+          }
         );
         await inventoryService.restoreStock(normalizedItems);
         const err = new Error('Mock payment was declined');
@@ -210,7 +226,15 @@ async function checkout(userId, { items, shippingAddress, paymentMethod, payment
         order._id,
         ORDER_STATUS.PENDING,
         ORDER_STATUS.CANCELLED,
-        { cancelReason: 'Payment processing failed' }
+        { cancelReason: 'Payment processing failed' },
+        {
+          historyEntry: {
+            status: ORDER_STATUS.CANCELLED,
+            at: new Date(),
+            actorRole: 'SYSTEM',
+            note: 'Payment processing failed',
+          },
+        }
       );
       await inventoryService.restoreStock(normalizedItems);
       throw err;

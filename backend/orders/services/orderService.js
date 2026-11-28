@@ -32,6 +32,60 @@ function _formatOrderSummary(order) {
   };
 }
 
+function _formatShipment(shipment) {
+  if (!shipment) return null;
+  const hasInfo = Boolean(
+    shipment.carrier || shipment.trackingCode || shipment.note || shipment.shippedAt || shipment.deliveredAt
+  );
+  if (!hasInfo) return null;
+  return {
+    carrier: shipment.carrier || null,
+    trackingCode: shipment.trackingCode || null,
+    note: shipment.note || null,
+    shippedAt: shipment.shippedAt ? new Date(shipment.shippedAt).toISOString() : null,
+    deliveredAt: shipment.deliveredAt ? new Date(shipment.deliveredAt).toISOString() : null,
+  };
+}
+
+function _formatStatusHistory(order) {
+  const createdIso = order.createdAt ? new Date(order.createdAt).toISOString() : new Date().toISOString();
+  const updatedIso = order.updatedAt ? new Date(order.updatedAt).toISOString() : createdIso;
+  const raw = Array.isArray(order.statusHistory) ? order.statusHistory : [];
+
+  const entries = raw.map((entry) => ({
+    status: entry.status,
+    at: entry.at ? new Date(entry.at).toISOString() : createdIso,
+    actorRole: entry.actorRole || 'SYSTEM',
+    note: entry.note || null,
+  }));
+
+  if (entries.length === 0) {
+    entries.push({
+      status: ORDER_STATUS.PENDING,
+      at: createdIso,
+      actorRole: 'CUSTOMER',
+      note: order.paymentMethod === 'COD' ? 'Order placed (Cash on Delivery)' : 'Order placed',
+    });
+    if (order.status && order.status !== ORDER_STATUS.PENDING) {
+      entries.push({
+        status: order.status,
+        at: updatedIso,
+        actorRole: order.status === ORDER_STATUS.CANCELLED ? 'CUSTOMER' : 'SELLER_ADMIN',
+        note: order.status === ORDER_STATUS.CANCELLED ? order.cancelReason || 'Order cancelled' : null,
+      });
+    }
+  } else if (entries[0].status !== ORDER_STATUS.PENDING) {
+    entries.unshift({
+      status: ORDER_STATUS.PENDING,
+      at: createdIso,
+      actorRole: 'CUSTOMER',
+      note: order.paymentMethod === 'COD' ? 'Order placed (Cash on Delivery)' : 'Order placed',
+    });
+  }
+
+  return entries;
+}
+
 function _formatOrderDetail(order) {
   const summary = _formatOrderSummary(order);
   const items = (order.items || []).map((item) => {
@@ -57,6 +111,8 @@ function _formatOrderDetail(order) {
     paymentMethod: order.paymentMethod || 'MOCK_GATEWAY',
     items,
     cancelReason: order.cancelReason || null,
+    shipment: _formatShipment(order.shipment),
+    statusHistory: _formatStatusHistory(order),
     updatedAt: order.updatedAt ? new Date(order.updatedAt).toISOString() : summary.createdAt,
   };
 }
@@ -124,11 +180,20 @@ async function cancelOrder(orderId, { userId = null, role = 'CUSTOMER', reason =
   }
 
   // Guarded update ensures atomic state transition
+  const cancelReason = reason || (role === 'SELLER_ADMIN' ? 'Cancelled by Seller/Admin' : 'Cancelled by customer');
   const updated = await orderRepository.updateStatusGuarded(
     orderId,
     ORDER_STATUS.PENDING,
     ORDER_STATUS.CANCELLED,
-    { cancelReason: reason || (role === 'SELLER_ADMIN' ? 'Cancelled by Seller/Admin' : 'Cancelled by customer') }
+    { cancelReason },
+    {
+      historyEntry: {
+        status: ORDER_STATUS.CANCELLED,
+        at: new Date(),
+        actorRole: role === 'SELLER_ADMIN' ? 'SELLER_ADMIN' : 'CUSTOMER',
+        note: cancelReason,
+      },
+    }
   );
 
   if (!updated) {

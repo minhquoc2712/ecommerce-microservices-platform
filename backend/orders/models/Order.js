@@ -66,6 +66,60 @@ const deliveryInfoSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const shipmentSchema = new mongoose.Schema(
+  {
+    carrier: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    trackingCode: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    note: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+    shippedAt: {
+      type: Date,
+      default: null,
+    },
+    deliveredAt: {
+      type: Date,
+      default: null,
+    },
+  },
+  { _id: false }
+);
+
+const statusHistoryEntrySchema = new mongoose.Schema(
+  {
+    status: {
+      type: String,
+      enum: Object.values(ORDER_STATUS),
+      required: true,
+    },
+    at: {
+      type: Date,
+      default: Date.now,
+    },
+    actorRole: {
+      type: String,
+      enum: ['CUSTOMER', 'SELLER_ADMIN', 'SYSTEM'],
+      default: 'SYSTEM',
+    },
+    note: {
+      type: String,
+      trim: true,
+      default: null,
+    },
+  },
+  { _id: false }
+);
+
 const orderSchema = new mongoose.Schema(
   {
     userId: {
@@ -100,6 +154,14 @@ const orderSchema = new mongoose.Schema(
     cancelReason: {
       type: String,
       default: null,
+    },
+    shipment: {
+      type: shipmentSchema,
+      default: null,
+    },
+    statusHistory: {
+      type: [statusHistoryEntrySchema],
+      default: [],
     },
     createdAt: {
       type: Date,

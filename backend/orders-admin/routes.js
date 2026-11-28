@@ -74,13 +74,72 @@ function formatOrderSummary(order, paymentStatus) {
     id: String(order._id),
     userId: String(order.userId),
     status: order.status,
+    paymentMethod: order.paymentMethod || "MOCK_GATEWAY",
     paymentStatus: paymentStatus,
     totalAmount: convertDecimalToMoney(order.totalAmount),
     createdAt: order.createdAt,
   };
 }
 
-// Full JSON of an order (used for the detail page): adds the delivery address and the list of items.
+function formatShipment(shipment) {
+  if (!shipment) {
+    return null;
+  }
+  const hasInfo = Boolean(
+    shipment.carrier || shipment.trackingCode || shipment.note || shipment.shippedAt || shipment.deliveredAt
+  );
+  if (!hasInfo) {
+    return null;
+  }
+  return {
+    carrier: shipment.carrier || null,
+    trackingCode: shipment.trackingCode || null,
+    note: shipment.note || null,
+    shippedAt: shipment.shippedAt || null,
+    deliveredAt: shipment.deliveredAt || null,
+  };
+}
+
+function formatStatusHistory(order) {
+  const createdAt = order.createdAt || new Date();
+  const updatedAt = order.updatedAt || createdAt;
+  const raw = Array.isArray(order.statusHistory) ? order.statusHistory : [];
+
+  const entries = raw.map((entry) => ({
+    status: entry.status,
+    at: entry.at || createdAt,
+    actorRole: entry.actorRole || "SYSTEM",
+    note: entry.note || null,
+  }));
+
+  if (entries.length === 0) {
+    entries.push({
+      status: "PENDING",
+      at: createdAt,
+      actorRole: "CUSTOMER",
+      note: order.paymentMethod === "COD" ? "Order placed (Cash on Delivery)" : "Order placed",
+    });
+    if (order.status && order.status !== "PENDING") {
+      entries.push({
+        status: order.status,
+        at: updatedAt,
+        actorRole: order.status === "CANCELLED" ? "CUSTOMER" : "SELLER_ADMIN",
+        note: order.status === "CANCELLED" ? order.cancelReason || "Order cancelled" : null,
+      });
+    }
+  } else if (entries[0].status !== "PENDING") {
+    entries.unshift({
+      status: "PENDING",
+      at: createdAt,
+      actorRole: "CUSTOMER",
+      note: order.paymentMethod === "COD" ? "Order placed (Cash on Delivery)" : "Order placed",
+    });
+  }
+
+  return entries;
+}
+
+// Full JSON of an order (used for the detail page): adds the delivery address, shipment, timeline and items.
 function formatOrderDetail(order, paymentStatus) {
   const result = formatOrderSummary(order, paymentStatus);
 
@@ -109,6 +168,8 @@ function formatOrderDetail(order, paymentStatus) {
   }
 
   result.cancelReason = order.cancelReason || null;
+  result.shipment = formatShipment(order.shipment);
+  result.statusHistory = formatStatusHistory(order);
   result.updatedAt = order.updatedAt;
   return result;
 }
@@ -202,20 +263,52 @@ router.get("/admin/orders/:orderId", requireAdmin, async (request, response) => 
 /* ---------- Changing order status ---------- */
 
 // Change the order status:
-//   PENDING -> SHIPPED   (only when payment has succeeded)
-//   SHIPPED -> DELIVERED
+//   PENDING -> SHIPPED   (allowed when payment succeeded OR paymentMethod is COD; accepts optional carrier/trackingCode/note)
+//   SHIPPED -> DELIVERED (auto-records COD payment collection as SUCCESS)
 router.patch("/admin/orders/:orderId/status", requireAdmin, async (request, response) => {
   const orderId = request.params.orderId;
   checkId(orderId, "orderId");
 
-  let newStatus = undefined;
-  if (request.body) {
-    newStatus = request.body.status;
-  }
+  const body = request.body || {};
+  const newStatus = body.status;
+  const details = [];
+
   if (newStatus !== "SHIPPED" && newStatus !== "DELIVERED") {
-    throw createValidationError([
-      { field: "status", issue: "must be SHIPPED or DELIVERED (use /cancel to cancel)" },
-    ]);
+    details.push({
+      field: "status",
+      issue: "must be SHIPPED or DELIVERED (use /cancel to cancel)",
+    });
+  }
+
+  let carrier = null;
+  if (body.carrier !== undefined && body.carrier !== null) {
+    if (typeof body.carrier !== "string" || body.carrier.trim().length > 100) {
+      details.push({ field: "carrier", issue: "must be a string up to 100 characters" });
+    } else {
+      carrier = body.carrier.trim() || null;
+    }
+  }
+
+  let trackingCode = null;
+  if (body.trackingCode !== undefined && body.trackingCode !== null) {
+    if (typeof body.trackingCode !== "string" || body.trackingCode.trim().length > 100) {
+      details.push({ field: "trackingCode", issue: "must be a string up to 100 characters" });
+    } else {
+      trackingCode = body.trackingCode.trim() || null;
+    }
+  }
+
+  let note = null;
+  if (body.note !== undefined && body.note !== null) {
+    if (typeof body.note !== "string" || body.note.trim().length > 255) {
+      details.push({ field: "note", issue: "must be a string up to 255 characters" });
+    } else {
+      note = body.note.trim() || null;
+    }
+  }
+
+  if (details.length > 0) {
+    throw createValidationError(details);
   }
 
   const found = await findOrderOrFail(orderId);
@@ -234,8 +327,8 @@ router.patch("/admin/orders/:orderId/status", requireAdmin, async (request, resp
     );
   }
 
-  // To ship, payment must have succeeded.
-  if (newStatus === "SHIPPED" && found.paymentStatus !== "SUCCESS") {
+  // Online orders require confirmed payment before dispatch; COD orders are paid upon delivery.
+  if (newStatus === "SHIPPED" && order.paymentMethod !== "COD" && found.paymentStatus !== "SUCCESS") {
     throw new ApiError(
       409,
       "PAYMENT_NOT_CONFIRMED",
@@ -243,11 +336,62 @@ router.patch("/admin/orders/:orderId/status", requireAdmin, async (request, resp
     );
   }
 
+  const now = new Date();
+  const setFields = { status: newStatus, updatedAt: now };
+  let historyNote = note;
+
+  if (newStatus === "SHIPPED") {
+    setFields.shipment = {
+      carrier: carrier,
+      trackingCode: trackingCode,
+      note: note,
+      shippedAt: now,
+      deliveredAt: null,
+    };
+    if (!historyNote) {
+      if (carrier && trackingCode) {
+        historyNote = "Handed over to " + carrier + " (" + trackingCode + ")";
+      } else if (carrier) {
+        historyNote = "Handed over to " + carrier;
+      } else {
+        historyNote = "Order shipped";
+      }
+    }
+  } else if (newStatus === "DELIVERED") {
+    if (order.shipment) {
+      setFields["shipment.deliveredAt"] = now;
+    } else {
+      setFields.shipment = {
+        carrier: null,
+        trackingCode: null,
+        note: null,
+        shippedAt: null,
+        deliveredAt: now,
+      };
+    }
+    if (!historyNote) {
+      historyNote =
+        order.paymentMethod === "COD"
+          ? "Delivered and COD payment collected"
+          : "Order delivered";
+    }
+  }
+
   // CONDITIONAL update: only change it if the order is still in the old status.
   // This way, if two admins click at the same time, only one succeeds.
   const updatedOrder = await Order.findOneAndUpdate(
     { _id: orderId, status: requiredCurrentStatus },
-    { $set: { status: newStatus, updatedAt: new Date() } },
+    {
+      $set: setFields,
+      $push: {
+        statusHistory: {
+          status: newStatus,
+          at: now,
+          actorRole: "SELLER_ADMIN",
+          note: historyNote,
+        },
+      },
+    },
     { returnDocument: "after" }
   );
   if (!updatedOrder) {
@@ -259,7 +403,26 @@ router.patch("/admin/orders/:orderId/status", requireAdmin, async (request, resp
     );
   }
 
-  response.json(formatOrderDetail(updatedOrder, found.paymentStatus));
+  let effectivePaymentStatus = found.paymentStatus;
+  if (newStatus === "DELIVERED" && updatedOrder.paymentMethod === "COD" && effectivePaymentStatus !== "SUCCESS") {
+    await PaymentTransaction.findOneAndUpdate(
+      { idempotencyKey: "cod-delivered:" + String(updatedOrder._id) },
+      {
+        $setOnInsert: {
+          orderId: updatedOrder._id,
+          idempotencyKey: "cod-delivered:" + String(updatedOrder._id),
+          amount: updatedOrder.totalAmount,
+          status: "SUCCESS",
+          paymentMethod: "COD",
+          createdAt: now,
+        },
+      },
+      { upsert: true }
+    );
+    effectivePaymentStatus = "SUCCESS";
+  }
+
+  response.json(formatOrderDetail(updatedOrder, effectivePaymentStatus));
 });
 
 /* ---------- Cancel order ---------- */
@@ -298,9 +461,19 @@ router.post("/admin/orders/:orderId/cancel", requireAdmin, async (request, respo
   if (reason) {
     reasonToSave = reason;
   }
+  const now = new Date();
+  const historyEntry = {
+    status: "CANCELLED",
+    at: now,
+    actorRole: "SELLER_ADMIN",
+    note: reasonToSave || "Cancelled by Seller/Admin",
+  };
   const cancelledOrder = await Order.findOneAndUpdate(
     { _id: orderId, status: "PENDING" },
-    { $set: { status: "CANCELLED", cancelReason: reasonToSave, updatedAt: new Date() } },
+    {
+      $set: { status: "CANCELLED", cancelReason: reasonToSave, updatedAt: now },
+      $push: { statusHistory: historyEntry },
+    },
     { returnDocument: "after" }
   );
   if (!cancelledOrder) {
@@ -321,7 +494,13 @@ router.post("/admin/orders/:orderId/cancel", requireAdmin, async (request, respo
     await Variant.bulkWrite(stockUpdates);
   } catch (error) {
     // Putting the stock back failed: return the order to PENDING, then report the error.
-    await Order.updateOne({ _id: orderId }, { $set: { status: "PENDING", cancelReason: null, updatedAt: new Date() } });
+    await Order.updateOne(
+      { _id: orderId },
+      {
+        $set: { status: "PENDING", cancelReason: null, updatedAt: new Date() },
+        $pull: { statusHistory: { status: "CANCELLED", at: now } },
+      }
+    );
     throw error;
   }
 
