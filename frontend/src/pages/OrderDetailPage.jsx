@@ -4,6 +4,18 @@ import { cancelOrder, getOrder } from '../api/shop';
 import StatusPill from '../components/StatusPill';
 import { amountOf, dateText, money, shortOrderCode } from '../lib/format';
 
+const PROGRESS_STEPS = [
+  { key: 'PENDING', label: 'Order Placed', desc: 'Waiting for dispatch' },
+  { key: 'SHIPPED', label: 'Shipped', desc: 'Handed over to carrier' },
+  { key: 'DELIVERED', label: 'Delivered', desc: 'Completed' },
+];
+
+function stepIndexFor(status) {
+  if (status === 'DELIVERED') return 2;
+  if (status === 'SHIPPED') return 1;
+  return 0;
+}
+
 export default function OrderDetailPage() {
   const { id } = useParams();
   const [order, setOrder] = useState(null);
@@ -60,6 +72,10 @@ export default function OrderDetailPage() {
   }
 
   const d = order.deliveryInfo ?? order.delivery ?? {};
+  const shipment = order.shipment ?? null;
+  const history = Array.isArray(order.statusHistory) ? order.statusHistory : [];
+  const currentStep = stepIndexFor(order.status);
+  const isCancelled = order.status === 'CANCELLED';
   const totalQty = (order.items ?? []).reduce((s, i) => s + Number(i.quantity ?? 1), 0);
   const paymentLabel =
     order.paymentMethod === 'COD' ? 'Cash on Delivery (COD)' : 'Online payment (Mock payment)';
@@ -86,23 +102,70 @@ export default function OrderDetailPage() {
       <div className="mt-5 grid gap-6 lg:grid-cols-[1fr_380px]">
         {/* Left Status + Delivery Cards */}
         <div className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
-            <div>
-              <h1 className="text-xl font-bold text-slate-950">Order ID: {shortOrderCode(order)}</h1>
-              <div className="mt-2.5 flex items-center gap-2 text-sm text-slate-700">
-                <span>Status:</span>
-                <StatusPill status={order.status} />
+          <div className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <h1 className="text-xl font-bold text-slate-950">Order ID: {shortOrderCode(order)}</h1>
+                <div className="mt-2.5 flex items-center gap-2 text-sm text-slate-700">
+                  <span>Status:</span>
+                  <StatusPill status={order.status} />
+                </div>
               </div>
+
+              {order.status === 'PENDING' && !confirming && (
+                <button
+                  type="button"
+                  onClick={() => setConfirming(true)}
+                  className="cursor-pointer rounded-xl border border-[#5532f0]/45 px-4 py-2 text-sm font-semibold text-[#281b78] transition hover:border-rose-400 hover:bg-rose-50 hover:text-rose-700"
+                >
+                  Cancel order
+                </button>
+              )}
             </div>
 
-            {order.status === 'PENDING' && !confirming && (
-              <button
-                type="button"
-                onClick={() => setConfirming(true)}
-                className="cursor-pointer rounded-xl border border-[#5532f0]/45 px-4 py-2 text-sm font-semibold text-[#281b78] transition hover:border-rose-400 hover:bg-rose-50 hover:text-rose-700"
-              >
-                Cancel order
-              </button>
+            {/* Order Fulfillment Stepper */}
+            {!isCancelled ? (
+              <ol className="mt-6 grid grid-cols-3 gap-2 border-t border-slate-100 pt-5">
+                {PROGRESS_STEPS.map((step, idx) => {
+                  const completed = idx <= currentStep;
+                  const active = idx === currentStep;
+                  return (
+                    <li key={step.key} className="flex flex-col items-start">
+                      <div className="flex w-full items-center gap-2">
+                        <span
+                          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                            completed
+                              ? 'bg-[#5532f0] text-white'
+                              : 'bg-slate-100 text-slate-400 ring-1 ring-slate-200'
+                          }`}
+                        >
+                          {idx < currentStep || (idx === 2 && order.status === 'DELIVERED') ? '✓' : idx + 1}
+                        </span>
+                        {idx < PROGRESS_STEPS.length - 1 && (
+                          <div
+                            className={`h-0.5 flex-1 rounded-full ${
+                              idx < currentStep ? 'bg-[#5532f0]' : 'bg-slate-200'
+                            }`}
+                          />
+                        )}
+                      </div>
+                      <p
+                        className={`mt-2 text-xs font-bold ${
+                          active || completed ? 'text-slate-950' : 'text-slate-400'
+                        }`}
+                      >
+                        {step.label}
+                      </p>
+                      <p className="text-[11px] text-slate-500">{step.desc}</p>
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : (
+              <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-3 text-xs text-rose-700">
+                <p className="font-semibold">This order was cancelled.</p>
+                {order.cancelReason && <p className="mt-0.5">Reason: {order.cancelReason}</p>}
+              </div>
             )}
           </div>
 
@@ -137,6 +200,43 @@ export default function OrderDetailPage() {
             </div>
           )}
 
+          {shipment && (
+            <div className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
+              <h2 className="text-base font-bold text-slate-950">Shipping &amp; Tracking</h2>
+              <div className="mt-3 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
+                <p>
+                  <span className="font-medium text-slate-900">Carrier:</span>{' '}
+                  {shipment.carrier || 'Standard Carrier'}
+                </p>
+                <p>
+                  <span className="font-medium text-slate-900">Tracking Code:</span>{' '}
+                  {shipment.trackingCode ? (
+                    <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-semibold text-[#281b78]">
+                      {shipment.trackingCode}
+                    </span>
+                  ) : (
+                    '—'
+                  )}
+                </p>
+                {shipment.shippedAt && (
+                  <p className="text-xs text-slate-600">
+                    <span className="font-medium text-slate-800">Dispatched:</span> {dateText(shipment.shippedAt)}
+                  </p>
+                )}
+                {shipment.deliveredAt && (
+                  <p className="text-xs text-emerald-700">
+                    <span className="font-medium">Delivered:</span> {dateText(shipment.deliveredAt)}
+                  </p>
+                )}
+              </div>
+              {shipment.note && (
+                <p className="mt-3 rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                  Carrier note: {shipment.note}
+                </p>
+              )}
+            </div>
+          )}
+
           <div className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
             <h2 className="text-base font-bold text-slate-950">Delivery Information</h2>
             <div className="mt-3 space-y-1.5 text-sm text-slate-700">
@@ -154,12 +254,25 @@ export default function OrderDetailPage() {
               </p>
               <p className="pt-1 text-xs text-slate-500">Placed on {dateText(order.createdAt)}</p>
             </div>
-            {order.cancelReason && (
-              <p className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
-                Cancel reason: {order.cancelReason}
-              </p>
-            )}
           </div>
+
+          {history.length > 0 && (
+            <div className="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
+              <h2 className="text-base font-bold text-slate-950">Order Timeline</h2>
+              <ol className="mt-4 space-y-3 border-l-2 border-slate-200 pl-4">
+                {history.map((entry, idx) => (
+                  <li key={idx} className="relative">
+                    <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-[#5532f0] ring-4 ring-white" />
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusPill status={entry.status} />
+                      <span className="text-xs text-slate-500">{dateText(entry.at)}</span>
+                    </div>
+                    {entry.note && <p className="mt-1 text-xs text-slate-700">{entry.note}</p>}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
         </div>
 
         {/* Right Order Summary Card with Product Thumbnails */}

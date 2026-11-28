@@ -43,7 +43,7 @@ async function countAll(filter = {}) {
 /**
  * Guarded status update to prevent race conditions (e.g. only update if status matches expected)
  */
-async function updateStatusGuarded(orderId, expectedStatus, newStatus, extra = {}) {
+async function updateStatusGuarded(orderId, expectedStatus, newStatus, extra = {}, options = {}) {
   const query = { _id: orderId };
   if (expectedStatus) {
     query.status = Array.isArray(expectedStatus) ? { $in: expectedStatus } : expectedStatus;
@@ -56,6 +56,10 @@ async function updateStatusGuarded(orderId, expectedStatus, newStatus, extra = {
       ...extra,
     },
   };
+
+  if (options && options.historyEntry) {
+    update.$push = { statusHistory: options.historyEntry };
+  }
 
   return Order.findOneAndUpdate(query, update, { new: true }).lean();
 }

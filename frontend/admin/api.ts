@@ -20,6 +20,7 @@ import type {
   Product,
   ProductChanges,
   ProductSummary,
+  ShipOrderPayload,
   StockChange,
   Variant,
   VariantChanges,
@@ -104,7 +105,7 @@ export interface Api {
 
   listOrders(search?: OrderSearch): Promise<PagedResult<OrderSummary>>
   getOrder(orderId: string): Promise<OrderDetail>
-  shipOrder(orderId: string): Promise<OrderDetail>
+  shipOrder(orderId: string, details?: ShipOrderPayload): Promise<OrderDetail>
   markOrderDelivered(orderId: string): Promise<OrderDetail>
   cancelOrder(orderId: string, reason: string): Promise<OrderDetail>
 }
@@ -189,7 +190,19 @@ const realApi: Api = {
 
   listOrders: (search) => sendRequest('GET', '/admin/orders' + buildQueryString({ ...search })),
   getOrder: (orderId) => sendRequest('GET', '/admin/orders/' + orderId),
-  shipOrder: (orderId) => sendRequest('PATCH', '/admin/orders/' + orderId + '/status', { status: 'SHIPPED' }),
+  shipOrder: (orderId, details) => {
+    const body: Record<string, string> = { status: 'SHIPPED' }
+    if (details?.carrier && details.carrier.trim() !== '') {
+      body.carrier = details.carrier.trim()
+    }
+    if (details?.trackingCode && details.trackingCode.trim() !== '') {
+      body.trackingCode = details.trackingCode.trim()
+    }
+    if (details?.note && details.note.trim() !== '') {
+      body.note = details.note.trim()
+    }
+    return sendRequest('PATCH', '/admin/orders/' + orderId + '/status', body)
+  },
   markOrderDelivered: (orderId) =>
     sendRequest('PATCH', '/admin/orders/' + orderId + '/status', { status: 'DELIVERED' }),
   cancelOrder: (orderId, reason) => {
@@ -243,28 +256,37 @@ let mockVariants: Variant[] = [
 
 const mockOrders: OrderDetail[] = [
   {
-    id: 'o1', userId: 'u1', status: 'PENDING', paymentStatus: 'SUCCESS', totalAmount: makeMoney(41.49),
+    id: 'o1', userId: 'u1', status: 'PENDING', paymentMethod: 'MOCK_GATEWAY', paymentStatus: 'SUCCESS', totalAmount: makeMoney(41.49),
     createdAt: '2026-10-28T09:12:00Z',
     deliveryInfo: { name: 'Nguyen Van A', phone: '0901234567', address: '12 Le Loi St, District 1, HCMC' },
     items: [
       { variantId: 'v1', productName: 'Classic Cotton T-Shirt', sku: 'TSHIRT-M-BLK', attributes: { size: 'M', color: 'Black' }, quantity: 1, unitPrice: makeMoney(19.99), lineTotal: makeMoney(19.99) },
       { variantId: 'v2', productName: 'Classic Cotton T-Shirt', sku: 'TSHIRT-L-WHT', attributes: { size: 'L', color: 'White' }, quantity: 1, unitPrice: makeMoney(21.5), lineTotal: makeMoney(21.5) },
     ],
+    shipment: null,
+    statusHistory: [{ status: 'PENDING', at: '2026-10-28T09:12:00Z', actorRole: 'CUSTOMER', note: 'Order placed' }],
   },
   {
-    id: 'o2', userId: 'u2', status: 'PENDING', paymentStatus: 'FAILED', totalAmount: makeMoney(15),
+    id: 'o2', userId: 'u2', status: 'PENDING', paymentMethod: 'MOCK_GATEWAY', paymentStatus: 'FAILED', totalAmount: makeMoney(15),
     createdAt: '2026-10-29T14:30:00Z',
     deliveryInfo: { name: 'Tran Thi B', phone: '0912345678', address: '5 Hai Ba Trung St, District 3, HCMC' },
     items: [
       { variantId: 'v3', productName: 'Wireless Mouse', sku: 'MOUSE-BLK', attributes: { color: 'Black' }, quantity: 1, unitPrice: makeMoney(15), lineTotal: makeMoney(15) },
     ],
+    shipment: null,
+    statusHistory: [{ status: 'PENDING', at: '2026-10-29T14:30:00Z', actorRole: 'CUSTOMER', note: 'Order placed' }],
   },
   {
-    id: 'o3', userId: 'u1', status: 'SHIPPED', paymentStatus: 'SUCCESS', totalAmount: makeMoney(30),
+    id: 'o3', userId: 'u1', status: 'SHIPPED', paymentMethod: 'COD', paymentStatus: 'PENDING', totalAmount: makeMoney(30),
     createdAt: '2026-10-27T08:00:00Z',
     deliveryInfo: { name: 'Nguyen Van A', phone: '0901234567', address: '12 Le Loi St, District 1, HCMC' },
     items: [
       { variantId: 'v3', productName: 'Wireless Mouse', sku: 'MOUSE-BLK', attributes: { color: 'Black' }, quantity: 2, unitPrice: makeMoney(15), lineTotal: makeMoney(30) },
+    ],
+    shipment: { carrier: 'GHN', trackingCode: 'GHN-884120', note: null, shippedAt: '2026-10-27T11:30:00Z', deliveredAt: null },
+    statusHistory: [
+      { status: 'PENDING', at: '2026-10-27T08:00:00Z', actorRole: 'CUSTOMER', note: 'Order placed (Cash on Delivery)' },
+      { status: 'SHIPPED', at: '2026-10-27T11:30:00Z', actorRole: 'SELLER_ADMIN', note: 'Handed over to GHN (GHN-884120)' },
     ],
   },
 ]
@@ -291,6 +313,7 @@ function toOrderSummary(order: OrderDetail): OrderSummary {
     id: order.id,
     userId: order.userId,
     status: order.status,
+    paymentMethod: order.paymentMethod,
     paymentStatus: order.paymentStatus,
     totalAmount: order.totalAmount,
     createdAt: order.createdAt,
@@ -492,7 +515,7 @@ const mockApi: Api = {
     return waitThenReturn(order)
   },
 
-  shipOrder: (orderId) => {
+  shipOrder: (orderId, details) => {
     const order = findMockOrder(orderId)
     if (!order) {
       return failWith('NOT_FOUND', 'Order not found.')
@@ -500,10 +523,24 @@ const mockApi: Api = {
     if (order.status !== 'PENDING') {
       return failWith('INVALID_STATUS_TRANSITION', 'Cannot change the order from ' + order.status + ' to SHIPPED.')
     }
-    if (order.paymentStatus !== 'SUCCESS') {
+    if (order.paymentMethod !== 'COD' && order.paymentStatus !== 'SUCCESS') {
       return failWith('PAYMENT_NOT_CONFIRMED', 'An order can only be shipped after payment succeeds.')
     }
+    const nowIso = new Date().toISOString()
+    const carrier = details?.carrier?.trim() || null
+    const trackingCode = details?.trackingCode?.trim() || null
+    const note = details?.note?.trim() || null
     order.status = 'SHIPPED'
+    order.shipment = { carrier, trackingCode, note, shippedAt: nowIso, deliveredAt: null }
+    order.statusHistory = [
+      ...(order.statusHistory || []),
+      {
+        status: 'SHIPPED',
+        at: nowIso,
+        actorRole: 'SELLER_ADMIN',
+        note: note || (carrier && trackingCode ? `Handed over to ${carrier} (${trackingCode})` : carrier ? `Handed over to ${carrier}` : 'Order shipped'),
+      },
+    ]
     return waitThenReturn(order)
   },
 
@@ -515,7 +552,24 @@ const mockApi: Api = {
     if (order.status !== 'SHIPPED') {
       return failWith('INVALID_STATUS_TRANSITION', 'Cannot change the order from ' + order.status + ' to DELIVERED.')
     }
+    const nowIso = new Date().toISOString()
     order.status = 'DELIVERED'
+    if (order.paymentMethod === 'COD') {
+      order.paymentStatus = 'SUCCESS'
+    }
+    order.shipment = {
+      ...(order.shipment || {}),
+      deliveredAt: nowIso,
+    }
+    order.statusHistory = [
+      ...(order.statusHistory || []),
+      {
+        status: 'DELIVERED',
+        at: nowIso,
+        actorRole: 'SELLER_ADMIN',
+        note: order.paymentMethod === 'COD' ? 'Delivered and COD payment collected' : 'Order delivered',
+      },
+    ]
     return waitThenReturn(order)
   },
 
@@ -527,8 +581,18 @@ const mockApi: Api = {
     if (order.status !== 'PENDING') {
       return failWith('ORDER_NOT_CANCELLABLE', 'Only PENDING orders can be cancelled.')
     }
+    const nowIso = new Date().toISOString()
     order.status = 'CANCELLED'
     order.cancelReason = reason || null
+    order.statusHistory = [
+      ...(order.statusHistory || []),
+      {
+        status: 'CANCELLED',
+        at: nowIso,
+        actorRole: 'SELLER_ADMIN',
+        note: reason || 'Cancelled by Seller/Admin',
+      },
+    ]
 
     // Put the stock of each item back.
     for (const item of order.items) {

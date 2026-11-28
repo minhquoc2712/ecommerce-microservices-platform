@@ -8,6 +8,7 @@ import { useFetch } from './useFetch'
 import type { Money, OrderDetail, OrderStatus, PaymentStatus, ShowMessage } from './types'
 
 const ALL_STATUSES: OrderStatus[] = ['PENDING', 'SHIPPED', 'DELIVERED', 'CANCELLED']
+const CARRIER_PRESETS = ['GHN', 'GHTK', 'Viettel Post', 'Ahamove (2h)', 'Self-delivery']
 
 // CSS class name (color) for each status (defined in admin.css).
 function getBadgeColor(status: OrderStatus | PaymentStatus | undefined): string {
@@ -19,12 +20,29 @@ function getBadgeColor(status: OrderStatus | PaymentStatus | undefined): string 
   return 'gray' // CANCELLED, or no information yet
 }
 
+function getPaymentBadge(paymentMethod?: string, paymentStatus?: PaymentStatus): { label: string; color: string } {
+  if (paymentMethod === 'COD') {
+    if (paymentStatus === 'SUCCESS') {
+      return { label: 'COD · Collected', color: 'green' }
+    }
+    return { label: 'COD · Pay on delivery', color: 'amber' }
+  }
+  const statusText = paymentStatus || '-'
+  return { label: `Online · ${statusText}`, color: getBadgeColor(paymentStatus) }
+}
+
 function formatMoney(money: Money): string {
   return '$' + money.amount.toFixed(2)
 }
 
 function formatDate(isoText: string): string {
   return new Date(isoText).toLocaleString('en-US')
+}
+
+function formatActorRole(role?: string): string {
+  if (role === 'SELLER_ADMIN') return 'Admin'
+  if (role === 'CUSTOMER') return 'Customer'
+  return 'System'
 }
 
 /* ---------- 1. Details of one order ---------- */
@@ -39,11 +57,17 @@ function OrderDetailCard(props: OrderDetailCardProps) {
   const orderId = props.orderId
   const { data: order, error, loading, reload } = useFetch(() => api.getOrder(orderId), [orderId])
 
+  const [showShipModal, setShowShipModal] = useState(false)
+  const [carrier, setCarrier] = useState('GHN')
+  const [trackingCode, setTrackingCode] = useState('')
+  const [shipNote, setShipNote] = useState('')
+  const [isSubmittingShip, setIsSubmittingShip] = useState(false)
+
   const [showCancelModal, setShowCancelModal] = useState(false)
   const [cancelReason, setCancelReason] = useState('')
   const [isSubmittingCancel, setIsSubmittingCancel] = useState(false)
 
-  // Run one action (ship, cancel...). On success reload the detail and the list.
+  // Run one action (deliver...). On success reload the detail and the list.
   async function runAction(action: () => Promise<OrderDetail>, successMessage: string) {
     try {
       await action()
@@ -55,12 +79,38 @@ function OrderDetailCard(props: OrderDetailCardProps) {
     }
   }
 
-  async function handleShip() {
-    await runAction(() => api.shipOrder(orderId), 'Order marked as SHIPPED')
+  function handleOpenShipModal() {
+    setCarrier('GHN')
+    setTrackingCode('')
+    setShipNote('')
+    setShowShipModal(true)
+  }
+
+  async function handleConfirmShip() {
+    setIsSubmittingShip(true)
+    try {
+      await api.shipOrder(orderId, {
+        carrier: carrier.trim(),
+        trackingCode: trackingCode.trim(),
+        note: shipNote.trim(),
+      })
+      props.showMessage('Order marked as SHIPPED', 'ok')
+      setShowShipModal(false)
+      reload()
+      props.onOrderChanged()
+    } catch (actionError) {
+      props.showMessage(getErrorMessage(actionError), 'err')
+    } finally {
+      setIsSubmittingShip(false)
+    }
   }
 
   async function handleMarkDelivered() {
-    await runAction(() => api.markOrderDelivered(orderId), 'Order marked as DELIVERED')
+    const msg =
+      order?.paymentMethod === 'COD'
+        ? 'Order marked as DELIVERED and COD payment recorded'
+        : 'Order marked as DELIVERED'
+    await runAction(() => api.markOrderDelivered(orderId), msg)
   }
 
   function handleOpenCancelModal() {
@@ -102,17 +152,14 @@ function OrderDetailCard(props: OrderDetailCardProps) {
     )
   }
 
-  // Shipping is only allowed when the order is PENDING and payment has succeeded.
-  const canShip = order.status === 'PENDING' && order.paymentStatus === 'SUCCESS'
+  // Shipping is allowed when PENDING and either COD or online payment succeeded.
+  const canShip = order.status === 'PENDING' && (order.paymentMethod === 'COD' || order.paymentStatus === 'SUCCESS')
   let shipButtonHint = ''
   if (!canShip) {
-    shipButtonHint = 'Can only ship after payment succeeds'
+    shipButtonHint = 'Online orders can only be shipped after payment succeeds'
   }
 
-  let paymentText = '-'
-  if (order.paymentStatus) {
-    paymentText = order.paymentStatus
-  }
+  const paymentBadge = getPaymentBadge(order.paymentMethod, order.paymentStatus)
 
   return (
     <div className="adm-card">
@@ -120,7 +167,7 @@ function OrderDetailCard(props: OrderDetailCardProps) {
 
       <p>
         <span className={'adm-badge ' + getBadgeColor(order.status)}>{order.status}</span>{' '}
-        <span className={'adm-badge ' + getBadgeColor(order.paymentStatus)}>Payment: {paymentText}</span>
+        <span className={'adm-badge ' + paymentBadge.color}>{paymentBadge.label}</span>
       </p>
       <p className="adm-muted">
         Customer: {order.userId} · Created {formatDate(order.createdAt)}
@@ -132,6 +179,35 @@ function OrderDetailCard(props: OrderDetailCardProps) {
         </p>
       )}
       {order.cancelReason && <p className="adm-err">Cancellation reason: {order.cancelReason}</p>}
+
+      {order.shipment && (
+        <div className="adm-info-box">
+          <div className="adm-info-title">3PL Shipment &amp; Tracking</div>
+          <div className="adm-info-grid">
+            <span>
+              <strong>Carrier:</strong> {order.shipment.carrier || '—'}
+            </span>
+            <span>
+              <strong>Tracking Code:</strong> {order.shipment.trackingCode || '—'}
+            </span>
+            {order.shipment.shippedAt && (
+              <span>
+                <strong>Shipped:</strong> {formatDate(order.shipment.shippedAt)}
+              </span>
+            )}
+            {order.shipment.deliveredAt && (
+              <span>
+                <strong>Delivered:</strong> {formatDate(order.shipment.deliveredAt)}
+              </span>
+            )}
+          </div>
+          {order.shipment.note && (
+            <p className="adm-muted" style={{ margin: '6px 0 0', fontSize: '12.5px' }}>
+              Note: {order.shipment.note}
+            </p>
+          )}
+        </div>
+      )}
 
       <table className="adm-table">
         <thead>
@@ -168,13 +244,13 @@ function OrderDetailCard(props: OrderDetailCardProps) {
 
       <div className="adm-row">
         {order.status === 'PENDING' && (
-          <button className="adm-btn primary" disabled={!canShip} title={shipButtonHint} onClick={handleShip}>
+          <button className="adm-btn primary" disabled={!canShip} title={shipButtonHint} onClick={handleOpenShipModal}>
             Ship order
           </button>
         )}
         {order.status === 'SHIPPED' && (
           <button className="adm-btn primary" onClick={handleMarkDelivered}>
-            Mark delivered
+            {order.paymentMethod === 'COD' ? 'Mark delivered & COD collected' : 'Mark delivered'}
           </button>
         )}
         {order.status === 'PENDING' && (
@@ -183,6 +259,120 @@ function OrderDetailCard(props: OrderDetailCardProps) {
           </button>
         )}
       </div>
+
+      {order.statusHistory && order.statusHistory.length > 0 && (
+        <div className="adm-timeline">
+          <div className="adm-info-title">Status Timeline</div>
+          <ul>
+            {order.statusHistory.map((entry, idx) => (
+              <li key={idx}>
+                <span className={'adm-badge ' + getBadgeColor(entry.status)}>{entry.status}</span>
+                <span className="adm-muted">{formatDate(entry.at)}</span>
+                <span className="adm-timeline-actor">{formatActorRole(entry.actorRole)}</span>
+                {entry.note && <span className="adm-timeline-note">— {entry.note}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Dispatch Modal: Hand over order to 3PL carrier (PENDING -> SHIPPED) */}
+      {showShipModal && (
+        <div className="adm-modal-backdrop" onClick={() => !isSubmittingShip && setShowShipModal(false)}>
+          <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="adm-modal-header">
+              <h3>Dispatch Order #{order.id.slice(-6).toUpperCase()}</h3>
+              <button
+                type="button"
+                className="adm-modal-close"
+                disabled={isSubmittingShip}
+                onClick={() => setShowShipModal(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="adm-modal-body">
+              <p style={{ margin: 0 }}>
+                Hand over this order to a shipping carrier and transition its status to <strong>SHIPPED</strong>.
+                {order.paymentMethod === 'COD' && ' Cash on Delivery will be collected upon delivery.'}
+              </p>
+
+              <div className="adm-form">
+                <div>
+                  <span style={{ display: 'block', fontWeight: 600, fontSize: '13px', marginBottom: '6px' }}>
+                    Carrier (3PL):
+                  </span>
+                  <div className="adm-chip-row">
+                    {CARRIER_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        className={'adm-chip' + (carrier === preset ? ' active' : '')}
+                        disabled={isSubmittingShip}
+                        onClick={() => setCarrier(preset)}
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <label>
+                  <span style={{ fontWeight: 600, fontSize: '13px' }}>Carrier name</span>
+                  <input
+                    type="text"
+                    value={carrier}
+                    onChange={(e) => setCarrier(e.target.value)}
+                    placeholder="e.g., GHN, GHTK, Viettel Post, Ahamove (2h)"
+                    disabled={isSubmittingShip}
+                  />
+                </label>
+
+                <label>
+                  <span style={{ fontWeight: 600, fontSize: '13px' }}>Tracking Code (optional)</span>
+                  <input
+                    type="text"
+                    value={trackingCode}
+                    onChange={(e) => setTrackingCode(e.target.value)}
+                    placeholder="e.g., GHN-884120"
+                    disabled={isSubmittingShip}
+                    autoFocus
+                  />
+                </label>
+
+                <label>
+                  <span style={{ fontWeight: 600, fontSize: '13px' }}>Dispatch Note (optional)</span>
+                  <input
+                    type="text"
+                    value={shipNote}
+                    onChange={(e) => setShipNote(e.target.value)}
+                    placeholder="e.g., Fragile gaming gear — allow external box inspection"
+                    disabled={isSubmittingShip}
+                  />
+                </label>
+              </div>
+            </div>
+            <div className="adm-modal-footer">
+              <button
+                type="button"
+                className="adm-btn"
+                disabled={isSubmittingShip}
+                onClick={() => setShowShipModal(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="adm-btn primary"
+                disabled={isSubmittingShip}
+                onClick={handleConfirmShip}
+              >
+                {isSubmittingShip ? 'Updating...' : 'Confirm Shipped'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Screen A6 Modal: Cancel Order & Concurrency Guard (UC9, UC11) */}
       {showCancelModal && (
@@ -357,10 +547,7 @@ export default function OrdersPage(props: OrdersPageProps) {
                   if (selectedOrderId === order.id) {
                     rowClass = 'clickable sel'
                   }
-                  let paymentText = '-'
-                  if (order.paymentStatus) {
-                    paymentText = order.paymentStatus
-                  }
+                  const rowPaymentBadge = getPaymentBadge(order.paymentMethod, order.paymentStatus)
 
                   return (
                     <tr key={order.id} className={rowClass} onClick={() => setSelectedOrderId(order.id)}>
@@ -370,7 +557,7 @@ export default function OrdersPage(props: OrdersPageProps) {
                         <span className={'adm-badge ' + getBadgeColor(order.status)}>{order.status}</span>
                       </td>
                       <td>
-                        <span className={'adm-badge ' + getBadgeColor(order.paymentStatus)}>{paymentText}</span>
+                        <span className={'adm-badge ' + rowPaymentBadge.color}>{rowPaymentBadge.label}</span>
                       </td>
                       <td>{formatMoney(order.totalAmount)}</td>
                       <td>{formatDate(order.createdAt)}</td>

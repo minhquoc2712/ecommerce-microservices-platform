@@ -10,6 +10,28 @@ export interface Money {
 // Order status and payment status
 export type OrderStatus = 'PENDING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED'
 export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED'
+export type PaymentMethod = 'COD' | 'MOCK_GATEWAY' | string
+
+export interface ShipmentInfo {
+  carrier?: string | null
+  trackingCode?: string | null
+  note?: string | null
+  shippedAt?: string | null
+  deliveredAt?: string | null
+}
+
+export interface StatusHistoryEntry {
+  status: OrderStatus
+  at: string
+  actorRole?: 'CUSTOMER' | 'SELLER_ADMIN' | 'SYSTEM' | string
+  note?: string | null
+}
+
+export interface ShipOrderPayload {
+  carrier?: string
+  trackingCode?: string
+  note?: string
+}
 
 // Attributes of a variant, for example { size: "M", color: "Black" }
 export type Attributes = Record<string, string>
@@ -110,6 +132,7 @@ export interface OrderSummary {
   id: string
   userId: string
   status: OrderStatus
+  paymentMethod?: PaymentMethod
   paymentStatus?: PaymentStatus
   totalAmount: Money
   createdAt: string
@@ -120,6 +143,8 @@ export interface OrderDetail extends OrderSummary {
   deliveryInfo?: { name: string; phone: string; address: string }
   items: OrderItem[]
   cancelReason?: string | null
+  shipment?: ShipmentInfo | null
+  statusHistory?: StatusHistoryEntry[]
 }
 
 /* ---------- Login ---------- */

@@ -122,6 +122,7 @@ async function createOrderInDatabase(options) {
   const order = await Order.create({
     userId: new mongoose.Types.ObjectId(),
     status: orderStatus,
+    paymentMethod: options.paymentMethod || "MOCK_GATEWAY",
     totalAmount: totalAmount,
     deliveryInfo: { name: "A", phone: "090", address: "HCM" },
     items: [
@@ -569,6 +570,56 @@ test("Shipping: payment must succeed, statuses follow PENDING -> SHIPPED -> DELI
   assert.equal(tryCancel.status, 400);
   const missingStatus = await sendRequest("PATCH", statusUrl, {});
   assert.equal(missingStatus.status, 400);
+});
+
+test("COD shipping: can ship without prior payment, saves carrier/tracking/timeline, and collects payment on DELIVERED", async () => {
+  const created = await sendRequest("POST", "/products", buildProductData());
+  const variantId = created.body.variants[0].id;
+
+  const codOrder = await createOrderInDatabase({
+    variantId: variantId,
+    paymentMethod: "COD",
+    paymentStatus: null,
+  });
+  const statusUrl = "/admin/orders/" + codOrder._id + "/status";
+
+  // Validation error when carrier is not a string
+  const badCarrier = await sendRequest("PATCH", statusUrl, { status: "SHIPPED", carrier: 12345 });
+  assert.equal(badCarrier.status, 400);
+
+  // COD order can be dispatched directly from PENDING -> SHIPPED with carrier metadata
+  const shipped = await sendRequest("PATCH", statusUrl, {
+    status: "SHIPPED",
+    carrier: "GHN",
+    trackingCode: "GHN-992211",
+    note: "Inspect outer box before payment",
+  });
+  assert.equal(shipped.status, 200);
+  assert.equal(shipped.body.status, "SHIPPED");
+  assert.equal(shipped.body.paymentMethod, "COD");
+  assert.equal(shipped.body.paymentStatus, "PENDING");
+  assert.equal(shipped.body.shipment.carrier, "GHN");
+  assert.equal(shipped.body.shipment.trackingCode, "GHN-992211");
+  assert.equal(shipped.body.shipment.note, "Inspect outer box before payment");
+  assert.ok(shipped.body.shipment.shippedAt);
+  assert.equal(shipped.body.statusHistory.length, 2);
+  assert.equal(shipped.body.statusHistory[0].status, "PENDING");
+  assert.equal(shipped.body.statusHistory[1].status, "SHIPPED");
+
+  // Marking DELIVERED automatically records COD payment collection as SUCCESS
+  const delivered = await sendRequest("PATCH", statusUrl, { status: "DELIVERED" });
+  assert.equal(delivered.status, 200);
+  assert.equal(delivered.body.status, "DELIVERED");
+  assert.equal(delivered.body.paymentStatus, "SUCCESS");
+  assert.ok(delivered.body.shipment.deliveredAt);
+  assert.equal(delivered.body.statusHistory.length, 3);
+  assert.equal(delivered.body.statusHistory[2].status, "DELIVERED");
+
+  // Re-fetching order detail confirms persisted SUCCESS payment status & timeline
+  const refetched = await sendRequest("GET", "/admin/orders/" + codOrder._id);
+  assert.equal(refetched.status, 200);
+  assert.equal(refetched.body.paymentStatus, "SUCCESS");
+  assert.equal(refetched.body.shipment.trackingCode, "GHN-992211");
 });
 
 test("Cancelling a PENDING order: restores stock and saves the reason; it cannot be cancelled twice, and a delivered order cannot be cancelled", async () => {

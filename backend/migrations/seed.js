@@ -192,6 +192,14 @@ async function populateDemoData({ reset = true } = {}) {
         quantity: 1,
       },
     ],
+    statusHistory: [
+      {
+        status: ORDER_STATUS.PENDING,
+        at: new Date(Date.now() - 2 * 60 * 60 * 1000),
+        actorRole: 'CUSTOMER',
+        note: 'Order placed',
+      },
+    ],
     createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
     updatedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
   });
@@ -226,6 +234,33 @@ async function populateDemoData({ reset = true } = {}) {
         quantity: 1,
       },
     ],
+    shipment: {
+      carrier: 'GHN',
+      trackingCode: 'GHN-884120',
+      note: 'Fragile esports headset — double bubble wrap',
+      shippedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
+      deliveredAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+    },
+    statusHistory: [
+      {
+        status: ORDER_STATUS.PENDING,
+        at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+        actorRole: 'CUSTOMER',
+        note: 'Order placed',
+      },
+      {
+        status: ORDER_STATUS.SHIPPED,
+        at: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
+        actorRole: 'SELLER_ADMIN',
+        note: 'Handed over to GHN (GHN-884120)',
+      },
+      {
+        status: ORDER_STATUS.DELIVERED,
+        at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+        actorRole: 'SELLER_ADMIN',
+        note: 'Order delivered',
+      },
+    ],
     createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
     updatedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
   });
@@ -258,6 +293,27 @@ async function populateDemoData({ reset = true } = {}) {
         attributes: chairEntry.variant.attributes,
         priceAtPurchase: dec(329.99),
         quantity: 1,
+      },
+    ],
+    shipment: {
+      carrier: 'Ahamove (2h)',
+      trackingCode: 'AHA-240915',
+      note: 'Bulky chair + laptop — call recipient 15 mins before arrival',
+      shippedAt: new Date(Date.now() - 12 * 60 * 60 * 1000),
+      deliveredAt: null,
+    },
+    statusHistory: [
+      {
+        status: ORDER_STATUS.PENDING,
+        at: new Date(Date.now() - 24 * 60 * 60 * 1000),
+        actorRole: 'CUSTOMER',
+        note: 'Order placed (Cash on Delivery)',
+      },
+      {
+        status: ORDER_STATUS.SHIPPED,
+        at: new Date(Date.now() - 12 * 60 * 60 * 1000),
+        actorRole: 'SELLER_ADMIN',
+        note: 'Handed over to Ahamove (2h) (AHA-240915)',
       },
     ],
     createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
