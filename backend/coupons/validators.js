@@ -91,7 +91,8 @@ function validateCouponCreate(body) {
 
   let codeText = '';
   if (typeof body.code === 'string') {
-    codeText = body.code.trim().toUpperCase();
+    const trimmedCode = body.code.trim();
+    codeText = trimmedCode.toUpperCase();
   }
   if (!CODE_PATTERN.test(codeText)) {
     details.push({ field: 'code', issue: 'must be 3-32 characters: letters, digits, "-" or "_"' });

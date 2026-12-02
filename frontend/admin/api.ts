@@ -604,7 +604,8 @@ const mockApi: Api = {
   },
 
   createCoupon(newCoupon) {
-    const code = newCoupon.code.trim().toUpperCase()
+    const trimmedCode = newCoupon.code.trim()
+    const code = trimmedCode.toUpperCase()
     if (findMockCouponIndexByCode(code) !== -1) {
       return failWith('DUPLICATE_COUPON_CODE', 'Coupon code already exists.')
     }
@@ -618,6 +619,7 @@ const mockApi: Api = {
       usageLimit = newCoupon.usageLimit
     }
 
+    const now = new Date()
     const coupon: Coupon = {
       id: makeNewId('c'),
       code: code,
@@ -629,7 +631,7 @@ const mockApi: Api = {
       usageLimit: usageLimit,
       usedCount: 0,
       isActive: true,
-      createdAt: new Date().toISOString(),
+      createdAt: now.toISOString(),
     }
     mockCoupons.unshift(coupon)
     return waitThenReturn(coupon)

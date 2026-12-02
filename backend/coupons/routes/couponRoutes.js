@@ -133,7 +133,8 @@ async function handleCreateCoupon(request, response) {
     }
     throw error;
   }
-  response.status(201).json(formatCoupon(createdCoupon));
+  response.status(201);
+  response.json(formatCoupon(createdCoupon));
 }
 
 async function handleUpdateCoupon(request, response) {
@@ -172,7 +173,8 @@ async function handleDeleteCoupon(request, response) {
   if (!deletedCoupon) {
     throw createNotFoundError();
   }
-  response.status(204).send();
+  response.status(204);
+  response.send();
 }
 
 router.post('/coupons/validate', verifyToken, handleCheckCoupon);

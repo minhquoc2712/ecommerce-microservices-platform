@@ -23,7 +23,8 @@ function formatDate(isoText: string | null): string {
   if (isoText === null) {
     return 'Never'
   }
-  return new Date(isoText).toLocaleDateString('en-US')
+  const date = new Date(isoText)
+  return date.toLocaleDateString('en-US')
 }
 
 // Work out the status badge of a coupon (the color is a CSS class from admin.css).

@@ -18,23 +18,32 @@ const productId = '507f1f77bcf86cd799439012';
 const userId = '507f1f77bcf86cd799439013';
 const orderId = '507f1f77bcf86cd799439014';
 
+// An object that prints as the given text (like a MongoDB id or a Decimal128 price).
+function createTextObject(text) {
+  return {
+    toString: function convertToText() {
+      return text;
+    },
+  };
+}
+
 // One variant that costs 100.00 dollars.
 function mockCatalog(testContext) {
   testContext.mock.method(variantRepository, 'findByIds', async function fakeFindVariants() {
     return [
       {
-        _id: { toString: () => variantId },
-        productId: { toString: () => productId },
+        _id: createTextObject(variantId),
+        productId: createTextObject(productId),
         sku: 'SKU-1',
         attributes: {},
-        price: { toString: () => '100.00' },
+        price: createTextObject('100.00'),
         stock: 5,
         isArchived: false,
       },
     ];
   });
   testContext.mock.method(productRepository, 'findByIds', async function fakeFindProducts() {
-    return [{ _id: { toString: () => productId }, name: 'Test product', isArchived: false }];
+    return [{ _id: createTextObject(productId), name: 'Test product', isArchived: false }];
   });
 }
 
@@ -76,7 +85,7 @@ function mockCheckoutSteps(testContext, paymentSucceeds) {
   });
   testContext.mock.method(orderRepository, 'create', async function fakeCreateOrder(data) {
     seen.savedOrder = data;
-    return { _id: { toString: () => orderId } };
+    return { _id: createTextObject(orderId) };
   });
   testContext.mock.method(orderRepository, 'updateStatusGuarded', async function fakeUpdateStatus() {
     return {};

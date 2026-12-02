@@ -137,6 +137,10 @@ export default function AdminApp() {
     setIsLoggedIn(false)
   }
 
+  function openCouponsTab() {
+    setCurrentTab('coupons')
+  }
+
   function goToStorefront() {
     window.location.hash = ''
   }
@@ -202,7 +206,7 @@ export default function AdminApp() {
             <button
               type="button"
               className={currentTab === 'coupons' ? 'active' : ''}
-              onClick={() => setCurrentTab('coupons')}
+              onClick={openCouponsTab}
             >
               Coupons
             </button>

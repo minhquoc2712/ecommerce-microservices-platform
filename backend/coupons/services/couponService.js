@@ -9,7 +9,8 @@ function normalizeCode(code) {
   if (typeof code !== 'string') {
     return '';
   }
-  return code.trim().toUpperCase();
+  const trimmedCode = code.trim();
+  return trimmedCode.toUpperCase();
 }
 
 // Create the error used for every coupon problem.

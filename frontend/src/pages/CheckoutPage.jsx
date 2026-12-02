@@ -183,9 +183,9 @@ export default function CheckoutPage() {
       const result = await validateCoupon({ code, subtotal });
       setAppliedCoupon({ code: result.code, discountAmount: amountOf(result.discountAmount) });
       setCouponInput('');
-    } catch (err) {
+    } catch (error) {
       setAppliedCoupon(null);
-      setCouponMessage(err?.message || 'Unable to check this coupon. Please try again.');
+      setCouponMessage(error?.message || 'Unable to check this coupon. Please try again.');
     } finally {
       setCheckingCoupon(false);
     }

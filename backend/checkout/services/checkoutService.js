@@ -161,9 +161,9 @@ async function _reserveCouponUse(appliedCouponCode, normalizedItems) {
 
   try {
     await couponService.reserveCouponUse(appliedCouponCode);
-  } catch (err) {
+  } catch (error) {
     await inventoryService.restoreStock(normalizedItems);
-    throw err;
+    throw error;
   }
 }
 
