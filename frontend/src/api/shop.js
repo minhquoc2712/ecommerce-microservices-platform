@@ -62,11 +62,21 @@ export const removeCartItem = (variantId) =>
   api(`/cart/items/${variantId}`, { method: 'DELETE' });
 
 // UC5: Order Checkout & Mock Payment
-export const checkoutOrder = ({ items, shippingAddress, paymentMethod = 'MOCK_GATEWAY', paymentInfo }) =>
+export const checkoutOrder = ({
+  items,
+  shippingAddress,
+  paymentMethod = 'MOCK_GATEWAY',
+  paymentInfo,
+  couponCode,
+}) =>
   api('/checkout', {
     method: 'POST',
-    body: { items, shippingAddress, paymentMethod, paymentInfo },
+    body: { items, shippingAddress, paymentMethod, paymentInfo, couponCode },
   });
+
+// Coupons: check a code against the cart subtotal (in dollars) and get the discount.
+export const validateCoupon = ({ code, subtotal }) =>
+  api('/coupons/validate', { method: 'POST', body: { code, subtotal } });
 
 // UC6, UC11: Customer Order History & Cancellation
 export const listOrders = (params = {}) => api('/orders', { params });

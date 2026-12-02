@@ -26,6 +26,10 @@ const adminEndpoints = [
   { method: "GET", path: "/api/v1/admin/orders/" + EXAMPLE_OBJECT_IDENTIFIER },
   { method: "PATCH", path: "/api/v1/admin/orders/" + EXAMPLE_OBJECT_IDENTIFIER + "/status" },
   { method: "POST", path: "/api/v1/admin/orders/" + EXAMPLE_OBJECT_IDENTIFIER + "/cancel" },
+  { method: "GET", path: "/api/v1/admin/coupons" },
+  { method: "POST", path: "/api/v1/admin/coupons" },
+  { method: "PATCH", path: "/api/v1/admin/coupons/" + EXAMPLE_OBJECT_IDENTIFIER },
+  { method: "DELETE", path: "/api/v1/admin/coupons/" + EXAMPLE_OBJECT_IDENTIFIER },
 ];
 
 const loginRequiredEndpoints = [
@@ -36,6 +40,7 @@ const loginRequiredEndpoints = [
   { method: "PATCH", path: "/api/v1/inventory/update" },
   { method: "GET", path: "/api/v1/orders" },
   { method: "POST", path: "/api/v1/payment/confirm" },
+  { method: "POST", path: "/api/v1/coupons/validate" },
 ];
 
 let server;

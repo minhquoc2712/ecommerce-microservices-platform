@@ -1,5 +1,5 @@
 // Main component of the Seller/Admin portal: login screen, ecomut brand header,
-// sidebar navigation, and two management views (Products, Orders).
+// sidebar navigation, and the management views (Products, Orders, Coupons, System Health).
 // Open at: http://localhost:5173/#/admin
 
 import { useState } from 'react'
@@ -7,6 +7,7 @@ import type { FormEvent } from 'react'
 import { api, getErrorMessage, getToken, saveToken, removeToken, isMockMode } from './api'
 import ProductsPage from './ProductsPage'
 import OrdersPage from './OrdersPage'
+import CouponsPage from './CouponsPage'
 import SystemHealthPage from './SystemHealthPage'
 import type { ShowMessage } from './types'
 import './admin.css'
@@ -114,7 +115,7 @@ function LoginForm(props: LoginFormProps) {
 
 /* ---------- Admin page ---------- */
 
-type TabName = 'products' | 'orders' | 'health'
+type TabName = 'products' | 'orders' | 'coupons' | 'health'
 
 interface ToastMessage {
   text: string
@@ -136,6 +137,10 @@ export default function AdminApp() {
     setIsLoggedIn(false)
   }
 
+  function openCouponsTab() {
+    setCurrentTab('coupons')
+  }
+
   function goToStorefront() {
     window.location.hash = ''
   }
@@ -147,6 +152,8 @@ export default function AdminApp() {
     mainContent = <ProductsPage showMessage={showMessage} />
   } else if (currentTab === 'orders') {
     mainContent = <OrdersPage showMessage={showMessage} />
+  } else if (currentTab === 'coupons') {
+    mainContent = <CouponsPage showMessage={showMessage} />
   } else {
     mainContent = <SystemHealthPage />
   }
@@ -195,6 +202,13 @@ export default function AdminApp() {
               onClick={() => setCurrentTab('orders')}
             >
               Orders
+            </button>
+            <button
+              type="button"
+              className={currentTab === 'coupons' ? 'active' : ''}
+              onClick={openCouponsTab}
+            >
+              Coupons
             </button>
             <button
               type="button"

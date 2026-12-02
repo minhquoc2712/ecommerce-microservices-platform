@@ -23,6 +23,7 @@ const { router: inventoryRouter } = require("./inventory");
 const { router: ordersRouter } = require("./orders");
 const { router: paymentRouter } = require("./payment");
 const { router: ordersAdminRouter } = require("./orders-admin"); // Seller/Admin order management
+const { router: couponsRouter } = require("./coupons"); // Coupon check (customer) and management (Seller/Admin)
 const { errorHandler } = require("./common/http");
 
 const app = express();
@@ -63,6 +64,7 @@ app.use("/api/v1/inventory", inventoryRouter);
 app.use("/api/v1/orders", ordersRouter);
 app.use("/api/v1/payment", paymentRouter);
 app.use("/api/v1", ordersAdminRouter);
+app.use("/api/v1", couponsRouter);
 
 function getHealthPayload() {
   const dbState = mongoose.connection.readyState;

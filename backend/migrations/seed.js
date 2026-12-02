@@ -14,6 +14,7 @@ const { Cart } = require('../cart/models/Cart');
 const { Order, ORDER_STATUS } = require('../orders/models/Order');
 const { PaymentTransaction, PAYMENT_STATUS } = require('../payment/models/PaymentTransaction');
 const { CATALOG_SEED_DATA } = require('./catalogData');
+const { ensureDemoCoupons } = require('../coupons');
 
 const dec = (n) => mongoose.Types.Decimal128.fromString(Number(n).toFixed(2));
 
@@ -316,6 +317,8 @@ async function seedData() {
     }
 
     await populateDemoData({ reset: true });
+    await ensureDemoCoupons();
+    console.log('Seeded demo coupons: WELCOME10, SAVE20');
     console.log('Seed data completed successfully!');
     await mongoose.disconnect();
     if (embeddedMongo) {

@@ -9,10 +9,13 @@
 
 import type {
   ApiError,
+  Coupon,
+  CouponChanges,
   HealthStatus,
   LoginRequest,
   LoginResponse,
   Money,
+  NewCoupon,
   NewVariant,
   OrderDetail,
   OrderSummary,
@@ -87,6 +90,11 @@ export interface OrderSearch {
   limit?: number
 }
 
+export interface CouponSearch {
+  page?: number
+  limit?: number
+}
+
 export interface Api {
   login(request: LoginRequest): Promise<LoginResponse>
   getHealth(): Promise<HealthStatus>
@@ -107,6 +115,11 @@ export interface Api {
   shipOrder(orderId: string): Promise<OrderDetail>
   markOrderDelivered(orderId: string): Promise<OrderDetail>
   cancelOrder(orderId: string, reason: string): Promise<OrderDetail>
+
+  listCoupons(search?: CouponSearch): Promise<PagedResult<Coupon>>
+  createCoupon(newCoupon: NewCoupon): Promise<Coupon>
+  updateCoupon(couponId: string, changes: CouponChanges): Promise<Coupon>
+  deleteCoupon(couponId: string): Promise<void>
 }
 
 /* =====================================================================
@@ -200,6 +213,19 @@ const realApi: Api = {
     }
     return sendRequest('POST', '/admin/orders/' + orderId + '/cancel', body)
   },
+
+  listCoupons(search) {
+    return sendRequest('GET', '/admin/coupons' + buildQueryString({ ...search }))
+  },
+  createCoupon(newCoupon) {
+    return sendRequest('POST', '/admin/coupons', newCoupon)
+  },
+  updateCoupon(couponId, changes) {
+    return sendRequest('PATCH', '/admin/coupons/' + couponId, changes)
+  },
+  deleteCoupon(couponId) {
+    return sendRequest('DELETE', '/admin/coupons/' + couponId)
+  },
 }
 
 /* =====================================================================
@@ -268,6 +294,37 @@ const mockOrders: OrderDetail[] = [
     ],
   },
 ]
+
+const mockCoupons: Coupon[] = [
+  {
+    id: 'c1', code: 'WELCOME10', description: '10% off your order', discountType: 'PERCENT', discountValue: 10,
+    minimumOrderAmount: 0, expiresAt: null, usageLimit: null, usedCount: 3, isActive: true,
+    createdAt: '2026-12-01T09:00:00Z',
+  },
+  {
+    id: 'c2', code: 'SAVE20', description: '$20 off orders of $200 or more', discountType: 'FIXED', discountValue: 20,
+    minimumOrderAmount: 200, expiresAt: '2026-12-31T23:59:59.999Z', usageLimit: 50, usedCount: 50, isActive: true,
+    createdAt: '2026-12-01T09:05:00Z',
+  },
+]
+
+function findMockCouponIndex(couponId: string): number {
+  for (let index = 0; index < mockCoupons.length; index++) {
+    if (mockCoupons[index].id === couponId) {
+      return index
+    }
+  }
+  return -1
+}
+
+function findMockCouponIndexByCode(code: string): number {
+  for (let index = 0; index < mockCoupons.length; index++) {
+    if (mockCoupons[index].code === code) {
+      return index
+    }
+  }
+  return -1
+}
 
 // Cut the list into pages. For example page=2, limit=10 takes the items at positions 10 to 19.
 function takePage<ItemType>(allItems: ItemType[], page: number, limit: number): PagedResult<ItemType> {
@@ -538,6 +595,65 @@ const mockApi: Api = {
       }
     }
     return waitThenReturn(order)
+  },
+
+  listCoupons(search = {}) {
+    const page = search.page || 1
+    const limit = search.limit || 20
+    return waitThenReturn(takePage(mockCoupons, page, limit))
+  },
+
+  createCoupon(newCoupon) {
+    const trimmedCode = newCoupon.code.trim()
+    const code = trimmedCode.toUpperCase()
+    if (findMockCouponIndexByCode(code) !== -1) {
+      return failWith('DUPLICATE_COUPON_CODE', 'Coupon code already exists.')
+    }
+
+    let expiresAt: string | null = null
+    if (newCoupon.expiresAt) {
+      expiresAt = newCoupon.expiresAt + 'T23:59:59.999Z'
+    }
+    let usageLimit: number | null = null
+    if (newCoupon.usageLimit) {
+      usageLimit = newCoupon.usageLimit
+    }
+
+    const now = new Date()
+    const coupon: Coupon = {
+      id: makeNewId('c'),
+      code: code,
+      description: newCoupon.description || '',
+      discountType: newCoupon.discountType,
+      discountValue: newCoupon.discountValue,
+      minimumOrderAmount: newCoupon.minimumOrderAmount || 0,
+      expiresAt: expiresAt,
+      usageLimit: usageLimit,
+      usedCount: 0,
+      isActive: true,
+      createdAt: now.toISOString(),
+    }
+    mockCoupons.unshift(coupon)
+    return waitThenReturn(coupon)
+  },
+
+  updateCoupon(couponId, changes) {
+    const couponIndex = findMockCouponIndex(couponId)
+    if (couponIndex === -1) {
+      return failWith('NOT_FOUND', 'Resource not found.')
+    }
+    const coupon = mockCoupons[couponIndex]
+    Object.assign(coupon, changes)
+    return waitThenReturn(coupon)
+  },
+
+  deleteCoupon(couponId) {
+    const couponIndex = findMockCouponIndex(couponId)
+    if (couponIndex === -1) {
+      return failWith('NOT_FOUND', 'Resource not found.')
+    }
+    mockCoupons.splice(couponIndex, 1)
+    return waitThenReturn(undefined)
   },
 }
 

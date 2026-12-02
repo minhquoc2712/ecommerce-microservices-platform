@@ -88,6 +88,14 @@ const orderSchema = new mongoose.Schema(
       type: String,
       default: 'MOCK_GATEWAY',
     },
+    couponCode: {
+      type: String,
+      default: null,
+    },
+    discountAmount: {
+      type: mongoose.Schema.Types.Decimal128,
+      default: 0,
+    },
     deliveryInfo: {
       type: deliveryInfoSchema,
       required: [true, 'deliveryInfo is required'],

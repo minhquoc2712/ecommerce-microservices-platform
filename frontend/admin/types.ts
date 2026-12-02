@@ -120,6 +120,47 @@ export interface OrderDetail extends OrderSummary {
   deliveryInfo?: { name: string; phone: string; address: string }
   items: OrderItem[]
   cancelReason?: string | null
+  couponCode?: string // only present when the order used a coupon
+  discountAmount?: Money
+}
+
+/* ---------- Coupons ---------- */
+
+// PERCENT: discountValue is a percentage (10 = 10% off). FIXED: discountValue is dollars (5 = $5 off).
+export type DiscountType = 'PERCENT' | 'FIXED'
+
+export interface Coupon {
+  id: string
+  code: string
+  description: string
+  discountType: DiscountType
+  discountValue: number
+  minimumOrderAmount: number
+  expiresAt: string | null // null means it never expires
+  usageLimit: number | null // null means unlimited
+  usedCount: number
+  isActive: boolean
+  createdAt: string
+}
+
+// Data sent when creating a coupon
+export interface NewCoupon {
+  code: string
+  description?: string
+  discountType: DiscountType
+  discountValue: number
+  minimumOrderAmount?: number
+  expiresAt?: string | null // YYYY-MM-DD
+  usageLimit?: number | null
+}
+
+// Data sent when updating a coupon (the code, type and value cannot be changed)
+export interface CouponChanges {
+  description?: string
+  isActive?: boolean
+  minimumOrderAmount?: number
+  expiresAt?: string | null
+  usageLimit?: number | null
 }
 
 /* ---------- Login ---------- */

@@ -155,6 +155,12 @@ function OrderDetailCard(props: OrderDetailCardProps) {
           ))}
         </tbody>
         <tfoot>
+          {order.couponCode && order.discountAmount && (
+            <tr>
+              <td colSpan={4}>Coupon {order.couponCode}</td>
+              <td>-{formatMoney(order.discountAmount)}</td>
+            </tr>
+          )}
           <tr>
             <td colSpan={4}>
               <b>Total</b>

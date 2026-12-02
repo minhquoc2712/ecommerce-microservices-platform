@@ -14,6 +14,7 @@ const {
   createValidationError,
 } = require("../common/http");
 const { readPaging } = require("../catalog/validators");
+const couponService = require("../coupons/services/couponService");
 
 const router = express.Router();
 
@@ -106,6 +107,12 @@ function formatOrderDetail(order, paymentStatus) {
       unitPrice: unitPrice,
       lineTotal: { amount: lineTotalAmount, currency: "USD" },
     });
+  }
+
+  // Only orders that used a coupon show the coupon fields.
+  if (order.couponCode) {
+    result.couponCode = order.couponCode;
+    result.discountAmount = convertDecimalToMoney(order.discountAmount);
   }
 
   result.cancelReason = order.cancelReason || null;
@@ -324,6 +331,9 @@ router.post("/admin/orders/:orderId/cancel", requireAdmin, async (request, respo
     await Order.updateOne({ _id: orderId }, { $set: { status: "PENDING", cancelReason: null, updatedAt: new Date() } });
     throw error;
   }
+
+  // The coupon (if any) can be used again by someone else.
+  await couponService.releaseCouponUse(cancelledOrder.couponCode);
 
   const paymentStatusByOrderId = await findPaymentStatuses([cancelledOrder._id]);
   const paymentStatus = getPaymentStatus(paymentStatusByOrderId, cancelledOrder);
