@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { checkoutOrder } from '../api/shop';
+import { checkoutOrder, validateCoupon } from '../api/shop';
 import { useAuth } from '../context/useAuth';
 import { useCart } from '../context/useCart';
 import { amountOf, money } from '../lib/format';
@@ -30,6 +30,11 @@ export default function CheckoutPage() {
   const [saveDetails, setSaveDetails] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState('MOCK_GATEWAY');
 
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState(null); // { code, discountAmount } | null
+  const [couponMessage, setCouponMessage] = useState('');
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
+
   const [formError, setFormError] = useState('');
   const [gatewayModal, setGatewayModal] = useState(null); // { refCode: string } | null
   const [submitting, setSubmitting] = useState(false);
@@ -57,6 +62,9 @@ export default function CheckoutPage() {
     cart?.totalAmount != null
       ? amountOf(cart.totalAmount)
       : items.reduce((s, i) => s + amountOf(i.unitPrice ?? i.price) * Number(i.quantity ?? 1), 0);
+
+  const discountAmount = appliedCoupon ? appliedCoupon.discountAmount : 0;
+  const total = Math.max(0, subtotal - discountAmount);
 
   // Payment Outcome Views (Mockup Page 10: Payment Successful! / Payment Failed!)
   if (outcome?.status === 'SUCCESS') {
@@ -161,6 +169,46 @@ export default function CheckoutPage() {
     return true;
   };
 
+  // Ask the server how much the typed coupon takes off the subtotal.
+  async function handleApplyCoupon() {
+    const code = couponInput.trim();
+    if (code === '') {
+      setCouponMessage('Please enter a coupon code.');
+      return;
+    }
+
+    setCheckingCoupon(true);
+    setCouponMessage('');
+    try {
+      const result = await validateCoupon({ code, subtotal });
+      setAppliedCoupon({ code: result.code, discountAmount: amountOf(result.discountAmount) });
+      setCouponInput('');
+    } catch (err) {
+      setAppliedCoupon(null);
+      setCouponMessage(err?.message || 'Unable to check this coupon. Please try again.');
+    } finally {
+      setCheckingCoupon(false);
+    }
+  }
+
+  function handleRemoveCoupon() {
+    setAppliedCoupon(null);
+    setCouponMessage('');
+  }
+
+  function handleCouponInputChange(event) {
+    setCouponInput(event.target.value);
+  }
+
+  // Pressing Enter in the coupon box applies the coupon instead of submitting the whole form.
+  function handleCouponKeyDown(event) {
+    if (event.key !== 'Enter') {
+      return;
+    }
+    event.preventDefault();
+    handleApplyCoupon();
+  }
+
   const executeCheckout = async (simulateOutcome = 'SUCCESS') => {
     setSubmitting(true);
     setFormError('');
@@ -179,6 +227,7 @@ export default function CheckoutPage() {
         },
         paymentMethod,
         paymentInfo: { simulateOutcome },
+        couponCode: appliedCoupon ? appliedCoupon.code : undefined,
       });
 
       setGatewayModal(null);
@@ -192,6 +241,10 @@ export default function CheckoutPage() {
           message:
             'We couldn’t process your payment. Reserved inventory has been restored and your cart items remain available for retry.',
         });
+      } else if (err?.code === 'INVALID_COUPON') {
+        setAppliedCoupon(null);
+        setCouponMessage(err.message);
+        setFormError(err.message);
       } else {
         setFormError(err?.message || 'Unable to place order. Please review your cart and try again.');
       }
@@ -357,18 +410,62 @@ export default function CheckoutPage() {
             })}
           </ul>
 
+          <div className="mt-4">
+            <label htmlFor="chk-coupon" className="block text-sm font-medium text-slate-800">
+              Coupon code
+            </label>
+            {appliedCoupon ? (
+              <div className="mt-1.5 flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-sm">
+                <span className="font-semibold text-emerald-800">{appliedCoupon.code} applied</span>
+                <button
+                  type="button"
+                  onClick={handleRemoveCoupon}
+                  className="cursor-pointer text-xs font-semibold text-emerald-800 underline"
+                >
+                  Remove
+                </button>
+              </div>
+            ) : (
+              <div className="mt-1.5 flex gap-2">
+                <input
+                  id="chk-coupon"
+                  value={couponInput}
+                  onChange={handleCouponInputChange}
+                  onKeyDown={handleCouponKeyDown}
+                  placeholder="e.g. WELCOME10"
+                  className="min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm uppercase text-slate-900 outline-none focus:border-[#5532f0] focus:ring-2 focus:ring-[#5532f0]/20"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyCoupon}
+                  disabled={checkingCoupon}
+                  className="cursor-pointer rounded-xl border border-[#5532f0]/45 bg-white px-4 text-sm font-semibold text-[#281b78] hover:border-[#5532f0] disabled:opacity-60"
+                >
+                  {checkingCoupon ? 'Checking…' : 'Apply'}
+                </button>
+              </div>
+            )}
+            {couponMessage && <p className="mt-1.5 text-xs font-medium text-rose-600">{couponMessage}</p>}
+          </div>
+
           <dl className="mt-4 space-y-2 text-sm">
             <div className="flex justify-between">
               <dt className="text-slate-600">Subtotal</dt>
               <dd className="font-medium text-slate-900">{money(subtotal)}</dd>
             </div>
+            {appliedCoupon && (
+              <div className="flex justify-between">
+                <dt className="text-slate-600">Discount ({appliedCoupon.code})</dt>
+                <dd className="font-medium text-emerald-700">-{money(discountAmount)}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt className="text-slate-600">Shipping fee</dt>
               <dd className="font-medium text-emerald-700">Free ($0.00)</dd>
             </div>
             <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-bold text-slate-950">
               <dt>Total</dt>
-              <dd>{money(subtotal)}</dd>
+              <dd>{money(total)}</dd>
             </div>
           </dl>
 
@@ -416,7 +513,7 @@ export default function CheckoutPage() {
             <dl className="mt-5 space-y-2.5 text-sm">
               <div className="flex justify-between">
                 <dt className="text-slate-600">Amount due</dt>
-                <dd className="text-base font-bold text-slate-950">{money(subtotal)}</dd>
+                <dd className="text-base font-bold text-slate-950">{money(total)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-slate-600">Merchant</dt>

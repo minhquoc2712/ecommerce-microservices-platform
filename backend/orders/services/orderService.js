@@ -3,6 +3,7 @@
 const orderRepository = require('../repositories/orderRepository');
 const inventoryService = require('../../inventory/services/inventoryService');
 const { ORDER_STATUS } = require('../models/Order');
+const couponService = require('../../coupons/services/couponService');
 
 function _toMoney(val) {
   const num = typeof val === 'number' ? val : parseFloat(val?.toString() || '0');
@@ -51,7 +52,7 @@ function _formatOrderDetail(order) {
     };
   });
 
-  return {
+  const detail = {
     ...summary,
     deliveryInfo: order.deliveryInfo || {},
     paymentMethod: order.paymentMethod || 'MOCK_GATEWAY',
@@ -59,6 +60,13 @@ function _formatOrderDetail(order) {
     cancelReason: order.cancelReason || null,
     updatedAt: order.updatedAt ? new Date(order.updatedAt).toISOString() : summary.createdAt,
   };
+
+  // Only orders that used a coupon show the coupon fields.
+  if (order.couponCode) {
+    detail.couponCode = order.couponCode;
+    detail.discountAmount = _toMoney(order.discountAmount);
+  }
+  return detail;
 }
 
 /**
@@ -139,6 +147,7 @@ async function cancelOrder(orderId, { userId = null, role = 'CUSTOMER', reason =
 
   // Restore inventory for all items (UC11)
   await inventoryService.restoreStock(order.items);
+  await couponService.releaseCouponUse(order.couponCode);
 
   return _formatOrderDetail(updated);
 }

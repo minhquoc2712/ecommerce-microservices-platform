@@ -5,6 +5,7 @@ const path = require('path');
 const mongoose = require('mongoose');
 const { Product } = require('./catalog/models/Product');
 const { populateDemoData } = require('./migrations/seed');
+const { ensureDemoCoupons } = require('./coupons');
 
 let embeddedMongo = null;
 
@@ -15,6 +16,7 @@ async function ensureLocalCatalogSeeded() {
     console.log('Syncing 70 gaming gear & laptop products (with local studio images) into MongoDB...');
     await populateDemoData({ reset: true });
   }
+  await ensureDemoCoupons();
 }
 
 function isLocalhostUri(uri) {

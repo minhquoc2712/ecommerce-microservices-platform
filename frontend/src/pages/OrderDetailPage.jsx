@@ -210,6 +210,13 @@ export default function OrderDetailPage() {
             })}
           </ul>
 
+          {order.couponCode && (
+            <div className="mt-4 flex justify-between border-t border-slate-200 pt-3 text-sm text-slate-700">
+              <span>Coupon {order.couponCode}</span>
+              <span className="font-semibold text-emerald-700">-{money(order.discountAmount)}</span>
+            </div>
+          )}
+
           <div className="mt-4 flex justify-between border-t border-slate-200 pt-3 text-base font-extrabold text-slate-950">
             <span>Total</span>
             <span className="text-[#5532f0]">{money(order.totalAmount)}</span>

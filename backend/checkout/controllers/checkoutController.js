@@ -7,6 +7,7 @@ function _statusForCode(code) {
   switch (code) {
     case 'VALIDATION_FAILED':
     case 'INSUFFICIENT_STOCK':
+    case 'INVALID_COUPON':
       return 400;
     case 'PAYMENT_FAILED':
       return 402;

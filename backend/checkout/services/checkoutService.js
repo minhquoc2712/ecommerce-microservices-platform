@@ -8,6 +8,7 @@ const inventoryService = require('../../inventory/services/inventoryService');
 const orderRepository = require('../../orders/repositories/orderRepository');
 const { ORDER_STATUS } = require('../../orders/models/Order');
 const paymentService = require('../../payment/services/paymentService');
+const couponService = require('../../coupons/services/couponService');
 
 const PAYMENT_METHODS = Object.freeze(['COD', 'MOCK_GATEWAY']);
 
@@ -141,13 +142,41 @@ async function _buildOrderItems(items) {
   return { orderItems, totalCents };
 }
 
+// Check the coupon (if the customer sent one) against the subtotal.
+async function _findCouponDiscount(couponCode, subtotalCents) {
+  const hasCouponCode = couponCode !== undefined && couponCode !== null && couponCode !== '';
+  if (!hasCouponCode) {
+    return { appliedCouponCode: null, discountCents: 0 };
+  }
+
+  const checked = await couponService.checkCouponForSubtotal(couponCode, subtotalCents);
+  return { appliedCouponCode: checked.coupon.code, discountCents: checked.discountCents };
+}
+
+// Take one use of the coupon. If that fails, put the reserved stock back and rethrow the error.
+async function _reserveCouponUse(appliedCouponCode, normalizedItems) {
+  if (appliedCouponCode === null) {
+    return;
+  }
+
+  try {
+    await couponService.reserveCouponUse(appliedCouponCode);
+  } catch (err) {
+    await inventoryService.restoreStock(normalizedItems);
+    throw err;
+  }
+}
+
 /**
  * Validate and place a customer's order using fresh catalog prices and inventory.
  */
-async function checkout(userId, { items, shippingAddress, paymentMethod, paymentInfo }) {
+async function checkout(userId, { items, shippingAddress, paymentMethod, paymentInfo, couponCode }) {
   _validateRequest({ items, shippingAddress, paymentMethod });
   const normalizedItems = _normalizeItems(items);
-  const { orderItems, totalCents } = await _buildOrderItems(normalizedItems);
+  const { orderItems, totalCents: subtotalCents } = await _buildOrderItems(normalizedItems);
+
+  const discount = await _findCouponDiscount(couponCode, subtotalCents);
+  const totalCents = subtotalCents - discount.discountCents;
 
   const stockCheck = await inventoryService.checkStockAvailability(normalizedItems);
   if (!stockCheck.available) {
@@ -158,12 +187,15 @@ async function checkout(userId, { items, shippingAddress, paymentMethod, payment
   }
 
   await inventoryService.deductStockWithCompensation(normalizedItems);
+  await _reserveCouponUse(discount.appliedCouponCode, normalizedItems);
 
   let order;
   try {
     order = await orderRepository.create({
       userId,
       totalAmount: _decimalFromCents(totalCents),
+      couponCode: discount.appliedCouponCode,
+      discountAmount: _decimalFromCents(discount.discountCents),
       paymentMethod,
       deliveryInfo: {
         name: shippingAddress.name.trim(),
@@ -174,6 +206,7 @@ async function checkout(userId, { items, shippingAddress, paymentMethod, payment
     });
   } catch (err) {
     await inventoryService.restoreStock(normalizedItems);
+    await couponService.releaseCouponUse(discount.appliedCouponCode);
     throw err;
   }
 
@@ -199,6 +232,7 @@ async function checkout(userId, { items, shippingAddress, paymentMethod, payment
           { cancelReason: 'Payment failed' }
         );
         await inventoryService.restoreStock(normalizedItems);
+        await couponService.releaseCouponUse(discount.appliedCouponCode);
         const err = new Error('Mock payment was declined');
         err.code = 'PAYMENT_FAILED';
         err.details = [{ field: 'payment', issue: 'Payment was declined; cart items remain available for retry' }];
@@ -213,6 +247,7 @@ async function checkout(userId, { items, shippingAddress, paymentMethod, payment
         { cancelReason: 'Payment processing failed' }
       );
       await inventoryService.restoreStock(normalizedItems);
+      await couponService.releaseCouponUse(discount.appliedCouponCode);
       throw err;
     }
   }
@@ -223,13 +258,20 @@ async function checkout(userId, { items, shippingAddress, paymentMethod, payment
     console.error(`[Checkout] Failed to clear cart for user ${userId} on order ${order._id.toString()}`, cartErr);
   }
 
-  return {
+  const result = {
     orderId: order._id.toString(),
     totalAmount: _moneyFromCents(totalCents),
     paymentStatus,
     transactionId,
     paymentUrl: null,
   };
+
+  // Only orders that used a coupon show the coupon fields.
+  if (discount.appliedCouponCode !== null) {
+    result.couponCode = discount.appliedCouponCode;
+    result.discountAmount = _moneyFromCents(discount.discountCents);
+  }
+  return result;
 }
 
 module.exports = { checkout };
