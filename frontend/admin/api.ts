@@ -626,7 +626,7 @@ const mockApi: Api = {
     if (!order) {
       return failWith('NOT_FOUND', 'Order not found.')
     }
-    if (order.status !== 'SHIPPED') {
+    if (order.status !== 'SHIPPED' && order.status !== 'DELIVERY_FAILED') {
       return failWith('INVALID_STATUS_TRANSITION', 'Cannot change the order from ' + order.status + ' to DELIVERED.')
     }
     const nowIso = new Date().toISOString()

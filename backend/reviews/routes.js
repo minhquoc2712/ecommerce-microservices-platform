@@ -86,27 +86,27 @@ router.post('/orders/:orderId/confirm-received', verifyToken, async (req, res) =
   if (!changed.modifiedCount) throw new ApiError(409, 'INVALID_STATUS', 'Order changed. Refresh its status.');
   res.json({ status: 'COMPLETED' });
 });
-// Customer says a delivered parcel never arrived; the order stays DELIVERED
+// Customer says a delivered parcel never arrived; the order becomes DELIVERY_FAILED
 router.post('/orders/:orderId/report-not-received', verifyToken, async (req, res) => {
   const order = await ownOrder(req);
+  if (order.status === 'DELIVERY_FAILED' && order.notReceivedReport?.reportedAt) {
+    return res.json({ reportedAt: order.notReceivedReport.reportedAt, note: order.notReceivedReport.note || '' });
+  }
   if (order.status !== 'DELIVERED') {
     throw new ApiError(409, 'INVALID_STATUS', 'You can only report a missing parcel while the order is marked delivered.');
-  }
-  if (order.notReceivedReport?.reportedAt) {
-    return res.json({ reportedAt: order.notReceivedReport.reportedAt, note: order.notReceivedReport.note || '' });
   }
   const note = cleanText(req.body?.note ?? '');
   const reportedAt = new Date();
   const historyEntries = order.statusHistory?.length ? [] : orderService.formatStatusHistory(order);
   historyEntries.push({
-    status: 'DELIVERED',
+    status: 'DELIVERY_FAILED',
     at: reportedAt,
     actorRole: 'CUSTOMER',
     note: 'Customer reports the parcel has not arrived.',
   });
   const filter = { _id: order._id, userId: req.user.id, status: 'DELIVERED' };
   const update = {
-    $set: { notReceivedReport: { reportedAt, note }, updatedAt: reportedAt },
+    $set: { status: 'DELIVERY_FAILED', notReceivedReport: { reportedAt, note }, updatedAt: reportedAt },
     $push: { statusHistory: { $each: historyEntries } },
   };
   const changed = await Order.updateOne(filter, update);

@@ -781,13 +781,21 @@ test("A customer can report a delivered parcel as not received and the admin see
   const reportResponse = await sendRequest("POST", url + "/report-not-received", { note: "Nothing at my door" }, owner);
   assert.equal(reportResponse.status, 200);
   const customerDetail = (await sendRequest("GET", url, undefined, owner)).body;
-  assert.equal(customerDetail.status, "DELIVERED");
+  assert.equal(customerDetail.status, "DELIVERY_FAILED");
   assert.equal(customerDetail.notReceivedReport.note, "Nothing at my door");
   const adminDetail = (await sendRequest("GET", "/admin/orders/" + order.id)).body;
+  assert.equal(adminDetail.status, "DELIVERY_FAILED");
   assert.equal(adminDetail.notReceivedReport.note, "Nothing at my door");
   const secondResponse = await sendRequest("POST", url + "/report-not-received", { note: "Again" }, owner);
   assert.equal(secondResponse.status, 200);
   assert.equal(secondResponse.body.note, "Nothing at my door");
+  const redeliverResponse = await sendRequest("PATCH", "/admin/orders/" + order.id + "/status", { status: "DELIVERED" });
+  assert.equal(redeliverResponse.status, 200);
+  const redeliveredDetail = (await sendRequest("GET", url, undefined, owner)).body;
+  assert.equal(redeliveredDetail.status, "DELIVERED");
+  assert.equal(redeliveredDetail.notReceivedReport, null);
+  const confirmResponse = await sendRequest("POST", url + "/confirm-received", {}, owner);
+  assert.equal(confirmResponse.status, 200);
 });
 
 test("Receipt photos stay with the order and only product stars affect the public rating", async () => {

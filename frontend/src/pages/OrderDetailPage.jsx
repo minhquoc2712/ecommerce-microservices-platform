@@ -17,6 +17,15 @@ const PROGRESS_STEPS = [
   { key: 'COMPLETED', label: 'Completed', desc: 'Receipt confirmed' },
 ];
 
+// A delivery-failed order stays on the Delivered step of the stepper
+function findCurrentStepIndex(status) {
+  const stepKey = status === 'DELIVERY_FAILED' ? 'DELIVERED' : status;
+  for (let index = 0; index < PROGRESS_STEPS.length; index += 1) {
+    if (PROGRESS_STEPS[index].key === stepKey) return index;
+  }
+  return -1;
+}
+
 export default function OrderDetailPage() {
   const { id } = useParams();
   return <OrderDetail key={id} id={id} />;
@@ -100,7 +109,7 @@ function OrderDetail({ id }) {
   const d = order.deliveryInfo ?? order.delivery ?? {};
   const shipment = order.shipment ?? null;
   const history = Array.isArray(order.statusHistory) ? order.statusHistory : [];
-  const currentStep = PROGRESS_STEPS.findIndex((step) => step.key === order.status);
+  const currentStep = findCurrentStepIndex(order.status);
   const returning = ['RETURN_REQUESTED', 'RETURNED'].includes(order.status);
   const isCancelled = order.status === 'CANCELLED';
   const totalQty = (order.items ?? []).reduce((s, i) => s + Number(i.quantity ?? 1), 0);
@@ -153,6 +162,12 @@ function OrderDetail({ id }) {
                 </button>
               )}
             </div>
+
+            {order.status === 'DELIVERY_FAILED' && (
+              <p role="status" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                {t('You reported that this parcel has not arrived. The store is arranging a new delivery.')}
+              </p>
+            )}
 
             {/* Order Fulfillment Stepper */}
             {error && <p role="alert" className="mt-2 text-sm text-rose-700">{t(error)}</p>}

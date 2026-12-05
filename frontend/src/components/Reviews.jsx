@@ -11,7 +11,7 @@ const button = 'rounded-xl bg-[#5532f0] px-4 py-2 text-sm font-semibold text-whi
 const secondaryButton = 'rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:border-rose-400 hover:text-rose-700';
 const control = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm';
 
-function FeedbackForm({ orderId, item, onSaved, onReportClick, reportSent }) {
+function FeedbackForm({ orderId, item, onSaved, onReportClick }) {
   const t = useTranslation();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -31,7 +31,7 @@ function FeedbackForm({ orderId, item, onSaved, onReportClick, reportSent }) {
     } catch (e) { setError(e.message); }
     finally { setBusy(false); }
   }
-  const showNotReceivedButton = !item && !reportSent && Boolean(onReportClick);
+  const showNotReceivedButton = !item && Boolean(onReportClick);
   return <form onSubmit={submit} className="mt-3 space-y-4">
     <fieldset>
       <legend className="text-sm font-semibold">{t(item ? 'Product rating' : 'Rate the delivery (optional)')}</legend>
@@ -97,7 +97,6 @@ export function PurchaseFeedback({ order, onChange }) {
   const [rev, setRev] = useState(0);
   const [edit, setEdit] = useState('');
   const [reportOpen, setReportOpen] = useState(false);
-  const reportSent = Boolean(order.notReceivedReport);
   useEffect(() => {
     if (order.status !== 'COMPLETED') return;
     let active = true;
@@ -118,9 +117,8 @@ export function PurchaseFeedback({ order, onChange }) {
   return <section className={card}>
     <h2 className="text-lg font-bold">{t(order.status === 'DELIVERED' ? 'Did your parcel arrive?' : 'Your purchase reviews')}</h2>
     {order.status === 'DELIVERED' ? <>
-      {reportSent && <p role="status" className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{t('You told the store this parcel has not arrived. The store will contact you.')}</p>}
-      <FeedbackForm orderId={order.id} onSaved={onChange} onReportClick={openReport} reportSent={reportSent} />
-      {reportOpen && !reportSent && <NotReceivedForm orderId={order.id} onSaved={onChange} onClose={closeReport} />}
+      <FeedbackForm orderId={order.id} onSaved={onChange} onReportClick={openReport} />
+      {reportOpen && <NotReceivedForm orderId={order.id} onSaved={onChange} onClose={closeReport} />}
     </> : <>
       {order.receipt?.deliveryRating && <p className="mt-2 text-sm">{t('Delivery rating')} · {order.receipt.deliveryRating} / 5</p>}
       {order.receipt?.hasPhoto && <button type="button" className="mt-2 text-sm underline" onClick={photo ? () => setPhoto('') : showProof}>{t(photo ? 'Hide receipt photo' : 'View receipt photo')}</button>}

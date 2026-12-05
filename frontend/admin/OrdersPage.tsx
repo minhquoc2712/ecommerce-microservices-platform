@@ -11,7 +11,7 @@ import { api, getErrorMessage, sendRequest } from './api'
 import { useFetch } from './useFetch'
 import type { Money, OrderDetail, OrderStatus, PaymentStatus, ShowMessage } from './types'
 
-const ALL_STATUSES: OrderStatus[] = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'COMPLETED', 'RETURN_REQUESTED', 'RETURNED', 'CANCELLED']
+const ALL_STATUSES: OrderStatus[] = ['PENDING', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'DELIVERY_FAILED', 'COMPLETED', 'RETURN_REQUESTED', 'RETURNED', 'CANCELLED']
 const CARRIER_PRESETS = ['GHN', 'GHTK', 'Viettel Post', 'Ahamove (2h)', 'Self-delivery']
 
 // CSS class name (color) for each status (defined in admin.css).
@@ -22,6 +22,7 @@ function getBadgeColor(status: OrderStatus | PaymentStatus | undefined): string 
   if (status === 'DELIVERED' || status === 'COMPLETED') return 'green'
   if (status === 'SUCCESS') return 'green'
   if (status === 'FAILED') return 'red'
+  if (status === 'DELIVERY_FAILED') return 'red'
   return 'gray' // CANCELLED, or no information yet
 }
 
@@ -318,10 +319,15 @@ function OrderDetailCard(props: OrderDetailCardProps) {
             {t("Ship order")}
           </button>
         )}
-        {order.status === 'SHIPPED' && <label>{t('Delivery photo (optional)')}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setDeliveryFile(e.target.files?.[0])} /></label>}
+        {['SHIPPED', 'DELIVERY_FAILED'].includes(order.status) && <label>{t('Delivery photo (optional)')}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => setDeliveryFile(e.target.files?.[0])} /></label>}
         {order.status === 'SHIPPED' && (
           <button className="adm-btn primary" disabled={busy} onClick={handleMarkDelivered}>
             {order.paymentMethod === 'COD' ? t('Mark delivered & COD collected') : t('Mark delivered')}
+          </button>
+        )}
+        {order.status === 'DELIVERY_FAILED' && (
+          <button className="adm-btn primary" disabled={busy} onClick={handleMarkDelivered}>
+            {t('Redeliver')}
           </button>
         )}
         {order.status === 'PENDING' && (

@@ -9,6 +9,7 @@ const STYLES = {
   SHIPPED: 'bg-sky-100 text-sky-800',
   COMPLETED: 'bg-emerald-100 text-emerald-800',
   DELIVERED: 'bg-emerald-100 text-emerald-800',
+  DELIVERY_FAILED: 'bg-rose-100 text-rose-800',
   CANCELLED: 'bg-rose-100 text-rose-800',
 };
 export default function StatusPill({ status }) {

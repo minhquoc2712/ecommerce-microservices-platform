@@ -303,15 +303,16 @@ async function adminGetOrder(orderId) {
 }
 
 const previousStatus = new Map([
-  ['CONFIRMED', 'PENDING'], ['SHIPPED', 'CONFIRMED'],
-  ['DELIVERED', 'SHIPPED'], ['RETURNED', 'RETURN_REQUESTED'],
+  ['CONFIRMED', ['PENDING']], ['SHIPPED', ['CONFIRMED']],
+  ['DELIVERED', ['SHIPPED', 'DELIVERY_FAILED']], ['RETURNED', ['RETURN_REQUESTED']],
 ]);
 
 async function adminUpdateStatus(orderId, newStatus, { carrier = null, trackingCode = null, note = null, shipperName, shipperPhone, estimatedDate, deliveryPhoto } = {}) {
   const order = await orderRepository.findById(orderId);
   if (!order) throw Object.assign(new Error('Order not found.'), { code: 'NOT_FOUND' });
   await settleOrder(order);
-  if (previousStatus.get(newStatus) !== order.status) {
+  const allowedPreviousStatuses = previousStatus.get(newStatus) || [];
+  if (!allowedPreviousStatuses.includes(order.status)) {
     throw Object.assign(new Error(`Cannot change order from ${order.status} to ${newStatus}.`), { code: 'INVALID_STATUS_TRANSITION' });
   }
 
@@ -323,18 +324,22 @@ async function adminUpdateStatus(orderId, newStatus, { carrier = null, trackingC
 
   const now = new Date();
   const changes = {};
+  const isRedelivery = order.status === 'DELIVERY_FAILED';
   if (newStatus === 'SHIPPED') changes.shipment = { carrier, trackingCode, note, shipperName, shipperPhone, estimatedDate, shippedAt: now };
   if (newStatus === 'DELIVERED') {
     if (deliveryPhoto) { changes.deliveryPhoto = deliveryPhoto; changes.hasDeliveryPhoto = true; }
     changes.shipment = { ...order.shipment, deliveredAt: now };
     if (cod) changes.pendingEffect = 'COLLECT_COD';
+    if (isRedelivery) changes.notReceivedReport = { reportedAt: null, note: '' };
   }
   if (newStatus === 'RETURNED') changes.pendingEffect = 'RESTOCK';
 
+  let deliveredNote = cod ? 'Delivered and cash payment collected.' : 'Order delivered.';
+  if (isRedelivery) deliveredNote = 'The parcel was delivered again.';
   const notes = {
     CONFIRMED: 'The store accepted your order and is preparing it.',
     SHIPPED: carrier ? `Handed over to ${carrier}.` : 'The parcel has left the store.',
-    DELIVERED: cod ? 'Delivered and cash payment collected.' : 'Order delivered.',
+    DELIVERED: deliveredNote,
     RETURNED: 'The store received the returned parcel.',
   };
   const updated = await orderRepository.updateStatusGuarded(orderId, order.status, newStatus, changes, {
