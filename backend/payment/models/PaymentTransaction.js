@@ -43,8 +43,6 @@ const paymentTransactionSchema = new mongoose.Schema(
   { timestamps: false, versionKey: false }
 );
 
-paymentTransactionSchema.index({ idempotencyKey: 1 }, { unique: true });
-
 const PaymentTransaction = mongoose.model(
   'PaymentTransaction',
   paymentTransactionSchema,

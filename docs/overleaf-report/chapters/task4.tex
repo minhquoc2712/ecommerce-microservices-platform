@@ -24,11 +24,11 @@ The repository is organized into strictly encapsulated backend domain modules an
 \caption{Implemented Codebase Directory and Domain Module Mapping}
 \label{tab:codebase_modules}
 \renewcommand{\arraystretch}{1.22}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.3cm}|>{\raggedright\arraybackslash}p{2.3cm}|X|}
+\begin{tabularx}{\textwidth}{|p{4.3cm}|>{\raggedright\arraybackslash}p{2.3cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Repository Path} & \textbf{Use Cases} & \textbf{Implemented Responsibility} \\
 \hline
-\texttt{backend/auth/} & UC1, UC7 & User registration, \texttt{bcryptjs} password hashing, JWT issuance, \texttt{authenticate} and \texttt{requireRole} RBAC middlewares. \\
+\texttt{backend/auth/} & UC1 & User registration, \texttt{bcryptjs} (12 rounds) password hashing, JWT issuance, \texttt{authenticate} and \texttt{requireRole} RBAC middlewares. \\
 \hline
 \texttt{backend/catalog/} & UC2, UC3, UC8 & Public search, multi-facet filtering (\texttt{category}, \texttt{brand}, \texttt{inStock}, \texttt{connection}, \texttt{minPrice}, \texttt{maxPrice}), and Admin SKU/stock management. \\
 \hline
@@ -46,7 +46,7 @@ The repository is organized into strictly encapsulated backend domain modules an
 \hline
 \texttt{frontend/admin/} & UC8, UC9 & TypeScript Seller/Admin Portal (\texttt{\#/admin}): product + multi-image + initial SKU creation, safe delete vs archive, stock delta controls, and order fulfillment. \\
 \hline
-\texttt{frontend/public/images/} & UC2, UC3, UC6 & Local studio product asset repository containing 273 verified product photographs organized across 7 category subdirectories. \\
+\texttt{frontend/public/cdn/} & UC2, UC3, UC6, UC7 & Shop-owned local CDN directory serving 276 verified product and banner images plus uploaded review/product media. \\
 \hline
 \end{tabularx}
 \end{table}
@@ -73,38 +73,16 @@ Two tightly integrated business workflows operate end-to-end across the implemen
 \section{Task 4.2: Persistent Data Storage and Seed Dataset Integration}
 
 \subsection{MongoDB Persistence, Decimal Precision, and Concurrency Guards}
-All six domain collections (\path{users}, \path{products}, \path{variants}, \path{carts}, \path{orders}, and \path{payment_transactions}) are persisted in MongoDB via Mongoose~9 ODM schemas. Monetary fields (\path{Variant.price}, \path{OrderItem.unitPriceSnapshot}, \path{Order.totalAmount}, and \path{PaymentTransaction.amount}) use BSON \texttt{Decimal128} to eliminate IEEE-754 floating-point rounding errors.
+All six Sprint~1 core transactional collections (\path{users}, \path{products}, \path{variants}, \path{carts}, \path{orders}, and \path{payment_transactions})---extended in Sprint~2 with \path{coupons}, \path{reviews}, and \path{support_tickets}---are persisted in MongoDB via Mongoose~9 ODM schemas. Monetary fields use BSON \texttt{Decimal128} to eliminate IEEE-754 floating-point rounding errors.
 
-To prevent overselling when multiple requests target the same SKU simultaneously, inventory reservation in \path{checkoutService.js} and stock adjustments in \path{catalogRoutes.js} execute conditional atomic MongoDB updates rather than unsafe read-modify-write loops (Listing~\ref{lst:atomic_stock}).
-
-\begin{lstlisting}[language=javascript, caption={Conditional Atomic Stock Reservation and Rollback in \texttt{checkoutService.js}}, label={lst:atomic_stock}]
-const reserved = [];
-try {
-  for (const item of requestedItems) {
-    const updated = await Variant.findOneAndUpdate(
-      { _id: item.variantId, isArchived: false, stock: { $gte: item.quantity } },
-      { $inc: { stock: -item.quantity } },
-      { returnDocument: 'after' }
-    );
-    if (!updated) {
-      throw new AppError(409, 'INSUFFICIENT_STOCK', 'Insufficient stock for requested SKU');
-    }
-    reserved.push({ variantId: updated._id, quantity: item.quantity });
-  }
-} catch (err) {
-  for (const r of reserved) {
-    await Variant.updateOne({ _id: r.variantId }, { $inc: { stock: r.quantity } });
-  }
-  throw err;
-}
-\end{lstlisting}
+To prevent overselling when multiple requests target the same SKU simultaneously, inventory reservation in \path{checkoutService.js} and stock adjustments in \path{catalogRoutes.js} execute conditional atomic MongoDB updates rather than unsafe read-modify-write loops: each variant deduction verifies both non-archived status and sufficient remaining stock in a single atomic operation, and if any item in a multi-item order fails or payment is declined, the service immediately executes a compensating increment to restore all previously reserved quantities.
 
 Similarly, order cancellation in \texttt{orderRepository.js} uses an atomic state transition guard (\texttt{findOneAndUpdate(\{ \_id: orderId, status: 'PENDING' \}, \{ \$set: \{ status: 'CANCELLED' \} \})}) so concurrent cancellation requests from customer and admin sessions can transition the order and restore variant stock \textbf{at most once}.
 
 \subsection{Zero-Configuration Database Resolver and 70-Product Studio Dataset}
 To ensure deterministic execution across developer workstations with or without Docker Desktop running, \path{backend/db.js} connects first to the configured \path{MONGO_URI} (\path{mongodb://127.0.0.1:27017/ecommerce}) and automatically falls back to a local persistent WiredTiger \path{MongoMemoryServer} instance if port~27017 is unreachable.
 
-On startup (or via \texttt{npm run seed}), \path{backend/migrations/seed.js} populates a realistic retail catalog defined in \path{catalogData.js} comprising \textbf{70 active products} (10 products per category across 7 categories), \textbf{135 active SKU variants}, \textbf{273 local studio product images} stored under \path{frontend/public/images/products/}, 3 demo accounts (\path{admin@shop.com}, \path{customer@shop.com}, \path{alex@ecomut.edu.vn}), an active shopping cart, and 3 sample orders spanning \texttt{PENDING}, \texttt{SHIPPED}, and \texttt{DELIVERED} states (Table~\ref{tab:seed_catalog}).
+On startup (or via \texttt{npm run seed}), \path{backend/migrations/seed.js} populates a realistic retail catalog defined in \path{catalogData.js} comprising \textbf{70 active products} (10 products per category across 7 categories), \textbf{135 active SKU variants}, \textbf{273 local studio product images} (plus 3 hero banners = \textbf{276 media assets} migrated to the shop-owned \path{frontend/public/cdn/} directory in Sprint~2), 3 demo accounts, an active shopping cart, and 3 sample orders (Table~\ref{tab:seed_catalog}).
 
 \begin{table}[H]
 \centering
@@ -112,7 +90,7 @@ On startup (or via \texttt{npm run seed}), \path{backend/migrations/seed.js} pop
 \caption{Seeded Persistent Storefront Dataset Summary (7 Categories $\times$ 10 Products)}
 \label{tab:seed_catalog}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.3cm}|c|c|c|X|}
+\begin{tabularx}{\textwidth}{|p{3.3cm}|c|c|c|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Category} & \textbf{Products} & \textbf{SKUs} & \textbf{Local Images} & \textbf{Representative Brands \& Models} \\
 \hline
@@ -141,8 +119,8 @@ On startup (or via \texttt{npm run seed}), \path{backend/migrations/seed.js} pop
 All frontend-to-backend communication traverses the versioned RESTful interface \texttt{/api/v1/*} proxied by Vite (\texttt{frontend/vite.config.js}) in development and Nginx in containerized deployment:
 \begin{itemize}
     \item \textbf{Public Discovery Interfaces:} \texttt{GET /api/v1/products}, \texttt{GET /api/v1/products/:id}, \texttt{GET /api/v1/categories}, and \texttt{GET /api/v1/brands} power live AJAX search suggestions, multi-select brand facets, price/stock filtering, and product detail views without requiring authentication.
-    \item \textbf{Authenticated Customer Interfaces:} Protected by \texttt{authenticate} middleware (\path{backend/common/middleware/authMiddleware.js}), \path{/api/v1/cart}, \path{/api/v1/checkout}, and \path{/api/v1/orders} bind every operation strictly to \path{req.user.sub} extracted from the verified JWT bearer token, preventing horizontal privilege escalation across customer accounts.
-    \item \textbf{Role-Guarded Administrative Interfaces:} Protected by both \texttt{authenticate} and \path{requireRole('SELLER_ADMIN')}, \path{/api/v1/admin/products/*} and \path{/api/v1/admin/orders/*} enforce HTTP 401 for unauthenticated requests and HTTP 403 (\texttt{FORBIDDEN}) for non-admin tokens while exposing full catalog, variant stock, and order fulfillment operations to the TypeScript Admin Portal.
+    \item \textbf{Authenticated Customer Interfaces:} Protected by \texttt{verifyToken} middleware (\path{backend/auth/middlewares/authMiddleware.js}), \path{/api/v1/cart}, \path{/api/v1/checkout}, and \path{/api/v1/orders} bind every operation strictly to \path{req.user.id} extracted from the verified JWT bearer token, preventing horizontal privilege escalation across customer accounts.
+    \item \textbf{Role-Guarded Administrative Interfaces:} Protected by both \texttt{verifyToken} and \path{requireRole('SELLER_ADMIN')} (and \path{backend/common/requireAdmin.js}), administrative catalog, coupon, review moderation, support, and order fulfillment routes enforce HTTP 401 for unauthenticated requests and HTTP 403 (\texttt{FORBIDDEN}) for non-admin tokens.
 \end{itemize}
 
 % -------------------------------------------------------------
@@ -160,15 +138,16 @@ Table~\ref{tab:test_traceability} maps all \textbf{38 automated test cases} to t
 
 \begin{table}[H]
 \centering
-\footnotesize
-\caption{Sprint 1 Automated Test Suite and Requirement Traceability Matrix (38 Tests)}
+\scriptsize
+\caption{Sprint 1 Automated Test Suite and Requirement Traceability Matrix (38 Baseline Tests)}
 \label{tab:test_traceability}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.0cm}|c|c|>{\raggedright\arraybackslash}p{2.2cm}|X|}
+\renewcommand{\arraystretch}{1.16}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|p{3.9cm}|c|c|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Test File / Module} & \textbf{Tests} & \textbf{Result} & \textbf{Verified UCs / Constraints} & \textbf{Key Scenarios Verified} \\
 \hline
-\texttt{authMiddleware.test.js} & 3 & 3 / 3 Pass & UC7 & Blocks \texttt{CUSTOMER} from \texttt{SELLER\_ADMIN} routes (403); rejects missing user context (401); admits valid admin. \\
+\texttt{authMiddleware.test.js} & 3 & 3 / 3 Pass & UC1, UC8, UC9 & Blocks \texttt{CUSTOMER} from \texttt{SELLER\_ADMIN} routes (403); rejects missing user context (401); admits valid admin. \\
 \hline
 \texttt{authService.test.js} & 5 & 5 / 5 Pass & UC1, C1 & Happy-path registration + bcrypt hash; $<8$ char password error; mismatched confirmPassword; duplicate email 409; valid JWT login. \\
 \hline
@@ -178,60 +157,14 @@ Table~\ref{tab:test_traceability} maps all \textbf{38 automated test cases} to t
 \hline
 \texttt{checkoutService.test.js} & 4 & 4 / 4 Pass & UC5, UC10, UC11, C3, C7, C8 & Reserves stock, charges gateway, snapshots items, clears cart; blocks insufficient stock; restores reserved stock and preserves cart on 402 payment failure. \\
 \hline
-\texttt{admin-api.test.js} (Catalog \& Stock HTTP) & 12 & 12 / 12 Pass & UC7, UC8, UC11, C2, C3, C11, C12 & 401/403 guards; product + variant creation; duplicate SKU 409 with zero orphan product; blocks price/stock on product PATCH; 204 delete vs 200 soft-archive when ordered; parallel stock subtractions never go negative. \\
+\texttt{admin-api.test.js} (Catalog \& Stock HTTP) & 12 & 12 / 12 Pass & UC1, UC8, UC11, C2, C3, C11, C12 & 401/403 guards; product + variant creation; duplicate SKU 409 with zero orphan product; blocks price/stock on product PATCH; 204 delete vs 200 soft-archive when ordered; parallel stock subtractions never go negative. \\
 \hline
-\texttt{admin-api.test.js} (Orders \& Cancel HTTP) & 6 & 6 / 6 Pass & UC9, UC11, C7--C10 & Order paging \& payment status; line-item snapshots; blocks shipping unpaid orders; enforces \texttt{PENDING} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}; concurrent parallel cancellations restore stock exactly once. \\
+\texttt{admin-api.test.js} (Orders \& Cancel HTTP) & 6 & 6 / 6 Pass & UC9, UC11, C7--C10 & Order paging \& payment status; line-item snapshots; blocks shipping unpaid orders; enforces forward status progression; concurrent parallel cancellations restore stock only once. \\
 \hline
-\textbf{Total Verified} & \textbf{38} & \textbf{38 / 38 Pass} & \textbf{UC1--UC11, C1--C12} & \textbf{100\% pass rate (\texttt{fail 0}) across unit and live DB suites.} \\
+\textbf{Total Sprint 1 Baseline} & \textbf{38} & \textbf{38 / 38 Pass} & \textbf{UC1--UC11, C1--C12} & \textbf{100\% pass rate (\texttt{fail 0}); expanded to 117 tests in Sprint~2 (Task~5.2).} \\
 \hline
 \end{tabularx}
 \end{table}
 
-\subsection{Test Execution Verification Output}
-Listing~\ref{lst:test_output} records the execution output of both automated test commands from the repository root, confirming all 20 backend unit tests and all 18 HTTP/MongoDB integration tests pass with zero failures.
-
-\begin{lstlisting}[caption={Automated Unit and Integration Test Execution Transcript (\texttt{38/38 Passed})}, label={lst:test_output}]
-$ node --test "backend/tests/unit/**/*.test.js"
-[PASS] authMiddleware - requireRole: Block CUSTOMER from accessing SELLER_ADMIN functions
-[PASS] authMiddleware - requireRole: Allow SELLER_ADMIN to proceed
-[PASS] authMiddleware - requireRole: Throw error if user info is missing in request
-[PASS] authService - register: Register successfully (Happy Path)
-[PASS] authService - register: Throw VALIDATION_FAILED if password is less than 8 characters
-[PASS] authService - register: Throw VALIDATION_FAILED if 2 passwords do not match
-[PASS] authService - register: Throw EMAIL_ALREADY_EXISTS if email already exists
-[PASS] authService - login: Login successfully
-[PASS] cartService - getCart recalculates live prices and caps quantity with stockWarning
-[PASS] cartService - addItem increments quantity and saves cart when stock is sufficient
-[PASS] cartService - addItem throws INSUFFICIENT_STOCK when requested quantity exceeds stock
-[PASS] cartService - removeItem removes target variant and returns updated empty cart
-[PASS] catalogReadService - listPublicProducts computes minPrice, inStock, and sorts by price_asc
-[PASS] catalogReadService - listPublicProducts filters inStockOnly and price range
-[PASS] catalogReadService - getPublicProductById throws 404 NOT_FOUND for archived products
-[PASS] catalogReadService - listPublicProducts validates limit range
-[PASS] checkout prices current catalog data, reserves stock, charges, and clears cart
-[PASS] checkout does not create an order or clear the cart when stock is insufficient
-[PASS] checkout restores stock and leaves the cart intact when mock payment fails
-[PASS] checkout validates shipping details and payment method
-tests 20 | pass 20 | fail 0 | duration_ms 650.49
-
-$ node --test "tests/unit/**/*.test.js"
-[PASS] Missing token returns 401, a CUSTOMER token returns 403
-[PASS] Creating a product with variants returns 201 and price { amount, currency }
-[PASS] Creating a product with invalid data returns 400 with the list of wrong fields
-[PASS] A duplicate SKU returns 409 and does not leave an extra product behind
-[PASS] Product list: paging, search by name, filter by archived
-[PASS] Updating a product: price and stock cannot be changed, unknown id returns error
-[PASS] Deleting a product that was never ordered returns 204 and deletes its variants too
-[PASS] Deleting a product that was ordered before returns 200 and only archives it
-[PASS] Adding, updating and deleting variants
-[PASS] Deleting a variant that was ordered before returns 200 and only archives it
-[PASS] Stock: set a new number, add or subtract, never negative, one field required
-[PASS] Many stock subtractions at the same time never make stock negative
-[PASS] Order list: filter by status and date, paging, includes the payment status
-[PASS] Order detail: has unit price and line total for each item, unknown id returns 404
-[PASS] Shipping: payment must succeed, statuses follow PENDING -> SHIPPED -> DELIVERED
-[PASS] Cancelling a PENDING order: restores stock and saves reason; cannot cancel twice
-[PASS] Several people cancelling the same order at the same time restore stock only once
-[PASS] Broken JSON in the request returns 400
-tests 18 | pass 18 | fail 0 | duration_ms 4571.72
-\end{lstlisting}
+\subsection{Sprint 1 Baseline Verification Summary}
+Executing both automated test suites from the repository root verified a \textbf{100\% pass rate (38/38 passed, 0 failed)} across all 20 backend domain unit tests ($\sim$0.65\,s) and all 18 live Express/MongoDB HTTP integration tests ($\sim$4.57\,s). In Sprint~2 (Section~\ref{sec:t5_testing}), this baseline was expanded to \textbf{117 automated tests} alongside structured manual dual-session and responsive QA.

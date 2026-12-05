@@ -18,12 +18,10 @@ async function create(data) {
 }
 
 async function updateStatus(idempotencyKey, status, orderId = null) {
-  const update = { status };
-  if (orderId) update.orderId = orderId;
   return PaymentTransaction.findOneAndUpdate(
-    { idempotencyKey },
-    { $set: update },
-    { new: true }
+    { idempotencyKey, orderId, paymentMethod: 'MOCK_GATEWAY', status: { $in: ['PENDING', status] } },
+    { $set: { status } },
+    { returnDocument: 'after' }
   ).lean();
 }
 

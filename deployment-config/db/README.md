@@ -6,7 +6,7 @@
 
 ## 1. Database Architecture Overview
 
-The `ecomut` platform uses **MongoDB 7** with the WiredTiger storage engine. The schema consists of **6 collections**:
+The `ecomut` platform uses **MongoDB 7** with the WiredTiger storage engine. The schema consists of **7 domain collections**:
 
 | Collection | Description | Key Fields |
 |---|---|---|
@@ -16,6 +16,7 @@ The `ecomut` platform uses **MongoDB 7** with the WiredTiger storage engine. The
 | `carts` | Active shopping carts per user | `userId` (ref), `items[].variantId`, `items[].quantity` |
 | `orders` | Completed and in-progress orders | `userId`, `status` (PENDING/SHIPPED/DELIVERED/CANCELLED), `items[]` (snapshot), `totalAmount` |
 | `payment_transactions` | Payment records with idempotency | `orderId`, `idempotencyKey` (unique), `amount`, `status` (PENDING/SUCCESS/FAILED) |
+| `coupons` | Checkout discounts, limits and usage | `code`, `discountType`, `discountValue`, `usedCount` |
 
 ### Indexes (created automatically by Mongoose schemas)
 

@@ -377,7 +377,8 @@ test('[FAILURE F1] Simulated payment decline: restores reserved stock & preserve
     _id: { toString: () => mockOrderId },
   }));
 
-  t.mock.method(orderRepository, 'updateStatusGuarded', async () => ({}));
+  t.mock.method(orderRepository, 'updateStatusGuarded', async () => ({ _id: 'failed-order', items: checkoutPayload().items, pendingEffect: 'RESTOCK' }));
+  t.mock.method(orderRepository, 'clearPendingEffect', async () => {});
 
   // Simulated Payment Failure outcome
   t.mock.method(paymentService, 'processMockPayment', async () => ({
@@ -491,22 +492,26 @@ test('[FAILURE F4] Malformed JSON & Error Handler Diagnostics', () => {
   assert.equal(capturedBody.code, 'DUPLICATE_SKU');
 });
 
-test('[NORMAL N5] Order forward status progression: PENDING -> SHIPPED -> DELIVERED via orderService', async (t) => {
+test('[NORMAL N5] Order forward status progression: PENDING -> CONFIRMED -> SHIPPED -> DELIVERED via orderService', async (t) => {
   const orderId = '507f1f77bcf86cd799439055';
   const baseOrder = {
     _id: { toString: () => orderId },
     userId: { toString: () => MOCK_USER_ID },
     totalAmount: { toString: () => '239.98' },
     items: [],
+    paymentMethod: 'COD',
     createdAt: new Date('2026-11-20T00:00:00Z'),
   };
 
-  // Valid: PENDING -> SHIPPED
+  // An admin accepts the order before dispatch.
   t.mock.method(orderRepository, 'findById', async () => ({ ...baseOrder, status: 'PENDING' }));
   t.mock.method(orderRepository, 'updateStatusGuarded', async (_id, _from, to) => ({
     ...baseOrder,
     status: to,
   }));
+  const confirmed = await orderService.adminUpdateStatus(orderId, 'CONFIRMED');
+  assert.equal(confirmed.status, 'CONFIRMED');
+  t.mock.method(orderRepository, 'findById', async () => ({ ...baseOrder, status: 'CONFIRMED' }));
   const shipped = await orderService.adminUpdateStatus(orderId, 'SHIPPED');
   assert.equal(shipped.status, 'SHIPPED');
 
@@ -608,6 +613,7 @@ test('[EDGE E6] Order cancellation idempotency & single-shot restock via orderSe
     createdAt: new Date('2026-11-20T00:00:00Z'),
   };
 
+  t.mock.method(orderRepository, 'clearPendingEffect', async () => {});
   let restoreCalls = 0;
   t.mock.method(inventoryService, 'restoreStock', async () => {
     restoreCalls += 1;
@@ -618,6 +624,7 @@ test('[EDGE E6] Order cancellation idempotency & single-shot restock via orderSe
   t.mock.method(orderRepository, 'updateStatusGuarded', async () => ({
     ...baseOrder,
     status: 'CANCELLED',
+    pendingEffect: 'RESTOCK',
     cancelReason: 'Changed mind',
   }));
   const cancelled = await orderService.cancelOrder(orderId, {

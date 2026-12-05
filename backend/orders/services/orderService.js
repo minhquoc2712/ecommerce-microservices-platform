@@ -1,8 +1,10 @@
 'use strict';
 
 const orderRepository = require('../repositories/orderRepository');
-const inventoryService = require('../../inventory/services/inventoryService');
+const { settleOrder } = require('./orderEffects');
+const { PaymentTransaction } = require('../../payment/models/PaymentTransaction');
 const { ORDER_STATUS } = require('../models/Order');
+
 
 function _toMoney(val) {
   const num = typeof val === 'number' ? val : parseFloat(val?.toString() || '0');
@@ -32,6 +34,61 @@ function _formatOrderSummary(order) {
   };
 }
 
+function _formatShipment(shipment) {
+  if (!shipment) return null;
+  const hasInfo = Boolean(
+    shipment.carrier || shipment.trackingCode || shipment.note || shipment.shippedAt || shipment.deliveredAt
+  );
+  if (!hasInfo) return null;
+  return {
+    shipperName: shipment.shipperName, shipperPhone: shipment.shipperPhone, estimatedDate: shipment.estimatedDate,
+    carrier: shipment.carrier || null,
+    trackingCode: shipment.trackingCode || null,
+    note: shipment.note || null,
+    shippedAt: shipment.shippedAt ? new Date(shipment.shippedAt).toISOString() : null,
+    deliveredAt: shipment.deliveredAt ? new Date(shipment.deliveredAt).toISOString() : null,
+  };
+}
+
+function _formatStatusHistory(order) {
+  const createdIso = order.createdAt ? new Date(order.createdAt).toISOString() : new Date().toISOString();
+  const updatedIso = order.updatedAt ? new Date(order.updatedAt).toISOString() : createdIso;
+  const raw = Array.isArray(order.statusHistory) ? order.statusHistory : [];
+
+  const entries = raw.map((entry) => ({
+    status: entry.status,
+    at: entry.at ? new Date(entry.at).toISOString() : createdIso,
+    actorRole: entry.actorRole || 'SYSTEM',
+    note: entry.note || null,
+  }));
+
+  if (entries.length === 0) {
+    entries.push({
+      status: ORDER_STATUS.PENDING,
+      at: createdIso,
+      actorRole: 'CUSTOMER',
+      note: order.paymentMethod === 'COD' ? 'Order placed (Cash on Delivery)' : 'Order placed',
+    });
+    if (order.status && order.status !== ORDER_STATUS.PENDING) {
+      entries.push({
+        status: order.status,
+        at: updatedIso,
+        actorRole: 'SYSTEM',
+        note: order.status === ORDER_STATUS.CANCELLED ? order.cancelReason || 'Order cancelled' : null,
+      });
+    }
+  } else if (entries[0].status !== ORDER_STATUS.PENDING) {
+    entries.unshift({
+      status: ORDER_STATUS.PENDING,
+      at: createdIso,
+      actorRole: 'CUSTOMER',
+      note: order.paymentMethod === 'COD' ? 'Order placed (Cash on Delivery)' : 'Order placed',
+    });
+  }
+
+  return entries;
+}
+
 function _formatOrderDetail(order) {
   const summary = _formatOrderSummary(order);
   const items = (order.items || []).map((item) => {
@@ -51,26 +108,46 @@ function _formatOrderDetail(order) {
     };
   });
 
-  return {
+  const detail = {
     ...summary,
     deliveryInfo: order.deliveryInfo || {},
+    hasDeliveryPhoto: Boolean(order.hasDeliveryPhoto),
+    receipt: order.receipt?.confirmedAt ? {
+      confirmedAt: order.receipt.confirmedAt, deliveryRating: order.receipt.deliveryRating || null, hasPhoto: Boolean(order.receipt.hasPhoto),
+    } : null,
     paymentMethod: order.paymentMethod || 'MOCK_GATEWAY',
     items,
     cancelReason: order.cancelReason || null,
+    shipment: _formatShipment(order.shipment),
+    statusHistory: _formatStatusHistory(order),
     updatedAt: order.updatedAt ? new Date(order.updatedAt).toISOString() : summary.createdAt,
   };
+
+  // Only orders that used a coupon show the coupon fields.
+  if (order.couponCode) {
+    detail.couponCode = order.couponCode;
+    detail.discountAmount = _toMoney(order.discountAmount);
+  }
+  return detail;
 }
 
 /**
  * List orders for customer (UC6)
  */
-async function getMyOrders(userId, { status, page = 1, limit = 10 } = {}) {
+async function getMyOrders(userId, { status, lookup, page = 1, limit = 10 } = {}) {
   const p = Math.max(1, parseInt(page, 10) || 1);
   const l = Math.max(1, Math.min(50, parseInt(limit, 10) || 10));
   const skip = (p - 1) * l;
 
-  const orders = await orderRepository.findByUserId(userId, { status, skip, limit: l });
-  const totalItems = await orderRepository.countByUserId(userId, { status });
+  if ((lookup !== undefined && (typeof lookup !== 'string' || lookup.length > 100)) ||
+      (status && !Object.values(ORDER_STATUS).includes(status))) {
+    throw Object.assign(new Error('Invalid order filter'), { code: 'VALIDATION_FAILED' });
+  }
+  const filter = { userId, ...orderRepository.trackingFilter(lookup?.trim()) };
+  if (status) filter.status = status;
+  const [orders, totalItems] = await Promise.all([
+    orderRepository.findAll(filter, { skip, limit: l }), orderRepository.countAll(filter),
+  ]);
   const totalPages = Math.ceil(totalItems / l) || (totalItems === 0 ? 0 : 1);
 
   return {
@@ -94,7 +171,13 @@ async function getMyOrderDetails(orderId, userId) {
     err.code = 'NOT_FOUND';
     throw err;
   }
-  return _formatOrderDetail(order);
+  await settleOrder(order);
+  const detail = _formatOrderDetail(order);
+  if (order.refundedAt) detail.refundStatus = 'Refunded';
+  else if (['CANCELLED', 'RETURNED'].includes(order.status) && await PaymentTransaction.exists({ orderId, status: 'SUCCESS' })) {
+    detail.refundStatus = 'Refund pending';
+  }
+  return detail;
 }
 
 /**
@@ -116,6 +199,10 @@ async function cancelOrder(orderId, { userId = null, role = 'CUSTOMER', reason =
     throw err;
   }
 
+  await settleOrder(order);
+  if (typeof reason !== 'string' || reason.length > 255) {
+    throw Object.assign(new Error('Enter a reason of up to 255 characters'), { code: 'VALIDATION_FAILED' });
+  }
   // State check: only PENDING can be cancelled
   if (order.status !== ORDER_STATUS.PENDING) {
     const err = new Error(`Only PENDING orders can be cancelled. Current status: ${order.status}`);
@@ -124,11 +211,20 @@ async function cancelOrder(orderId, { userId = null, role = 'CUSTOMER', reason =
   }
 
   // Guarded update ensures atomic state transition
+  const cancelReason = reason || (role === 'SELLER_ADMIN' ? 'Cancelled by Seller/Admin' : 'Cancelled by customer');
   const updated = await orderRepository.updateStatusGuarded(
     orderId,
     ORDER_STATUS.PENDING,
     ORDER_STATUS.CANCELLED,
-    { cancelReason: reason || (role === 'SELLER_ADMIN' ? 'Cancelled by Seller/Admin' : 'Cancelled by customer') }
+    { cancelReason, pendingEffect: 'RESTOCK' },
+    {
+      historyEntry: {
+        status: ORDER_STATUS.CANCELLED,
+        at: new Date(),
+        actorRole: role === 'SELLER_ADMIN' ? 'SELLER_ADMIN' : 'CUSTOMER',
+        note: cancelReason,
+      },
+    }
   );
 
   if (!updated) {
@@ -138,8 +234,28 @@ async function cancelOrder(orderId, { userId = null, role = 'CUSTOMER', reason =
   }
 
   // Restore inventory for all items (UC11)
-  await inventoryService.restoreStock(order.items);
+  await settleOrder(updated);
 
+  return _formatOrderDetail(updated);
+}
+
+async function refuseDelivery(orderId, userId, reason) {
+  const order = await orderRepository.findById(orderId);
+  if (!order || order.userId.toString() !== userId.toString()) {
+    throw Object.assign(new Error('Order not found.'), { code: 'NOT_FOUND' });
+  }
+  if (![ORDER_STATUS.SHIPPED, ORDER_STATUS.DELIVERED].includes(order.status)) {
+    throw Object.assign(new Error('Only a shipment in transit can be refused.'), { code: 'INVALID_STATUS_TRANSITION' });
+  }
+  if (typeof reason !== 'string' || !reason.trim() || reason.trim().length > 255) {
+    throw Object.assign(new Error('Enter a reason of 1 to 255 characters.'), { code: 'VALIDATION_FAILED' });
+  }
+  await settleOrder(order);
+  const updated = await orderRepository.updateStatusGuarded(orderId, order.status,
+    ORDER_STATUS.RETURN_REQUESTED, {}, { previousHistory: order.statusHistory?.length ? [] : _formatStatusHistory(order), historyEntry: {
+      status: ORDER_STATUS.RETURN_REQUESTED, at: new Date(), actorRole: 'CUSTOMER', note: reason.trim(),
+    } });
+  if (!updated) throw Object.assign(new Error('Only a shipment in transit can be refused.'), { code: 'INVALID_STATUS_TRANSITION' });
   return _formatOrderDetail(updated);
 }
 
@@ -183,47 +299,55 @@ async function adminGetOrder(orderId) {
   return _formatOrderDetail(order);
 }
 
-/**
- * Admin: advance order status (PENDING -> SHIPPED -> DELIVERED)
- */
-async function adminUpdateStatus(orderId, newStatus) {
+const previousStatus = new Map([
+  ['CONFIRMED', 'PENDING'], ['SHIPPED', 'CONFIRMED'],
+  ['DELIVERED', 'SHIPPED'], ['RETURNED', 'RETURN_REQUESTED'],
+]);
+
+async function adminUpdateStatus(orderId, newStatus, { carrier = null, trackingCode = null, note = null, shipperName, shipperPhone, estimatedDate, deliveryPhoto } = {}) {
   const order = await orderRepository.findById(orderId);
-  if (!order) {
-    const err = new Error('Resource not found');
-    err.code = 'NOT_FOUND';
-    throw err;
+  if (!order) throw Object.assign(new Error('Order not found.'), { code: 'NOT_FOUND' });
+  await settleOrder(order);
+  if (previousStatus.get(newStatus) !== order.status) {
+    throw Object.assign(new Error(`Cannot change order from ${order.status} to ${newStatus}.`), { code: 'INVALID_STATUS_TRANSITION' });
   }
 
-  const validTransitions = {
-    [ORDER_STATUS.PENDING]: [ORDER_STATUS.SHIPPED],
-    [ORDER_STATUS.SHIPPED]: [ORDER_STATUS.DELIVERED],
+  const cod = order.paymentMethod === 'COD';
+  if (!cod && ['CONFIRMED', 'SHIPPED'].includes(newStatus)) {
+    const paid = await PaymentTransaction.exists({ orderId, status: 'SUCCESS' });
+    if (!paid) throw Object.assign(new Error('Waiting for payment confirmation.'), { code: 'PAYMENT_NOT_CONFIRMED' });
+  }
+
+  const now = new Date();
+  const changes = {};
+  if (newStatus === 'SHIPPED') changes.shipment = { carrier, trackingCode, note, shipperName, shipperPhone, estimatedDate, shippedAt: now };
+  if (newStatus === 'DELIVERED') {
+    if (deliveryPhoto) { changes.deliveryPhoto = deliveryPhoto; changes.hasDeliveryPhoto = true; }
+    changes.shipment = { ...order.shipment, deliveredAt: now };
+    if (cod) changes.pendingEffect = 'COLLECT_COD';
+  }
+  if (newStatus === 'RETURNED') changes.pendingEffect = 'RESTOCK';
+
+  const notes = {
+    CONFIRMED: 'The store accepted your order and is preparing it.',
+    SHIPPED: carrier ? `Handed over to ${carrier}.` : 'The parcel has left the store.',
+    DELIVERED: cod ? 'Delivered and cash payment collected.' : 'Order delivered.',
+    RETURNED: 'The store received the returned parcel.',
   };
-
-  const allowedNext = validTransitions[order.status] || [];
-  if (!allowedNext.includes(newStatus)) {
-    const err = new Error(
-      `Cannot change order from ${order.status} to ${newStatus}. Valid transitions are: ${allowedNext.join(', ') || 'None (terminal state)'}`
-    );
-    err.code = 'INVALID_STATUS_TRANSITION';
-    throw err;
-  }
-
-  const updated = await orderRepository.updateStatusGuarded(
-    orderId,
-    order.status,
-    newStatus
-  );
-
-  if (!updated) {
-    const err = new Error('Status transition conflict; order was updated concurrently');
-    err.code = 'INVALID_STATUS_TRANSITION';
-    throw err;
-  }
-
+  const updated = await orderRepository.updateStatusGuarded(orderId, order.status, newStatus, changes, {
+    previousHistory: order.statusHistory?.length ? [] : _formatStatusHistory(order),
+    historyEntry: { status: newStatus, at: now, actorRole: 'SELLER_ADMIN', note: note || notes[newStatus] },
+  });
+  if (!updated) throw Object.assign(new Error('Order changed. Refresh its status.'), { code: 'INVALID_STATUS_TRANSITION' });
+  await settleOrder(updated);
   return _formatOrderDetail(updated);
 }
 
 module.exports = {
+  previousStatus,
+  formatShipment: _formatShipment,
+  formatStatusHistory: _formatStatusHistory,
+  refuseDelivery,
   getMyOrders,
   getMyOrderDetails,
   cancelOrder,

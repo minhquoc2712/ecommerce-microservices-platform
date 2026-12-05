@@ -64,6 +64,9 @@ function errorHandler(error, request, response, next) {
     return response.status(error.statusCode).json(body);
   }
 
+  if (error?.type === 'entity.too.large') {
+    return response.status(413).json({ code: 'PHOTO_TOO_LARGE', message: 'Choose a smaller photo.' });
+  }
   // Case 2: the client sent broken JSON.
   if (error && error.type === "entity.parse.failed") {
     return response.status(400).json({ code: "VALIDATION_FAILED", message: "Invalid JSON body." });

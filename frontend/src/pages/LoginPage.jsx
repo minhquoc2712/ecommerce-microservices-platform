@@ -1,3 +1,4 @@
+import { useTranslation } from '../lib/preferences';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import EcomutLogo from '../components/EcomutLogo';
@@ -5,6 +6,7 @@ import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/useAuth';
 
 export default function LoginPage() {
+  const t = useTranslation();
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -62,21 +64,21 @@ export default function LoginPage() {
             <EcomutLogo />
           </div>
 
-          <h1 className="text-center text-3xl font-bold text-slate-950">Log in</h1>
+          <h1 className="text-center text-3xl font-bold text-slate-950">{t("Log in")}</h1>
 
           {error && (
             <div
               role="alert"
               className="mt-5 rounded-xl border border-rose-200 bg-rose-50/90 px-4 py-3 text-sm font-medium text-rose-700"
             >
-              {error}
+              {t(error)}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
               <label htmlFor="login-email" className="block text-sm font-medium text-slate-800">
-                Email
+                {t("Email")}
               </label>
               <input
                 id="login-email"
@@ -92,7 +94,7 @@ export default function LoginPage() {
 
             <div>
               <label htmlFor="login-password" className="block text-sm font-medium text-slate-800">
-                Password
+                {t("Password")}
               </label>
               <PasswordInput
                 id="login-password"
@@ -107,33 +109,33 @@ export default function LoginPage() {
               disabled={submitting}
               className="mt-2 w-full cursor-pointer rounded-xl bg-[#5532f0] py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#4624e0] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {submitting ? 'Logging in…' : 'Log in'}
+              {submitting ? t('Logging in…') : t('Log in')}
             </button>
           </form>
 
           <p className="mt-6 text-center text-sm text-slate-600">
-            Don’t have an account yet?{' '}
+            {t("Don’t have an account yet?")}{' '}
             <Link to="/register" className="font-semibold text-[#281b78] underline hover:text-[#5532f0]">
-              Sign up now
+              {t("Sign up now")}
             </Link>
           </p>
 
           <div className="mt-6 border-t border-slate-100 pt-4">
-            <p className="text-center text-xs font-medium text-slate-400">Quick demo accounts</p>
+            <p className="text-center text-xs font-medium text-slate-400">{t("Quick demo accounts")}</p>
             <div className="mt-2.5 flex flex-wrap justify-center gap-2">
               <button
                 type="button"
                 onClick={() => fillDemo('customer@shop.com')}
                 className="cursor-pointer rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 hover:border-[#5532f0]/40 hover:bg-indigo-50/60 hover:text-[#5532f0]"
               >
-                Customer (customer@shop.com)
+                {t("Customer (customer@shop.com)")}
               </button>
               <button
                 type="button"
                 onClick={() => fillDemo('admin@shop.com')}
                 className="cursor-pointer rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 hover:border-[#5532f0]/40 hover:bg-indigo-50/60 hover:text-[#5532f0]"
               >
-                Admin (admin@shop.com)
+                {t("Admin (admin@shop.com)")}
               </button>
             </div>
           </div>

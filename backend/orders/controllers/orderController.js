@@ -37,8 +37,8 @@ function _statusForCode(code) {
 async function getMyOrders(req, res) {
   const requestId = randomUUID();
   try {
-    const { status, page, limit } = req.query;
-    const result = await orderService.getMyOrders(req.user.id, { status, page, limit });
+    const { status, lookup, page, limit } = req.query;
+    const result = await orderService.getMyOrders(req.user.id, { status, lookup, page, limit });
     return res.status(200).json(result);
   } catch (err) {
     const code = err.code || 'INTERNAL_SERVER_ERROR';
@@ -73,13 +73,23 @@ async function cancelMyOrder(req, res) {
     const { reason } = req.body || {};
     const result = await orderService.cancelOrder(orderId, {
       userId: req.user.id,
-      role: req.user.role,
+      role: 'CUSTOMER',
       reason,
     });
     return res.status(200).json(result);
   } catch (err) {
     const code = err.code || 'INTERNAL_SERVER_ERROR';
     return res.status(_statusForCode(code)).json(_errorBody(code, err.message, err.details, requestId));
+  }
+}
+
+async function refuseDelivery(req, res) {
+  try {
+    const result = await orderService.refuseDelivery(req.params.orderId, req.user.id, req.body?.reason);
+    return res.json(result);
+  } catch (err) {
+    const code = err.code || 'INTERNAL_SERVER_ERROR';
+    return res.status(_statusForCode(code)).json(_errorBody(code, err.message, err.details, randomUUID()));
   }
 }
 
@@ -157,6 +167,7 @@ async function adminCancelOrder(req, res) {
 }
 
 module.exports = {
+  refuseDelivery,
   getMyOrders,
   getMyOrderDetails,
   cancelMyOrder,

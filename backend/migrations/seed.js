@@ -14,32 +14,30 @@ const { Cart } = require('../cart/models/Cart');
 const { Order, ORDER_STATUS } = require('../orders/models/Order');
 const { PaymentTransaction, PAYMENT_STATUS } = require('../payment/models/PaymentTransaction');
 const { CATALOG_SEED_DATA } = require('./catalogData');
+const { ensureDemoCoupons } = require('../coupons');
 
 const dec = (n) => mongoose.Types.Decimal128.fromString(Number(n).toFixed(2));
 
-async function populateDemoData({ reset = true } = {}) {
-  if (reset) {
-    await Promise.all([
-      PaymentTransaction.deleteMany({}),
-      Order.deleteMany({}),
-      Cart.deleteMany({}),
-      Variant.deleteMany({}),
-      Product.deleteMany({}),
-      User.deleteMany({}),
-    ]);
-  } else {
-    const existingCount = await Product.countDocuments({});
-    if (existingCount >= CATALOG_SEED_DATA.length) {
-      return;
+async function populateDemoData({ reset = false } = {}) {
+  const migrations = mongoose.connection.collection('shop_migrations');
+  async function updateDemoCatalog() {
+    const key = 'owned-media-coupons-reviews-v2';
+    if (!reset && await migrations.findOne({ _id: key })) return;
+    await ensureDemoCoupons();
+    for (const [name, path] of [['Lamzu Maya X 8K', 'lamzu/maya-x'], ['Razer DeathAdder V4 Pro', 'razer/deathadder-v4-pro']]) {
+      await Product.updateOne({ name, externalReviews: { $exists: false } }, { $set: { externalReviews: [
+        { title: 'RTINGS · ' + name, url: 'https://www.rtings.com/mouse/reviews/' + path },
+      ] } });
     }
-    await Promise.all([
-      PaymentTransaction.deleteMany({}),
-      Order.deleteMany({}),
-      Cart.deleteMany({}),
-      Variant.deleteMany({}),
-      Product.deleteMany({}),
-      User.deleteMany({}),
-    ]);
+    await Product.updateMany({ name: /^ASUS (Zenbook|TUF)/, brand: 'ASUS ROG' }, { $set: { brand: 'ASUS' } });
+    await migrations.updateOne({ _id: key }, { $set: { appliedAt: new Date() } }, { upsert: true });
+  }
+  const collections = [require('../reviews/Review'), PaymentTransaction, Order, Cart, Variant, Product, User];
+  if (reset) {
+    await Promise.all(collections.map((model) => model.deleteMany({})));
+  } else {
+    const existing = await Promise.all(collections.map((model) => model.exists({})));
+    if (existing.some(Boolean)) { await updateDemoCatalog(); return; }
   }
 
   const passwordHash = await bcrypt.hash('Password123!', 12);
@@ -76,7 +74,7 @@ async function populateDemoData({ reset = true } = {}) {
       description: entry.description,
       category: entry.category,
       specs: entry.specs || {},
-      rating: entry.rating || 4.9,
+
       featured: Boolean(entry.featured),
       images: entry.images,
       isArchived: false,
@@ -122,7 +120,7 @@ async function populateDemoData({ reset = true } = {}) {
       weightOrSize: '100% Full-Size',
       warranty: 'Discontinued',
     },
-    rating: 4.8,
+
     featured: false,
     images: CATALOG_SEED_DATA[10].images.slice(0, 2),
     isArchived: true,
@@ -170,7 +168,7 @@ async function populateDemoData({ reset = true } = {}) {
     deliveryInfo: {
       name: 'Minh Quoc Ma Tran',
       phone: '+84 912 345 678',
-      address: '268 Ly Thuong Kiet, Ward 14, District 10, Ho Chi Minh City',
+      address: '268 Lý Thường Kiệt, Phường Diên Hồng, TP.HCM',
     },
     items: [
       {
@@ -192,6 +190,14 @@ async function populateDemoData({ reset = true } = {}) {
         quantity: 1,
       },
     ],
+    statusHistory: [
+      {
+        status: ORDER_STATUS.PENDING,
+        at: new Date(Date.now() - 2 * 60 * 60 * 1000),
+        actorRole: 'CUSTOMER',
+        note: 'Order placed',
+      },
+    ],
     createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
     updatedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
   });
@@ -204,7 +210,7 @@ async function populateDemoData({ reset = true } = {}) {
     deliveryInfo: {
       name: 'Minh Quoc Ma Tran',
       phone: '+84 912 345 678',
-      address: '268 Ly Thuong Kiet, Ward 14, District 10, Ho Chi Minh City',
+      address: '268 Lý Thường Kiệt, Phường Diên Hồng, TP.HCM',
     },
     items: [
       {
@@ -224,6 +230,33 @@ async function populateDemoData({ reset = true } = {}) {
         attributes: skatesEntry.variant.attributes,
         priceAtPurchase: dec(12.99),
         quantity: 1,
+      },
+    ],
+    shipment: {
+      carrier: 'GHN',
+      trackingCode: 'GHN-884120',
+      note: 'Fragile esports headset — double bubble wrap',
+      shippedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
+      deliveredAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+    },
+    statusHistory: [
+      {
+        status: ORDER_STATUS.PENDING,
+        at: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+        actorRole: 'CUSTOMER',
+        note: 'Order placed',
+      },
+      {
+        status: ORDER_STATUS.SHIPPED,
+        at: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000),
+        actorRole: 'SELLER_ADMIN',
+        note: 'Handed over to GHN (GHN-884120)',
+      },
+      {
+        status: ORDER_STATUS.DELIVERED,
+        at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+        actorRole: 'SELLER_ADMIN',
+        note: 'Order delivered',
       },
     ],
     createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
@@ -260,6 +293,27 @@ async function populateDemoData({ reset = true } = {}) {
         quantity: 1,
       },
     ],
+    shipment: {
+      carrier: 'Ahamove (2h)',
+      trackingCode: 'AHA-240915',
+      note: 'Bulky chair + laptop — call recipient 15 mins before arrival',
+      shippedAt: new Date(Date.now() - 12 * 60 * 60 * 1000),
+      deliveredAt: null,
+    },
+    statusHistory: [
+      {
+        status: ORDER_STATUS.PENDING,
+        at: new Date(Date.now() - 24 * 60 * 60 * 1000),
+        actorRole: 'CUSTOMER',
+        note: 'Order placed (Cash on Delivery)',
+      },
+      {
+        status: ORDER_STATUS.SHIPPED,
+        at: new Date(Date.now() - 12 * 60 * 60 * 1000),
+        actorRole: 'SELLER_ADMIN',
+        note: 'Handed over to Ahamove (2h) (AHA-240915)',
+      },
+    ],
     createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
     updatedAt: new Date(Date.now() - 12 * 60 * 60 * 1000),
   });
@@ -281,6 +335,7 @@ async function populateDemoData({ reset = true } = {}) {
     },
   ]);
 
+  await updateDemoCatalog();
   console.log(`Seeded 3 sample orders (${order1._id}, ${order2._id}, ${order3._id}) and 2 payment records`);
 }
 
@@ -292,30 +347,23 @@ async function seedData() {
   try {
     try {
       await mongoose.connect(uri, { serverSelectionTimeoutMS: 3000 });
-      console.log(`Connected to MongoDB (${uri}). Cleaning and seeding ecomut Pro Gear catalog...`);
+      console.log(`Connected to MongoDB. Cleaning and seeding ecomut Pro Gear catalog...`);
     } catch (connErr) {
+      if (!/^mongodb:\/\/(127\.0\.0\.1|localhost)(:|\/)/i.test(uri) || process.env.NODE_ENV === 'production') throw connErr;
       console.log(
-        `[Seed Fallback] MongoDB at ${uri} is offline (${connErr.message}). Seeding local embedded database (.mongo-local-data)...`
+        '[Seed Fallback] Local MongoDB is offline. Seeding the persistent embedded database.'
       );
       const { MongoMemoryServer } = require('mongodb-memory-server');
       const dbPath = path.join(__dirname, '../.mongo-local-data');
       fs.mkdirSync(dbPath, { recursive: true });
-      try {
-        embeddedMongo = await MongoMemoryServer.create({
-          instance: { dbName: 'ecommerce', dbPath, storageEngine: 'wiredTiger' },
-        });
-      } catch {
-        embeddedMongo = await MongoMemoryServer.create({
-          instance: { dbName: 'ecommerce' },
-        });
-        console.log(
-          '[Note] Running backend with "npm run dev" will also automatically start embedded MongoDB and seed all 70 products.'
-        );
-      }
+      embeddedMongo = await MongoMemoryServer.create({
+        instance: { dbName: 'ecommerce', dbPath, storageEngine: 'wiredTiger' },
+      });
       await mongoose.connect(embeddedMongo.getUri('ecommerce'));
     }
 
     await populateDemoData({ reset: true });
+    console.log('Seeded demo coupons: WELCOME10, SAVE20');
     console.log('Seed data completed successfully!');
     await mongoose.disconnect();
     if (embeddedMongo) {

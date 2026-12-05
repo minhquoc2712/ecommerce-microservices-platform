@@ -5,112 +5,98 @@
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111" />
     </marker>
-    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#111111" stroke-width="1.6" />
+    <marker id="openArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#111111" stroke-width="1.4" />
     </marker>
-    <style>
-      text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; fill: #111111; }
-      .title { font-size: 16px; font-weight: 700; }
-      .sec { font-size: 13.5px; font-weight: 700; }
-      .box-title { font-size: 12.5px; font-weight: 700; }
-      .body { font-size: 11.2px; font-weight: 400; }
-      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.8px; }
-      .small { font-size: 10.5px; fill: #222222; }
-      .label-bg { fill: #ffffff; }
-      .frame { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
-      .box { fill: #ffffff; stroke: #111111; stroke-width: 1.4; }
-      .box-tint { fill: #f5f5f7; stroke: #111111; stroke-width: 1.4; }
-      .box-dash { fill: #ffffff; stroke: #111111; stroke-width: 1.3; stroke-dasharray: 5 4; }
-      .line { fill: none; stroke: #111111; stroke-width: 1.4; }
-      .line-dash { fill: none; stroke: #111111; stroke-width: 1.3; stroke-dasharray: 5 4; }
-    </style>
   </defs>
+  <style>
+    text { font-family: "Segoe UI", "Liberation Sans", Arial, sans-serif; fill: #111111; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 12.5px; fill: #444444; }
+    .sec { font-size: 14px; font-weight: 700; }
+    .box-title { font-size: 13px; font-weight: 700; }
+    .act { font-size: 12.5px; font-weight: 500; }
+    .small { font-size: 11.5px; fill: #222222; }
+    .guard { font-size: 11px; fill: #222222; font-style: italic; }
+    .mono { font-family: "Consolas", "Courier New", monospace; font-size: 11px; fill: #111111; }
+    .frame { fill: #ffffff; stroke: #222222; stroke-width: 1.5; }
+    .lane-hdr { fill: #f1f3f5; stroke: #222222; stroke-width: 1.4; }
+    .lane { fill: #ffffff; stroke: #222222; stroke-width: 1.4; }
+    .box { fill: #ffffff; stroke: #111111; stroke-width: 1.4; }
+    .box-tint { fill: #f3f4f6; stroke: #111111; stroke-width: 1.4; }
+    .box-dash { fill: #fafafa; stroke: #555555; stroke-width: 1.3; stroke-dasharray: 6 4; }
+    .oval { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .diamond { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .line { stroke: #111111; stroke-width: 1.4; fill: none; }
+    .line-dash { stroke: #333333; stroke-width: 1.3; stroke-dasharray: 6 4; fill: none; }
+    .label-bg { fill: #ffffff; }
+  </style>
 
 
-  <!-- Outer Header -->
-  <text x="640" y="34" text-anchor="middle" class="title">Software Testing Pyramid &amp; Sprint 2 System Verification Architecture (Task 5.2 — 56 Automated Tests)</text>
+  <text x="640" y="34" text-anchor="middle" class="title">Multi-Layer Software Testing Pyramid &amp; Sprint 2 Verification Matrix (117 Automated Tests)</text>
 
-  <!-- LEFT PANEL: Testing Pyramid -->
-  <rect x="24" y="54" width="590" height="602" class="frame" />
-  <text x="42" y="80" class="sec">1. Multi-Layer Automated Testing Pyramid</text>
+  <!-- LEFT PANEL -->
+  <rect x="24" y="56" width="600" height="600" class="frame" />
+  <text x="44" y="84" class="sec">1. Layered Testing Pyramid (CI Quality Gates)</text>
 
-  <!-- Layer 5 (Apex): E2E -->
-  <polygon points="319,102 228,182 410,182" class="box-dash" />
-  <text x="319" y="148" text-anchor="middle" class="box-title">E2E Hook</text>
-  <text x="319" y="165" text-anchor="middle" class="small">Playwright (CI)</text>
+  <polygon points="324,104 200,224 448,224" class="box-tint" />
+  <text x="324" y="172" text-anchor="middle" class="box-title">E2E Browser QA</text>
+  <text x="324" y="190" text-anchor="middle" class="small">Customer + Admin</text>
+  <text x="324" y="207" text-anchor="middle" class="small">Dual-Session Flows</text>
 
-  <!-- Layer 4: HTTP Integration -->
-  <polygon points="222,188 416,188 468,284 170,284" class="box-tint" />
-  <text x="319" y="216" text-anchor="middle" class="box-title">HTTP/DB Integration (18)</text>
-  <text x="319" y="235" text-anchor="middle" class="small">admin-api.test.js (Express + Mongo 7)</text>
-  <text x="319" y="253" text-anchor="middle" class="small">Stock Race · Safe Delete · Cancel</text>
-  <text x="319" y="272" text-anchor="middle" class="box-title">[18 / 18 PASS in CI]</text>
+  <polygon points="196,234 452,234 516,352 132,352" class="box" />
+  <text x="324" y="272" text-anchor="middle" class="box-title">HTTP, MongoDB &amp; Ops Tests</text>
+  <text x="324" y="292" text-anchor="middle" class="small">25 Admin/Order HTTP Integration Tests</text>
+  <text x="324" y="310" text-anchor="middle" class="small">7 Security RBAC + 12 Ops Health/Log Tests</text>
+  <text x="324" y="332" text-anchor="middle" class="small" font-weight="700">44 Live HTTP &amp; Security/Ops · 100% Pass</text>
 
-  <!-- Layer 3: Sprint 2 System Scenarios -->
-  <polygon points="164,290 474,290 524,394 114,394" class="box" />
-  <text x="319" y="319" text-anchor="middle" class="box-title">Sprint 2 System Scenario Suite (18 — NEW)</text>
-  <text x="319" y="338" text-anchor="middle" class="small">backend/tests/unit/system/system-scenarios.test.js</text>
-  <text x="319" y="356" text-anchor="middle" class="small">Normal (N1–N6) · Edge (E1–E6) · Failure (F1–F5) · Ops (O1)</text>
-  <text x="319" y="376" text-anchor="middle" class="box-title">[18 / 18 PASS via npm test]</text>
+  <polygon points="128,362 520,362 578,486 70,486" class="box-tint" />
+  <text x="324" y="402" text-anchor="middle" class="box-title">Domain Unit, Coupon &amp; System Scenarios</text>
+  <text x="324" y="422" text-anchor="middle" class="small">Auth, Cart, Catalog, Checkout, Coupons &amp; Reviews (55 Tests)</text>
+  <text x="324" y="440" text-anchor="middle" class="small">Sprint 2 System Suite: Normal N1–N6, Edge E1–E6, Failure F1–F5, O1 (18)</text>
+  <text x="324" y="462" text-anchor="middle" class="small" font-weight="700">73 Unit &amp; System Tests (npm test) · 100% Pass</text>
 
-  <!-- Layer 2: Sprint 1 Unit Tests -->
-  <polygon points="108,400 530,400 572,504 66,504" class="box-tint" />
-  <text x="319" y="430" text-anchor="middle" class="box-title">Domain Service &amp; Middleware Unit Tests (20 Tests)</text>
-  <text x="319" y="448" text-anchor="middle" class="small">authMiddleware (3) · authService (5) · cartService (4)</text>
-  <text x="319" y="466" text-anchor="middle" class="small">catalogReadService (4) · checkoutService (4)</text>
-  <text x="319" y="486" text-anchor="middle" class="box-title">[20 / 20 PASS via npm test]</text>
+  <rect x="48" y="498" width="552" height="74" rx="4" class="box" />
+  <text x="324" y="523" text-anchor="middle" class="box-title">Static Analysis &amp; Build Gates (Pre-Test CI)</text>
+  <text x="324" y="544" text-anchor="middle" class="small">ESLint (0 errors) · TypeScript tsc --noEmit (0 errors) · Vite 8 Build</text>
+  <text x="324" y="562" text-anchor="middle" class="small">Docker Compose Schema Validation · MongoDB Backup &amp; Restore Verified</text>
 
-  <!-- Layer 1 (Base): Static Gates -->
-  <rect x="48" y="512" width="542" height="72" rx="6" class="box" />
-  <text x="319" y="536" text-anchor="middle" class="box-title">Static Analysis &amp; Build Quality Gates (Frontend)</text>
-  <text x="319" y="555" text-anchor="middle" class="small">ESLint (0 errors, 0 warnings) · TypeScript strict tsc --noEmit (0 errors) · Vite 8 Production Bundle</text>
-  <text x="319" y="573" text-anchor="middle" class="small">Docker Compose Schema Validation (docker-compose.yml &amp; docker-compose.prod.yml: exit 0)</text>
+  <rect x="48" y="586" width="552" height="52" rx="4" class="box-dash" />
+  <text x="324" y="608" text-anchor="middle" class="box-title">Total Verified Automation: 117 / 117 Tests Passing (0 Failures)</text>
+  <text x="324" y="627" text-anchor="middle" class="small">73 Unit/System + 25 Live MongoDB HTTP + 7 Security RBAC + 12 Ops Telemetry/Logs</text>
 
-  <!-- Bottom note inside Left Panel -->
-  <text x="48" y="612" class="small">• Fast deterministic feedback: 38 unit + system tests complete in ~1.2 s with zero DB startup delay.</text>
-  <text x="48" y="630" class="small">• Full persistence assurance: 18 live Express + MongoDB 7 HTTP tests execute automatically in GitHub Actions CI.</text>
+  <!-- RIGHT PANEL -->
+  <rect x="644" y="56" width="612" height="600" class="frame" />
+  <text x="664" y="84" class="sec">2. Sprint 2 System Scenario Coverage Matrix</text>
 
-  <!-- Connector arrows between panels -->
-  <line x1="614" y1="342" x2="652" y2="342" class="line" marker-end="url(#arrow)" />
-  <line x1="614" y1="238" x2="652" y2="238" class="line-dash" marker-end="url(#arrow)" />
+  <rect x="664" y="102" width="572" height="148" rx="4" class="box" />
+  <rect x="664" y="102" width="572" height="28" class="box-tint" />
+  <text x="678" y="121" class="box-title">Normal Scenarios (N1–N6 + Coupons &amp; Verified Reviews)</text>
+  <text x="678" y="148" class="small">• N1 (UC1): Registration, bcrypt 12 rounds &amp; signed JWT login</text>
+  <text x="678" y="166" class="small">• N2 (UC2–3): Multi-facet search, brand/price filters &amp; sorting</text>
+  <text x="678" y="184" class="small">• N3–N4 (UC4–5, UC10): Live Decimal128 cart, coupons &amp; checkout</text>
+  <text x="678" y="202" class="small">• N5 (UC9, UC7): 5-step delivery tracking, receipt confirm &amp; reviews</text>
+  <text x="678" y="220" class="small">• N6 (UC8, UC11): Safe physical delete (204) vs soft-archive (200)</text>
 
-  <!-- RIGHT PANEL: Sprint 2 Scenario Matrix -->
-  <rect x="656" y="54" width="600" height="602" class="frame" />
-  <text x="674" y="80" class="sec">2. Sprint 2 System Scenario Coverage Matrix (Task 5.2)</text>
+  <rect x="664" y="264" width="572" height="146" rx="4" class="box" />
+  <rect x="664" y="264" width="572" height="28" class="box-tint" />
+  <text x="678" y="283" class="box-title">Edge &amp; Boundary Scenarios (E1–E6)</text>
+  <text x="678" y="310" class="small">• E1 (UC5): Exact inventory depletion down to stock = 0</text>
+  <text x="678" y="328" class="small">• E2 (UC4–5): Zero and negative quantity validation guard</text>
+  <text x="678" y="346" class="small">• E3 (UC4): Cart auto-clamps quantity with warning on stock drop</text>
+  <text x="678" y="364" class="small">• E4–E5 (UC2): Regex sanitization &amp; pagination bounds enforcement</text>
+  <text x="678" y="382" class="small">• E6 (UC6, UC9, UC11): Single-shot restock on cancel &amp; return</text>
 
-  <!-- Card 1: Normal -->
-  <rect x="674" y="96" width="564" height="122" rx="8" class="box" />
-  <text x="690" y="118" class="box-title">A. Normal Scenarios (N1–N6) — Happy-Path &amp; Core Lifecycles</text>
-  <line x1="690" y1="126" x2="1222" y2="126" stroke="#cccccc" stroke-width="1" />
-  <text x="690" y="144" class="body">• N1: User registration, bcrypt (12 rounds) hashing &amp; JWT login (UC1)</text>
-  <text x="690" y="162" class="body">• N2 / N3: Multi-facet price sorting &amp; live Decimal128 cart totals (UC2–UC4)</text>
-  <text x="690" y="180" class="body">• N4: Full checkout (stock reserve → payment → order snapshot → clear cart) (UC5, UC10)</text>
-  <text x="690" y="198" class="body">• N5 / N6: Forward-only status (orderService) &amp; Safe Delete 204 vs Soft-Archive 200 (UC8–UC9)</text>
+  <rect x="664" y="424" width="572" height="146" rx="4" class="box" />
+  <rect x="664" y="424" width="572" height="28" class="box-tint" />
+  <text x="678" y="443" class="box-title">Failure, Security &amp; Concurrency Scenarios (F1–F5 + 7 Security)</text>
+  <text x="678" y="470" class="small">• F1 (UC5, UC10): Payment declined → atomic stock &amp; coupon rollback</text>
+  <text x="678" y="488" class="small">• F2 (UC5): Insufficient stock aborts checkout before payment</text>
+  <text x="678" y="506" class="small">• F3 (UC1, UC8, UC9): RBAC blocks CUSTOMER on admin routes (403)</text>
+  <text x="678" y="524" class="small">• F4 (UC5, UC8): Malformed JSON (400) &amp; duplicate SKU (409)</text>
+  <text x="678" y="542" class="small">• F5 (UC1): Missing/expired/forged JWT rejected cleanly (401)</text>
 
-  <!-- Card 2: Edge -->
-  <rect x="674" y="232" width="564" height="122" rx="8" class="box" />
-  <text x="690" y="254" class="box-title">B. Edge Scenarios (E1–E6) — Boundaries, Sanitization &amp; Idempotency</text>
-  <line x1="690" y1="262" x2="1222" y2="262" stroke="#cccccc" stroke-width="1" />
-  <text x="690" y="280" class="body">• E1: Exact inventory depletion boundary (stock drops cleanly to 0) (UC5)</text>
-  <text x="690" y="298" class="body">• E2 / E3: Blocks qty 0 / -5; auto-clamps cart qty when catalog stock drops (UC4, C6)</text>
-  <text x="690" y="316" class="body">• E4 / E5: Regex metacharacter search escaping &amp; pagination bounds (page &lt; 1, limit &gt; 50) (UC2)</text>
-  <text x="690" y="334" class="body">• E6: Guarded cancelOrder() idempotency &amp; concurrent single-shot stock restoration (UC6, UC11)</text>
-
-  <!-- Card 3: Failure -->
-  <rect x="674" y="368" width="564" height="122" rx="8" class="box" />
-  <text x="690" y="390" class="box-title">C. Failure Scenarios (F1–F5) — Fault Tolerance &amp; Security Guards</text>
-  <line x1="690" y1="398" x2="1222" y2="398" stroke="#cccccc" stroke-width="1" />
-  <text x="690" y="416" class="body">• F1: Payment decline (402) triggers compensating stock rollback &amp; preserves cart (C8)</text>
-  <text x="690" y="434" class="body">• F2: Insufficient stock (409) aborts checkout before invoking payment gateway (C3)</text>
-  <text x="690" y="452" class="body">• F3 / F5: RBAC requireRole blocks CUSTOMER (403) and missing token (401) (UC1, UC7)</text>
-  <text x="690" y="470" class="body">• F4: Global errorHandler maps broken JSON → 400 &amp; Mongo E11000 → 409 DUPLICATE_SKU</text>
-
-  <!-- Card 4: Ops + Summary -->
-  <rect x="674" y="504" width="564" height="62" rx="8" class="box-tint" />
-  <text x="690" y="526" class="box-title">D. Operational Telemetry (O1 — Track 6a Integration)</text>
-  <text x="690" y="546" class="body">• Verifies app.getHealthPayload(): status, version 1.2.0, uptime, DB readyState &amp; memoryMb</text>
-
-  <rect x="674" y="578" width="564" height="62" rx="6" class="box" />
-  <text x="956" y="602" text-anchor="middle" class="box-title">Verified Traceability Coverage: UC1–UC11 · Semantic Constraints C1–C12</text>
-  <text x="956" y="624" text-anchor="middle" class="small">Runner: Node.js 22 Built-in node:test + node:assert/strict · 0 External Test Framework Dependencies</text>
+  <rect x="664" y="584" width="572" height="54" rx="4" class="box-tint" />
+  <text x="678" y="605" class="box-title">Operational &amp; Logging Telemetry (O1 + 12 Ops Tests — Track 6a)</text>
+  <text x="678" y="624" class="small">• Verifies /health payload, error hygiene &amp; redacted NDJSON request logs</text>
 </svg>

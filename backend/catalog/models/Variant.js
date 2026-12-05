@@ -30,6 +30,7 @@ const variantSchema = new mongoose.Schema(
       min: [0, 'Stock cannot be negative'],
       default: 0,
     },
+    restockedOrders: { type: [mongoose.Schema.Types.ObjectId], default: undefined, select: false },
     isArchived: {
       type: Boolean,
       default: false,
@@ -38,8 +39,6 @@ const variantSchema = new mongoose.Schema(
   },
   { timestamps: false, versionKey: false }
 );
-
-variantSchema.index({ sku: 1 }, { unique: true });
 
 const Variant = mongoose.model('Variant', variantSchema, 'variants');
 

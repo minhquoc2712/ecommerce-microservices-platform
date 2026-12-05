@@ -16,22 +16,23 @@ The system defines two primary human actors and one secondary automated system a
 \section{Functional Requirements and Use-Case Modeling}
 The system scope encompasses eleven formal use cases spanning storefront, inventory, order processing, and administrative domains. Figure~\ref{fig:use_case} illustrates the UML 2.5 Use-Case Diagram for the platform.
 
-\begin{figure}[H]
+\begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.95\textwidth]{figures/diagrams/fig1_1_use_case.png}
+    \includegraphics[width=0.86\textwidth]{figures/diagrams/fig1_1_use_case.png}
     \caption{Whole-System UML 2.5 Use-Case Diagram for the \textit{ecomut} Platform}
     \label{fig:use_case}
 \end{figure}
 
 \subsection{Use-Case Specifications}
+Table~\ref{tab:use_cases} summarizes the eleven formal functional use cases covering customer storefront discovery, checkout, order delivery/return tracking, verified reviews, and seller/admin operations.
 
-\begin{table}[H]
+\begin{table}[htbp]
 \centering
 \small
 \caption{System Functional Requirements and Use-Case Catalog}
 \label{tab:use_cases}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|c|p{3.2cm}|p{2.4cm}|X|}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{|c|p{3.3cm}|p{2.4cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{ID} & \textbf{Use Case Name} & \textbf{Primary Actor} & \textbf{Core Functional Scope} \\
 \hline
@@ -45,13 +46,13 @@ UC4 & Manage Shopping Cart & Customer & Persistent cart management; quantity adj
 \hline
 UC5 & Checkout \& Place Order & Customer & Multi-step order submission validating stock, charging payment, creating order snapshot, and clearing cart. \\
 \hline
-UC6 & Track Order History & Customer & Historical listing of customer orders, immutable snapshot inspection, and self-service cancellation of \texttt{PENDING} orders. \\
+UC6 & Track \& Confirm Orders & Customer & Order history, 5-step delivery tracking, receipt confirmation with proof photo, return/rejection request, and \texttt{PENDING} self-cancellation. \\
 \hline
-UC7 & Submit Product Review & Customer & \textit{(Optional / Post-MVP)} Submission of customer ratings and verified purchase reviews. \\
+UC7 & Submit Product Review & Customer & Verified-purchase product rating (1--5 stars), photo upload to local \texttt{/cdn/}, delivery rating, and store owner reply. \\
 \hline
-UC8 & Manage Products \& Stock & Seller / Admin & Administrative CRUD over products and SKU variants, stock updates, and safe-deletion vs soft-archival check. \\
+UC8 & Manage Products \& Stock & Seller / Admin & Administrative CRUD over products, SKU variants, coupons, local \texttt{/cdn/} photos, stock updates, and safe delete vs soft-archival. \\
 \hline
-UC9 & Manage \& Fulfill Orders & Seller / Admin & Order filtering, inspection, status advancement (\texttt{PENDING} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}), and administrative cancellation. \\
+UC9 & Manage \& Fulfill Orders & Seller / Admin & Order filtering, approval, carrier/tracking updates (\texttt{PENDING} $\rightarrow$ \texttt{CONFIRMED} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED} $\rightarrow$ \texttt{COMPLETED}), returns, and cancellation. \\
 \hline
 UC10 & Process Mock Payment & Mock Gateway & Execution of simulated payment transactions supporting idempotent retry and deterministic test modes. \\
 \hline
@@ -65,44 +66,40 @@ In accordance with academic Software Engineering standards (RUP and Cockburn met
 
 % --- UC1 ---
 \subsubsection{UC-01: User Registration and Authentication}
-\noindent
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|p{3.5cm}|X|}
+{\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{xltabular}{\textwidth}{|p{3.2cm}|>{\raggedright\arraybackslash}X|}
 \hline
-\textbf{Actor(s)} & Guest (Unauthenticated Visitor), Customer, Admin \\
+\textbf{Use-case name} & UC-01 --- User Registration and Authentication \\
 \hline
-\textbf{Secondary Actor(s)} & None \\
+\textbf{Actor} & Guest (Unauthenticated Visitor), Customer, Seller / Admin \\
 \hline
 \textbf{Description} & A visitor registers for a new customer account, or an existing user authenticates with email and password to receive a signed JSON Web Token (JWT) session token. \\
 \hline
-\textbf{Trigger} & User selects ``Sign Up'' or ``Log In'' in the storefront header. \\
+\textbf{Preconditions} & For registration: visitor has a valid email not yet registered. For login: user account exists in \texttt{users}. \\
 \hline
-\textbf{Precondition} & For registration: visitor has a valid email not yet registered. For login: user account exists with status \texttt{ACTIVE}. \\
-\hline
-\textbf{Main Flow} & 
-1. User navigates to the authentication modal and submits full name, email, and password. \newline
-2. System validates email format and enforces password complexity ($\ge 8$ characters). \newline
+\textbf{Normal Flow} &
+1. User navigates to the authentication screen and submits email, password, and password confirmation. \newline
+2. System validates email format and enforces password length ($\ge 8$ characters). \newline
 3. System verifies that the provided email is unique across the \texttt{users} collection. \newline
-4. System generates a salt, hashes the password via \texttt{bcrypt} (cost factor 10), and inserts a new document into \texttt{users} with role \texttt{CUSTOMER} and status \texttt{ACTIVE}. \newline
-5. System generates a signed HMAC-SHA256 JWT containing claims (\texttt{userId}, \texttt{email}, \texttt{role}). \newline
-6. System returns the JWT token and profile payload; client stores the token and redirects to the storefront. \\
+4. System hashes the password via \texttt{bcryptjs} (cost factor 12) and inserts a new document into \texttt{users} with role \texttt{CUSTOMER}. \newline
+5. System generates a signed HMAC-SHA256 JWT containing claims (\texttt{sub}, \texttt{email}, \texttt{role}). \newline
+6. System returns the JWT token and profile payload; client stores the session and navigates to the storefront. \\
 \hline
-\textbf{Alternative Flows} & 
-1a. User selects Login: \newline
-\quad 1a.1. User enters registered email and password. \newline
-\quad 1a.2. System retrieves user record and verifies password hash with \texttt{bcrypt.compare()}. \newline
-\quad 1a.3. System checks that account status is \texttt{ACTIVE}, issues JWT token, and redirects based on role (\texttt{CUSTOMER} $\rightarrow$ Shop, \texttt{ADMIN} $\rightarrow$ Admin Dashboard). \\
+\textbf{Exceptions} &
+2.E1. Invalid input format (malformed email, weak password, mismatch) $\rightarrow$ HTTP 400 (\texttt{VALIDATION\_FAILED}). \newline
+3.E1. Email already registered $\rightarrow$ HTTP 409 Conflict (\texttt{EMAIL\_ALREADY\_EXISTS}). \newline
+1a.E1. Invalid credentials $\rightarrow$ HTTP 401 Unauthorized (\texttt{UNAUTHORIZED}) without revealing whether the email exists. \\
 \hline
-\textbf{Exception Flows} & 
-2.E1. Invalid input format (malformed email, weak password) $\rightarrow$ System returns HTTP 400 with validation error details. \newline
-3.E1. Email already registered $\rightarrow$ System returns HTTP 409 Conflict (``Email is already in use'') and suggests logging in. \newline
-1a.E1. Invalid credentials $\rightarrow$ System returns HTTP 401 Unauthorized (``Invalid email or password'') without revealing whether the email exists. \newline
-1a.E2. Account suspended / disabled $\rightarrow$ System returns HTTP 403 Forbidden. \\
+\textbf{Alternative Flows} &
+1a. User selects Login: enters email and password $\rightarrow$ System verifies password hash via \texttt{bcrypt.compare()}, issues JWT, and routes by role (\texttt{CUSTOMER} $\rightarrow$ Storefront, \texttt{SELLER\_ADMIN} $\rightarrow$ Admin Portal). \\
 \hline
-\textbf{Postcondition} & An active user account is persisted; the client holds a valid JWT for subsequent authenticated API requests. \\
+\textbf{Postconditions} & An active user account is persisted; the client holds a valid JWT for subsequent authenticated requests. \\
 \hline
-\end{tabularx}
-\vspace{1em}
+\textbf{Related NFR} & NFR-3 (Security \& RBAC); C1 (Unique Email) \\
+\hline
+\end{xltabular}
+}
 
 % --- UC2 ---
 \subsubsection{UC-02: Search and Browse Product Catalog}
@@ -110,15 +107,11 @@ In accordance with academic Software Engineering standards (RUP and Cockburn met
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|p{3.5cm}|X|}
 \hline
-\textbf{Actor(s)} & Customer, Guest (Public) \\
-\hline
-\textbf{Secondary Actor(s)} & None \\
+\textbf{Actor} & Customer, Guest (Public) \\
 \hline
 \textbf{Description} & A user browses published products, performs keyword searches, applies category filters, and paginates through active catalog items. \\
 \hline
-\textbf{Trigger} & User opens the shop catalog or submits a search query in the search bar. \\
-\hline
-\textbf{Precondition} & None (publicly accessible). \\
+\textbf{Preconditions} & None (publicly accessible). \\
 \hline
 \textbf{Main Flow} & 
 1. User navigates to the product catalog view. \newline
@@ -145,15 +138,11 @@ In accordance with academic Software Engineering standards (RUP and Cockburn met
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|p{3.5cm}|X|}
 \hline
-\textbf{Actor(s)} & Customer, Guest (Public) \\
-\hline
-\textbf{Secondary Actor(s)} & None \\
+\textbf{Actor} & Customer, Guest (Public) \\
 \hline
 \textbf{Description} & A user inspects detailed product specifications, image galleries, and interacts with SKU variant options (size, color) with real-time stock and price synchronization. \\
 \hline
-\textbf{Trigger} & User clicks on any product card in catalog or search results. \\
-\hline
-\textbf{Precondition} & Product exists and is not soft-archived (\texttt{isArchived == false}). \\
+\textbf{Preconditions} & Product exists and is not soft-archived (\texttt{isArchived == false}). \\
 \hline
 \textbf{Main Flow} & 
 1. User selects a product card. \newline
@@ -181,15 +170,11 @@ In accordance with academic Software Engineering standards (RUP and Cockburn met
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|p{3.5cm}|X|}
 \hline
-\textbf{Actor(s)} & Customer \\
-\hline
-\textbf{Secondary Actor(s)} & None \\
+\textbf{Actor} & Customer \\
 \hline
 \textbf{Description} & A customer manages persistent shopping cart items, modifying quantities, removing lines, and verifying that cart quantities never exceed physical variant stock. \\
 \hline
-\textbf{Trigger} & Customer clicks ``Add to Cart'' or toggles the slide-out cart drawer. \\
-\hline
-\textbf{Precondition} & Customer is authenticated; target variant has physical stock $> 0$. \\
+\textbf{Preconditions} & Customer is authenticated; target variant has physical stock $> 0$. \\
 \hline
 \textbf{Main Flow} & 
 1. Customer selects quantity $q$ on product page and clicks ``Add to Cart''. \newline
@@ -207,7 +192,7 @@ In accordance with academic Software Engineering standards (RUP and Cockburn met
 \quad 1b.1. System removes the item entry from \texttt{carts.items} and updates cart subtotal. \\
 \hline
 \textbf{Exception Flows} & 
-4.E1. Requested quantity exceeds available physical stock $\rightarrow$ System caps item quantity at available stock, updates cart, and returns HTTP 400 with a warning message. \newline
+4.E1. Requested quantity exceeds available physical stock $\rightarrow$ System caps item quantity or rejects addition with HTTP 409 Conflict (\texttt{INSUFFICIENT\_STOCK}) and displays a stock warning. \newline
 3.E1. Variant has become completely out of stock $\rightarrow$ System flags line item as unavailable and prompts customer to remove it before proceeding to checkout. \\
 \hline
 \textbf{Postcondition} & Persistent shopping cart is updated in MongoDB with verified stock bounds and accurate line totals. \\
@@ -217,45 +202,40 @@ In accordance with academic Software Engineering standards (RUP and Cockburn met
 
 % --- UC5 ---
 \subsubsection{UC-05: Checkout and Place Order}
-\noindent
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|p{3.5cm}|X|}
+{\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{xltabular}{\textwidth}{|p{3.2cm}|>{\raggedright\arraybackslash}X|}
 \hline
-\textbf{Actor(s)} & Customer \\
+\textbf{Use-case name} & UC-05 --- Checkout and Place Order \\
 \hline
-\textbf{Secondary Actor(s)} & Mock Payment Gateway \\
+\textbf{Actor} & Customer (primary); Mock Payment Gateway (secondary) \\
 \hline
-\textbf{Description} & Customer enters delivery details, chooses payment method, reviews line items, and submits order. The system executes a multi-document ACID transaction that verifies stock, decrements inventory atomically, charges mock payment, generates immutable order snapshot, and clears cart. \\
+\textbf{Description} & Customer enters delivery details, optionally applies a voucher code, selects Online or COD payment, and submits the order. The system validates stock and voucher eligibility, deducts inventory atomically, processes payment, stores an immutable order snapshot, and clears the cart. \\
 \hline
-\textbf{Trigger} & Customer clicks ``Place Order'' on the checkout page. \\
+\textbf{Preconditions} & Customer is authenticated; cart contains at least one in-stock item; shipping details are complete. \\
 \hline
-\textbf{Precondition} & Customer is authenticated; cart contains at least one item; delivery information is complete. \\
+\textbf{Normal Flow} &
+1. Customer reviews cart summary, enters recipient name, phone, and address, optionally selects a voucher (e.g., \texttt{WELCOME10}), and chooses payment method. \newline
+2. Customer submits checkout with an \texttt{Idempotency-Key}. \newline
+3. System validates coupon rules (expiry, minimum subtotal, remaining usage) and atomically deducts variant stock using conditional guard \texttt{\{ stock: \{ \$gte: qty \} \}}. \newline
+4. For online payment, System invokes Mock Payment Gateway and records the transaction in \texttt{payment\_transactions} with status \texttt{SUCCESS}. \newline
+5. System creates an immutable document in \texttt{orders} containing item snapshots, delivery info, discount details, total amount (\texttt{Decimal128}), and initial status \texttt{PENDING}. \newline
+6. System clears customer's cart in \texttt{carts} and returns HTTP 201 Created with order reference and tracking code. \\
 \hline
-\textbf{Main Flow} & 
-1. Customer reviews cart summary, inputs shipping address (recipient, phone, street, city), and selects payment method. \newline
-2. Customer confirms checkout submission with an auto-generated client-side \texttt{Idempotency-Key}. \newline
-3. Backend initiates a MongoDB multi-document ACID transaction with session write concern \texttt{majority}. \newline
-4. System re-validates that all items in cart remain available with sufficient physical stock. \newline
-5. System atomically decrements stock for each SKU in \texttt{variants} using conditional filter \texttt{\{ stock: \{ \$gte: qty \} \}}. \newline
-6. System invokes Mock Payment Gateway with idempotency key; gateway returns authorization code and transaction ID. \newline
-7. System persists payment record in \texttt{payment\_tx} with status \texttt{SUCCESS}. \newline
-8. System creates immutable order document in \texttt{orders} containing embedded item snapshots (frozen price, SKU code, variant attributes), customer ID, delivery snapshot, total amount, and initial status \texttt{PENDING}. \newline
-9. System empties customer's cart in \texttt{carts}. \newline
-10. System commits transaction and returns order confirmation; client navigates to Order Success page displaying order reference number. \\
+\textbf{Exceptions} &
+4.E1. Concurrent stock shortage $\rightarrow$ System aborts checkout, restores any already-reserved SKUs, and returns HTTP 409 Conflict (\texttt{INSUFFICIENT\_STOCK}). \newline
+4.E2. Mock payment declined $\rightarrow$ System atomically restores reserved stock and coupon usage, logs \texttt{FAILED} in \texttt{payment\_transactions}, preserves the cart, and returns HTTP 402 Payment Required (\texttt{PAYMENT\_FAILED}). \newline
+3.E1. Invalid or expired coupon $\rightarrow$ System rejects checkout before deducting stock with HTTP 400 (\texttt{INVALID\_COUPON}). \\
 \hline
-\textbf{Alternative Flows} & 
-1a. Customer selects Cash on Delivery (COD) payment method: \newline
-\quad 1a.1. Mock payment gateway charge step is bypassed; payment status is set to \texttt{UNPAID} and order status to \texttt{PENDING}. \\
+\textbf{Alternative Flows} &
+1a. Customer selects Cash on Delivery (COD): online charge is bypassed; payment status is set to \texttt{PENDING} (collected upon delivery) and order starts in \texttt{PENDING}. \\
 \hline
-\textbf{Exception Flows} & 
-4.E1. Inventory became insufficient concurrently $\rightarrow$ System aborts transaction, rolls back modifications, and returns HTTP 409 Conflict identifying out-of-stock items. \newline
-6.E1. Mock Payment Gateway returns declined (e.g. simulated card error) $\rightarrow$ System aborts transaction, restores inventory decrements, records failed transaction in \texttt{payment\_tx}, and returns HTTP 402 Payment Required without creating an order. \newline
-2.E1. Duplicate checkout request with identical idempotency key $\rightarrow$ System detects existing transaction and returns original cached order result without double-charging. \\
+\textbf{Postconditions} & Order document is persisted in \texttt{PENDING} state; variant inventory and coupon uses are decremented atomically; shopping cart is cleared. \\
 \hline
-\textbf{Postcondition} & Order document is created with status \texttt{PENDING}; inventory is decremented; shopping cart is cleared. \\
+\textbf{Related NFR} & NFR-4, NFR-5, NFR-8; C3, C7, C8, C12 \\
 \hline
-\end{tabularx}
-\vspace{1em}
+\end{xltabular}
+}
 
 % --- UC6 ---
 \subsubsection{UC-06: View Order History and Self-Service Cancellation}
@@ -263,15 +243,11 @@ In accordance with academic Software Engineering standards (RUP and Cockburn met
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|p{3.5cm}|X|}
 \hline
-\textbf{Actor(s)} & Customer \\
+\textbf{Actor} & Customer \\
 \hline
-\textbf{Secondary Actor(s)} & None \\
+\textbf{Description} & Customer reviews historical orders, inspects immutable line item snapshots and 5-step delivery tracking status, confirms receipt, requests returns, or cancels a \texttt{PENDING} order with automatic inventory restoration. \\
 \hline
-\textbf{Description} & Customer reviews historical orders, inspects immutable line item snapshots and tracking status, and cancels an order if it remains in \texttt{PENDING} state with automatic inventory restoration. \\
-\hline
-\textbf{Trigger} & Customer navigates to ``My Orders'' section in user profile. \\
-\hline
-\textbf{Precondition} & Customer is authenticated. \\
+\textbf{Preconditions} & Customer is authenticated. \\
 \hline
 \textbf{Main Flow} & 
 1. Customer opens Order History view. \newline
@@ -287,7 +263,7 @@ In accordance with academic Software Engineering standards (RUP and Cockburn met
 None. \\
 \hline
 \textbf{Exception Flows} & 
-6.E1. Order has already advanced to \texttt{SHIPPED} or \texttt{DELIVERED} $\rightarrow$ System rejects cancellation with HTTP 400 Bad Request (``Cannot cancel an order that has already shipped''). \newline
+6.E1. Order has already advanced past \texttt{PENDING} (e.g., \texttt{CONFIRMED}, \texttt{SHIPPED}, \texttt{DELIVERED}) $\rightarrow$ System rejects self-cancellation with HTTP 409 Conflict (\texttt{ORDER\_NOT\_CANCELLABLE}). \newline
 6.E2. Order is already \texttt{CANCELLED} $\rightarrow$ System returns idempotent HTTP 200 without duplicate inventory restock. \\
 \hline
 \textbf{Postcondition} & Order status is updated to \texttt{CANCELLED}; physical variant inventories are accurately restored to MongoDB. \\
@@ -295,54 +271,51 @@ None. \\
 \end{tabularx}
 \vspace{1em}
 
+\clearpage
 % --- UC7 ---
-\subsubsection{UC-07: Submit Product Review (Post-MVP)}
-\noindent
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|p{3.5cm}|X|}
+\subsubsection{UC-07: Submit Verified Product Review and Delivery Rating}
+{\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{xltabular}{\textwidth}{|p{3.2cm}|>{\raggedright\arraybackslash}X|}
 \hline
-\textbf{Actor(s)} & Customer \\
+\textbf{Use-case name} & UC-07 --- Submit Verified Product Review and Delivery Rating \\
 \hline
-\textbf{Secondary Actor(s)} & None \\
+\textbf{Actor} & Customer (primary); Seller / Admin (store reply) \\
 \hline
-\textbf{Description} & A customer who previously purchased and received a product submits a star rating (1--5) and textual feedback. \\
+\textbf{Description} & After confirming receipt of a delivered order, a verified customer rates the delivery experience, submits 1--5 star ratings and commentary per purchased item, and optionally uploads public review photos stored in the shop's \texttt{/cdn/} media directory. \\
 \hline
-\textbf{Trigger} & Customer clicks ``Write a Review'' on a completed order or product page. \\
+\textbf{Preconditions} & Customer is authenticated and has confirmed receipt of an order containing the target product (\texttt{COMPLETED}). \\
 \hline
-\textbf{Precondition} & Customer is authenticated and has at least one completed order containing the product with status \texttt{DELIVERED}. \\
+\textbf{Normal Flow} &
+1. Customer confirms receipt on a \texttt{DELIVERED} order (optionally uploading a private delivery proof photo and rating delivery 1--5 stars). \newline
+2. Customer selects a purchased item, assigns a 1--5 star rating, enters review text, and optionally uploads product photos. \newline
+3. System verifies ownership and completed order eligibility, saves the review document in \texttt{reviews}, and recalculates the product's aggregate star rating and review count. \newline
+4. System publishes the review on the product detail page with star/photo filters; Seller / Admin may post an official store reply. \\
 \hline
-\textbf{Main Flow} & 
-1. Customer selects star rating and enters review commentary. \newline
-2. System verifies verified-purchase eligibility against \texttt{orders} collection. \newline
-3. System inserts review document and recalculates aggregate product average rating. \newline
-4. System displays review in product details feedback tab. \\
+\textbf{Exceptions} &
+3.E1. Customer has not purchased or confirmed receipt of the product $\rightarrow$ System rejects submission with HTTP 403 Forbidden. \\
 \hline
-\textbf{Alternative Flows} & 
-None. \\
+\textbf{Alternative Flows} &
+1a. Customer rejects delivery or requests return on a \texttt{SHIPPED}/\texttt{DELIVERED} order with reason $\rightarrow$ Order transitions to \texttt{RETURN\_REQUESTED} for Admin verification and restock. \\
 \hline
-\textbf{Exception Flows} & 
-2.E1. Customer has not purchased product or order status is not \texttt{DELIVERED} $\rightarrow$ System rejects with HTTP 403 Forbidden. \\
+\textbf{Postconditions} & Verified review is stored, product average rating updates dynamically, and private delivery proof remains restricted to the order owner and Admin. \\
 \hline
-\textbf{Postcondition} & Product review is stored and aggregate star rating is updated. \\
+\textbf{Related NFR} & NFR-3 (Ownership \& RBAC); Local \texttt{/cdn/} Media Governance \\
 \hline
-\end{tabularx}
-\vspace{1em}
+\end{xltabular}
+}
 
 % --- UC8 ---
-\subsubsection{UC-08: Manage Products and SKU Variants (Admin)}
+\subsubsection{UC-08: Manage Products and SKU Variants}
 \noindent
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|p{3.5cm}|X|}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{|p{3.2cm}|>{\raggedright\arraybackslash}X|}
 \hline
-\textbf{Actor(s)} & Seller / Admin \\
+\textbf{Actor} & Seller / Admin \\
 \hline
-\textbf{Secondary Actor(s)} & None \\
+\textbf{Description} & Administrator performs CRUD operations on catalog products, defines SKU variants, uploads photos to \texttt{/cdn/}, manages promo coupons, adjusts stock, and executes safe deletion or soft-archival. \\
 \hline
-\textbf{Description} & Administrator performs administrative CRUD operations on catalog products, defines multiple SKU variants per product, updates pricing, and executes safe deletion or soft-archival. \\
-\hline
-\textbf{Trigger} & Admin opens ``Product Management'' in Admin Dashboard. \\
-\hline
-\textbf{Precondition} & User is authenticated with security role \texttt{ADMIN}. \\
+\textbf{Preconditions} & User is authenticated with security role \texttt{SELLER\_ADMIN}. \\
 \hline
 \textbf{Main Flow} & 
 1. Admin opens product management table. \newline
@@ -367,37 +340,33 @@ None. \\
 \vspace{1em}
 
 % --- UC9 ---
-\subsubsection{UC-09: Manage and Fulfill Customer Orders (Admin)}
+\subsubsection{UC-09: Manage and Fulfill Customer Orders}
 \noindent
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|p{3.5cm}|X|}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{|p{3.2cm}|>{\raggedright\arraybackslash}X|}
 \hline
-\textbf{Actor(s)} & Seller / Admin \\
+\textbf{Actor} & Seller / Admin \\
 \hline
-\textbf{Secondary Actor(s)} & None \\
+\textbf{Description} & Administrator reviews incoming orders, approves pending orders, assigns carrier and tracking metadata, uploads delivery proof, confirms returned goods, or issues administrative cancellations. \\
 \hline
-\textbf{Description} & Administrator reviews incoming platform orders, inspects shipping snapshots, transitions order status forward across valid lifecycle states, or issues administrative cancellations. \\
-\hline
-\textbf{Trigger} & Admin opens ``Order Management'' in Admin Portal. \\
-\hline
-\textbf{Precondition} & User is authenticated with security role \texttt{ADMIN}. \\
+\textbf{Preconditions} & User is authenticated with security role \texttt{SELLER\_ADMIN}. \\
 \hline
 \textbf{Main Flow} & 
 1. Admin navigates to Order Management view. \newline
 2. System displays list of all orders across all customers with filter controls by status, date, and customer. \newline
 3. Admin inspects order details, verifying recipient address and line item availability. \newline
-4. Admin clicks ``Mark as Shipped'' on a \texttt{PENDING} order. \newline
-5. System verifies that transition (\texttt{PENDING} $\rightarrow$ \texttt{SHIPPED}) is valid according to the order state machine. \newline
-6. System updates status to \texttt{SHIPPED}, records timestamp, and appends audit entry. \newline
-7. When delivery is confirmed, Admin clicks ``Mark as Delivered'' (\texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}). \\
+4. Admin approves a \texttt{PENDING} order (\texttt{CONFIRMED}), enters carrier, shipper, estimated delivery date, and tracking code when dispatching (\texttt{SHIPPED}), and records delivery with optional proof photo (\texttt{DELIVERED}). \newline
+5. System verifies that each forward transition adheres strictly to the order state machine. \newline
+6. System updates order status, records timestamped actor metadata in \texttt{statusHistory}, and syncs customer tracking views. \newline
+7. When a customer rejects delivery (\texttt{RETURN\_REQUESTED}), Admin confirms physical warehouse receipt (\texttt{RETURNED}), triggering atomic stock and coupon restoration. \\
 \hline
 \textbf{Alternative Flows} & 
 4a. Admin cancels order: \newline
 \quad 4a.1. Admin selects ``Cancel Order'' on a \texttt{PENDING} order with mandatory administrative reason. \newline
-\quad 4a.2. System triggers transactional inventory restoration for all line items and updates status to \texttt{CANCELLED}. \\
+\quad 4a.2. System triggers transactional inventory and coupon restoration for all line items and updates status to \texttt{CANCELLED}. \\
 \hline
 \textbf{Exception Flows} & 
-5.E1. Illegal state transition attempted (e.g. \texttt{DELIVERED} $\rightarrow$ \texttt{PENDING} or \texttt{CANCELLED} $\rightarrow$ \texttt{SHIPPED}) $\rightarrow$ System rejects with HTTP 422 Unprocessable Entity. \\
+5.E1. Illegal state transition attempted (e.g. \texttt{DELIVERED} $\rightarrow$ \texttt{PENDING} or \texttt{CANCELLED} $\rightarrow$ \texttt{SHIPPED}) $\rightarrow$ System rejects with HTTP 409 Conflict (\texttt{INVALID\_STATUS\_TRANSITION}). \\
 \hline
 \textbf{Postcondition} & Order status is safely transitioned; state transition audit log is updated. \\
 \hline
@@ -407,22 +376,18 @@ None. \\
 % --- UC10 ---
 \subsubsection{UC-10: Process Mock Payment Gateway Transaction}
 \noindent
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|p{3.5cm}|X|}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{|p{3.2cm}|>{\raggedright\arraybackslash}X|}
 \hline
-\textbf{Actor(s)} & Mock Payment Gateway (External Simulator) \\
-\hline
-\textbf{Secondary Actor(s)} & System (Checkout Service) \\
+\textbf{Actor} & Mock Payment Gateway (primary); Checkout Service (secondary) \\
 \hline
 \textbf{Description} & Handles mock card authorization and settlement simulation, enforcing idempotency guarantees, processing card validation, and supporting deterministic test cases. \\
 \hline
-\textbf{Trigger} & Internal checkout orchestrator dispatches payment authorization call. \\
-\hline
-\textbf{Precondition} & Valid order reference and positive charge amount; client idempotency key supplied. \\
+\textbf{Preconditions} & Valid order reference and positive charge amount; client idempotency key supplied. \\
 \hline
 \textbf{Main Flow} & 
-1. Checkout service sends \texttt{POST /api/v1/payment/simulate} with \texttt{orderId}, \texttt{amount}, and \texttt{idempotencyKey}. \newline
-2. Payment service verifies whether a transaction record with matching \texttt{idempotencyKey} already exists in \texttt{payment\_tx}. \newline
+1. Checkout service sends \texttt{POST /api/v1/payment/confirm} with \texttt{orderId}, \texttt{amount}, and \texttt{idempotencyKey}. \newline
+2. Payment service verifies whether a transaction record with matching \texttt{idempotencyKey} already exists in \texttt{payment\_transactions}. \newline
 3. If new, service simulates gateway authorization latency (100--300ms) and verifies card format. \newline
 4. Gateway generates payment authorization code and unique transaction ID. \newline
 5. System stores transaction document with status \texttt{SUCCESS}, amount, and timestamp. \newline
@@ -435,26 +400,22 @@ None. \\
 3.E1. Deterministic test card triggering decline (e.g. card ending in 0002) $\rightarrow$ Service records transaction as \texttt{FAILED} and returns HTTP 402 Payment Required. \newline
 3.E2. Gateway connection timeout $\rightarrow$ Service returns HTTP 504 Gateway Timeout and initiates transaction rollback. \\
 \hline
-\textbf{Postcondition} & Payment transaction record is immutably stored in \texttt{payment\_tx}. \\
+\textbf{Postcondition} & Payment transaction record is immutably stored in \texttt{payment\_transactions}. \\
 \hline
 \end{tabularx}
 \vspace{1em}
 
 % --- UC11 ---
-\subsubsection{UC-11: Atomic Inventory Adjustment and Compensation (System)}
+\subsubsection{UC-11: Atomic Inventory Adjustment and Compensation}
 \noindent
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|p{3.5cm}|X|}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{|p{3.2cm}|>{\raggedright\arraybackslash}X|}
 \hline
-\textbf{Actor(s)} & System (Automated Transaction Engine) \\
+\textbf{Actor} & System (Automated Transaction Engine) \\
 \hline
-\textbf{Secondary Actor(s)} & None \\
+\textbf{Description} & Internal system use case ensuring transactional decrement of variant stock on checkout and exact single-shot compensatory restock upon order cancellation or confirmed return, preserving $Stock \ge 0$. \\
 \hline
-\textbf{Description} & Internal system use case ensuring transactional decrement of variant stock on checkout and exact single-shot compensatory restock upon order cancellation, preserving semantic integrity invariant ($Stock \ge 0$). \\
-\hline
-\textbf{Trigger} & Triggered internally by \texttt{order.placed} or \texttt{order.cancelled} domain events within transactional session. \\
-\hline
-\textbf{Precondition} & Active MongoDB transaction session; database connectivity established. \\
+\textbf{Preconditions} & Active MongoDB connection; valid variant IDs and quantities supplied. \\
 \hline
 \textbf{Main Flow} & 
 1. System receives list of SKU IDs and required quantities $\{(\text{sku}_i, q_i)\}$. \newline
@@ -481,14 +442,14 @@ To guarantee software quality, operational reliability, and academic rigor, the 
 \begin{enumerate}[label=\textbf{NFR-\arabic*:}, leftmargin=2.2cm]
     \item \textbf{Performance \& Latency:} Catalog search and retrieval endpoints shall respond within 500 milliseconds p95 under a concurrent load of 50 active user sessions.
     \item \textbf{Availability:} The system shall achieve 99.5\% service uptime during evaluation windows through container health monitoring and automatic restart policies.
-    \item \textbf{Security \& Authorization:} User passwords shall be hashed using \texttt{bcrypt} with a cost factor of at least 10. API endpoints shall be guarded via JSON Web Tokens (JWT) signed with HMAC-SHA256, enforcing Role-Based Access Control (RBAC).
-    \item \textbf{Data Integrity \& ACID Compliance:} Multi-document operations during checkout and cancellation shall execute inside MongoDB multi-document transactions with write concern \texttt{majority}, ensuring zero negative inventory and no orphaned payment records.
+    \item \textbf{Security \& Authorization:} User passwords shall be hashed using \texttt{bcryptjs} with a cost factor of 12 (\texttt{SALT\_ROUNDS = 12}). API endpoints shall be guarded via JSON Web Tokens (JWT) signed with HMAC-SHA256, enforcing Role-Based Access Control (RBAC).
+    \item \textbf{Data Integrity \& Atomic Concurrency Safety:} The target architecture supports MongoDB Replica Set multi-document transactions, while the delivered standalone/local runtime enforces conditional atomic updates (\texttt{\{ stock: \{ \$gte: qty \} \}} and guarded status checks) paired with compensating rollbacks to guarantee zero negative inventory and no orphaned payment records.
     \item \textbf{Financial Precision:} All monetary computations (unit prices, subtotals, shipping fees, total amounts) shall utilize BSON \texttt{Decimal128} and 64-bit decimal representations to prevent IEEE-754 floating-point rounding inaccuracies.
     \item \textbf{Architectural Maintainability:} The backend codebase shall follow a Layered Modular Monolith design. Cross-module database writes are strictly prohibited; modules interact exclusively through defined service interfaces.
     \item \textbf{Portability \& Containerization:} The entire software stack (frontend, backend, reverse proxy, database) shall be containerized via Docker and orchestrated reproducibly using Docker Compose.
     \item \textbf{Fault Tolerance \& Idempotency:} The checkout endpoint shall enforce the \texttt{Idempotency-Key} HTTP header, preventing duplicate debiting and duplicate order creation in high-latency or network-retry scenarios.
     \item \textbf{Observability:} The backend shall expose a dedicated health probe (\texttt{GET /health} and \texttt{GET /api/v1/health}) returning system readiness and database connectivity status.
-    \item \textbf{Testability:} The core business logic shall achieve at least 80\% unit test coverage across authentication, inventory capping, and checkout orchestration, complemented by Playwright end-to-end integration tests.
+    \item \textbf{Testability:} Core business logic shall be verified by comprehensive automated unit, integration, security, and operational test suites (117 passing tests), complemented by structured manual dual-session E2E QA and a conditional Playwright CI hook.
 \end{enumerate}
 
 \section{System Workflows and Lifecycle Modeling}
@@ -505,10 +466,10 @@ The order entity traverses a strictly guarded finite state machine to prevent il
 
 The state machine enforces four essential domain invariants:
 \begin{enumerate}
-    \item Orders are created exclusively upon successful mock payment clearance in the initial \texttt{PENDING} state. A failed payment creates no order record.
-    \item Forward status progression follows the unidirectional sequence: $\texttt{PENDING} \rightarrow \texttt{SHIPPED} \rightarrow \texttt{DELIVERED}$. Reverting status backward is rejected with HTTP 409 Conflict.
-    \item Cancellation is permitted \textbf{only} while the order resides in the \texttt{PENDING} state. Cancellation requests received for orders in \texttt{SHIPPED} or \texttt{DELIVERED} states are rejected.
-    \item Both \texttt{DELIVERED} and \texttt{CANCELLED} represent terminal states. Transitioning out of a terminal state is strictly prohibited.
+    \item Online orders (\texttt{MOCK\_GATEWAY}) are committed exclusively upon verified payment clearance (\texttt{PaymentStatus == SUCCESS}) in the initial \texttt{PENDING} state, whereas Cash on Delivery (\texttt{COD}) orders start in \texttt{PENDING} with payment status \texttt{PENDING} (collected upon delivery). A failed online payment creates no order record.
+    \item Forward status progression follows the unidirectional 5-step sequence: $\texttt{PENDING} \rightarrow \texttt{CONFIRMED} \rightarrow \texttt{SHIPPED} \rightarrow \texttt{DELIVERED} \rightarrow \texttt{COMPLETED}$. Reverting status backward is rejected with HTTP 409 Conflict (\texttt{INVALID\_STATUS\_TRANSITION}).
+    \item Self-cancellation is permitted while the order resides in \texttt{PENDING}; once in transit or delivered, customers may submit a rejection/return request (\texttt{RETURN\_REQUESTED}), and inventory plus coupon usage are restored atomically once the warehouse confirms goods returned (\texttt{RETURNED}).
+    \item \texttt{COMPLETED}, \texttt{CANCELLED}, and \texttt{RETURNED} represent terminal states. Transitioning out of a terminal state is strictly prohibited.
 \end{enumerate}
 
 \subsection{Customer Shopping Workflow}

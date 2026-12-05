@@ -50,18 +50,29 @@ export function AuthProvider({ children }) {
   const [prefsVersion, setPrefsVersion] = useState(0);
 
   useEffect(() => {
+    function syncSession(event) {
+      if (event.key === null || event.key === 'token' || event.key === 'ecomut_user') {
+        setUser(getStoredUser());
+        setToken(getToken());
+      }
+    }
+    window.addEventListener('storage', syncSession);
+    return () => window.removeEventListener('storage', syncSession);
+  }, []);
+
+  useEffect(() => {
     if (!token) return undefined;
     let alive = true;
     shop
       .getCurrentUser()
       .then((res) => {
-        if (!alive || !res?.user) return;
+        if (!alive || getToken() !== token || !res?.user) return;
         saveSession(token, res.user);
         setUser(res.user);
         setRecentAccounts(recordRecentAccount(res.user));
       })
       .catch((err) => {
-        if (!alive) return;
+        if (!alive || getToken() !== token) return;
         if (err?.status === 401) {
           clearSession();
           setToken(null);

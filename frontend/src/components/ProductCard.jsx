@@ -1,3 +1,5 @@
+import { mediaUrl } from '../lib/media'
+import { useTranslation } from '../lib/preferences';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { idOf, isProductInStock, maxPrice, minPrice, money, thumb } from '../lib/format';
@@ -38,6 +40,7 @@ function resolveDotColor(label = '') {
 }
 
 export default function ProductCard({ product }) {
+  const t = useTranslation();
   const [imgFailed, setImgFailed] = useState(false);
   const [hovered, setHovered] = useState(false);
 
@@ -52,10 +55,15 @@ export default function ProductCard({ product }) {
   const secondaryImg = images.length > 1 ? images[1] : primaryImg;
   const activeImg = hovered && secondaryImg ? secondaryImg : primaryImg;
 
-  const rating = typeof product?.rating === 'number' ? product.rating.toFixed(1) : '4.9';
+  const rating = typeof product?.rating === 'number' ? product.rating.toFixed(1) : null;
   const variantSummaries = Array.isArray(product?.variantSummaries)
     ? product.variantSummaries
     : [];
+  const colors = new Map();
+  for (const variant of variantSummaries) {
+    const key = variant.label.trim().toLowerCase();
+    if (!colors.has(key) || variant.inStock) colors.set(key, variant);
+  }
   const outOfStockCount = Number(product?.outOfStockVariantsCount ?? 0);
 
   return (
@@ -67,20 +75,15 @@ export default function ProductCard({ product }) {
     >
       {/* Studio Square Image Box (Phong Cach Xanh clean white pad) */}
       <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-slate-50/70 p-3">
-        {product?.featured && !out && (
-          <span className="absolute top-2 left-2 z-10 rounded-full bg-[#1e1354] px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase shadow-2xs">
-            Hot Gear
-          </span>
-        )}
         {out && (
           <span className="absolute top-2 right-2 z-10 rounded-full bg-slate-900/85 px-2.5 py-0.5 text-[10px] font-semibold text-white">
-            Sold Out
+            {t("Sold Out")}
           </span>
         )}
 
         {activeImg && !imgFailed ? (
           <img
-            src={activeImg}
+            src={mediaUrl(activeImg)}
             alt={product.name}
             onError={() => setImgFailed(true)}
             className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
@@ -88,7 +91,7 @@ export default function ProductCard({ product }) {
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center rounded-lg bg-gradient-to-br from-indigo-50 to-purple-100 text-xs font-semibold text-indigo-400">
-            ecomut gear
+            {t("ecomut gear")}
           </div>
         )}
       </div>
@@ -106,16 +109,16 @@ export default function ProductCard({ product }) {
         </h3>
 
         <p className="mt-1 line-clamp-2 min-h-[2.25rem] text-xs leading-relaxed text-slate-500">
-          {product.subtitle || product.category}
+          {t(product.subtitle || product.category)}
         </p>
 
         {/* Price + Star Rating Row */}
-        <div className="mt-2.5 flex items-baseline justify-between gap-2">
+        <div className="mt-2.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
           <span className="text-[15px] font-extrabold text-slate-900">
             {lowPrice != null ? (
               <>
                 {hasPriceSpread && (
-                  <span className="mr-1 text-xs font-medium text-slate-500">From</span>
+                  <span className="mr-1 text-xs font-medium text-slate-500">{t("From")}</span>
                 )}
                 {money(lowPrice)}
               </>
@@ -125,16 +128,16 @@ export default function ProductCard({ product }) {
           </span>
 
           <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-slate-700">
-            <span>{rating}</span>
+            <span>{rating ?? t('No reviews yet')}</span>
             <span className="text-amber-400" aria-hidden="true">
-              ★
+              {rating ? '★' : ''}
             </span>
           </span>
         </div>
 
         {/* Variant Swatch Chips + Out-of-Stock Indicator (Phong Cach Xanh signature row) */}
         <div className="mt-3 flex flex-wrap items-center gap-1.5 pt-1">
-          {variantSummaries.slice(0, 3).map((v, idx) => {
+          {Array.from(colors.values()).slice(0, 3).map((v, idx) => {
             const dotHex = resolveDotColor(v.color || v.label);
             const isWhite = dotHex === '#f8fafc';
             return (
@@ -161,13 +164,13 @@ export default function ProductCard({ product }) {
           {out ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-600 ring-1 ring-rose-200/70">
               <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-              Out of stock
+              {t("Out of stock")}
             </span>
           ) : (
             outOfStockCount > 0 && (
               <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
                 <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />
-                {outOfStockCount} {outOfStockCount === 1 ? 'option' : 'options'} out
+                {outOfStockCount} {outOfStockCount === 1 ? t('option') : t('options')} {t("out")}
               </span>
             )
           )}

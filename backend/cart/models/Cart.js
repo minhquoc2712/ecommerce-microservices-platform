@@ -40,8 +40,6 @@ const cartSchema = new mongoose.Schema(
   { timestamps: false, versionKey: false }
 );
 
-cartSchema.index({ userId: 1 }, { unique: true });
-
 const Cart = mongoose.model('Cart', cartSchema, 'carts');
 
 module.exports = { Cart };

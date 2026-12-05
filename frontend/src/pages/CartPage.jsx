@@ -1,3 +1,5 @@
+import { mediaUrl } from '../lib/media'
+import { useTranslation } from '../lib/preferences';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
@@ -5,7 +7,8 @@ import { useCart } from '../context/useCart';
 import { amountOf, money } from '../lib/format';
 
 export default function CartPage() {
-  const { isAuthenticated } = useAuth();
+  const t = useTranslation();
+  const { isAuthenticated, isAdmin } = useAuth();
   const { cart, loading, setQty, remove } = useCart();
   const nav = useNavigate();
   const [warn, setWarn] = useState('');
@@ -14,17 +17,34 @@ export default function CartPage() {
   if (!isAuthenticated) {
     return (
       <section className="mx-auto max-w-2xl px-4 py-14 text-center">
-        <h1 className="text-2xl font-bold text-slate-950">Your Cart</h1>
+        <h1 className="text-2xl font-bold text-slate-950">{t("Your Cart")}</h1>
         <p className="mt-2 text-sm text-slate-600">
-          Please log in to view and manage items in your shopping cart.
+          {t("Please log in to view and manage items in your shopping cart.")}
         </p>
         <Link
           to="/login"
           state={{ from: '/cart' }}
           className="mt-5 inline-block rounded-xl bg-[#5532f0] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#4624e0]"
         >
-          Log in
+          {t("Log in")}
         </Link>
+      </section>
+    );
+  }
+
+  if (isAdmin) {
+    return (
+      <section className="mx-auto max-w-2xl px-4 py-14 text-center">
+        <h1 className="text-2xl font-bold text-slate-950">{t("Your Cart")}</h1>
+        <p className="mt-2 text-sm text-slate-600">
+          {t("Admin accounts manage the store and cannot place customer orders. Switch to a Customer account to shop.")}
+        </p>
+        <a
+          href="/#/admin"
+          className="mt-5 inline-block rounded-xl bg-[#5532f0] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#4624e0]"
+        >
+          {t("Open Admin Portal")}
+        </a>
       </section>
     );
   }
@@ -52,22 +72,22 @@ export default function CartPage() {
   };
 
   if (loading && items.length === 0) {
-    return <p className="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-500">Loading your cart…</p>;
+    return <p className="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-500">{t("Loading your cart…")}</p>;
   }
 
   if (items.length === 0) {
     return (
       <section className="mx-auto max-w-2xl px-4 py-14 text-center">
         <div className="rounded-2xl bg-white p-10 shadow-xs ring-1 ring-slate-200/80">
-          <h1 className="text-2xl font-bold text-slate-950">Your cart is empty</h1>
+          <h1 className="text-2xl font-bold text-slate-950">{t("Your cart is empty")}</h1>
           <p className="mt-2 text-sm text-slate-600">
-            Browse our catalog and add items to your cart to check out.
+            {t("Browse our catalog and add items to your cart to check out.")}
           </p>
           <Link
             to="/"
             className="mt-6 inline-block rounded-xl bg-[#5532f0] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#4624e0]"
           >
-            Browse products
+            {t("Browse products")}
           </Link>
         </div>
       </section>
@@ -82,13 +102,13 @@ export default function CartPage() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-7">
-      <h1 className="text-3xl font-bold text-slate-950">Your Cart</h1>
+      <h1 className="text-3xl font-bold text-slate-950">{t("Your Cart")}</h1>
       {warn && (
         <p
           role="alert"
           className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm font-medium text-amber-800"
         >
-          {warn}
+          {t(warn)}
         </p>
       )}
 
@@ -100,13 +120,13 @@ export default function CartPage() {
               const out = stockOf(i) <= 0;
               const lineTotal = i.subtotal != null ? amountOf(i.subtotal) : priceOf(i) * i.quantity;
               const lowStockText =
-                i.stockWarning || (!out && i.quantity >= stockOf(i) ? `Only ${stockOf(i)} left in stock` : '');
+                i.stockWarning || (!out && i.quantity >= stockOf(i) ? t('Only {count} left in stock', { count: stockOf(i) }) : '');
 
               return (
                 <li key={vid(i)} className="flex flex-wrap items-center gap-4 py-4 first:pt-0 last:pb-0">
                   <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-200/60">
                     {i.imageUrl ? (
-                      <img src={i.imageUrl} alt={nameOf(i)} className="h-full w-full object-cover" />
+                      <img src={mediaUrl(i.imageUrl)} alt={nameOf(i)} className="h-full w-full object-cover" />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-[10px] font-bold text-indigo-400">
                         ecomut
@@ -122,10 +142,10 @@ export default function CartPage() {
                       {nameOf(i)}
                     </Link>
                     {attrsOf(i) && <p className="text-xs text-slate-500">{attrsOf(i)}</p>}
-                    <p className="mt-0.5 text-xs text-slate-500">{money(priceOf(i))} each</p>
+                    <p className="mt-0.5 text-xs text-slate-500">{money(priceOf(i))} {t("each")}</p>
                     {out && (
                       <p className="mt-1 text-xs font-medium text-rose-700">
-                        Unavailable — remove this item before checkout
+                        {t("Unavailable — remove this item before checkout")}
                       </p>
                     )}
                   </div>
@@ -134,7 +154,7 @@ export default function CartPage() {
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        aria-label="Decrease quantity"
+                        aria-label={t("Decrease quantity")}
                         disabled={i.quantity <= 1}
                         onClick={() => change(i, i.quantity - 1)}
                         className="h-9 w-9 cursor-pointer rounded-xl border border-[#5532f0]/40 bg-white text-sm font-medium text-[#281b78] hover:border-[#5532f0] disabled:cursor-not-allowed disabled:opacity-40"
@@ -146,7 +166,7 @@ export default function CartPage() {
                       </span>
                       <button
                         type="button"
-                        aria-label="Increase quantity"
+                        aria-label={t("Increase quantity")}
                         disabled={out || i.quantity >= stockOf(i)}
                         onClick={() => change(i, i.quantity + 1)}
                         className="h-9 w-9 cursor-pointer rounded-xl border border-[#5532f0]/40 bg-white text-sm font-medium text-[#281b78] hover:border-[#5532f0] disabled:cursor-not-allowed disabled:opacity-35"
@@ -164,7 +184,7 @@ export default function CartPage() {
                     onClick={() => remove(vid(i))}
                     className="cursor-pointer text-sm font-medium text-[#281b78] underline hover:text-rose-600"
                   >
-                    Remove
+                    {t("Remove")}
                   </button>
 
                   <p className="w-24 text-right text-base font-bold text-slate-950">
@@ -178,18 +198,18 @@ export default function CartPage() {
 
         {/* Right Order Summary Card */}
         <aside className="h-fit rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
-          <h2 className="text-lg font-bold text-slate-950">Order Summary</h2>
+          <h2 className="text-lg font-bold text-slate-950">{t("Order Summary")}</h2>
           <dl className="mt-4 space-y-2.5 text-sm">
             <div className="flex justify-between">
-              <dt className="text-slate-600">Subtotal</dt>
+              <dt className="text-slate-600">{t("Subtotal")}</dt>
               <dd className="font-medium text-slate-900">{money(subtotal)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-slate-600">Shipping</dt>
-              <dd className="text-slate-500">Calculated at next step</dd>
+              <dt className="text-slate-600">{t("Shipping")}</dt>
+              <dd className="text-slate-500">{t("Calculated at next step")}</dd>
             </div>
             <div className="flex justify-between border-t border-slate-200 pt-3 text-base font-bold text-slate-950">
-              <dt>Total</dt>
+              <dt>{t("Total")}</dt>
               <dd>{money(subtotal)}</dd>
             </div>
           </dl>
@@ -200,7 +220,7 @@ export default function CartPage() {
             onClick={() => nav('/checkout')}
             className="mt-5 w-full cursor-pointer rounded-xl bg-[#5532f0] py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#4624e0] disabled:cursor-not-allowed disabled:bg-slate-300"
           >
-            Checkout
+            {t("Checkout")}
           </button>
         </aside>
       </div>

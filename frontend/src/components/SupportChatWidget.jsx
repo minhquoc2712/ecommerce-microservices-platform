@@ -1,3 +1,5 @@
+import { mediaUrl } from '../lib/media'
+import { useTranslation } from '../lib/preferences';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { listOrders, listProducts } from '../api/shop';
@@ -5,7 +7,7 @@ import { useAuth } from '../context/useAuth';
 import { dateText, idOf, listOf, minPrice, money, shortOrderCode, thumb } from '../lib/format';
 import StatusPill from './StatusPill';
 
-const TICKETS_KEY = 'ecomut_support_tickets';
+import { api } from '../api/client';
 
 const QUICK_PROMPTS = [
   'Best 8K gaming mice',
@@ -18,11 +20,11 @@ const QUICK_PROMPTS = [
 const FAQ_ITEMS = [
   {
     q: 'Shipping & Express Delivery',
-    a: 'Free standard shipping on all orders at checkout. Orders placed before 16:00 ship same day in Ho Chi Minh City and 1–3 business days nationwide.',
+    a: 'Standard shipping is free in this demo. The store can add an estimated delivery date when it dispatches the order.',
   },
   {
-    q: '24-Month Official Gear Warranty',
-    a: 'All Lamzu, Wooting, Pulsar, ATK, Artisan, Sihoo, and ASUS ROG gear include 12–24 months official distributor warranty with 1-to-1 replacement on defects.',
+    q: 'Product warranty',
+    a: 'Check the warranty listed on the product page or send the store a question about your model.',
   },
   {
     q: 'Payment Failure & Atomic Stock Rollback',
@@ -30,21 +32,14 @@ const FAQ_ITEMS = [
   },
   {
     q: 'How to Cancel a Pending Order',
-    a: 'Open My Orders, select any PENDING order, and click "Cancel order". Reserved inventory is returned to catalog stock in a single atomic step.',
+    a: 'Open My Orders, select any PENDING order, and click "Cancel order". The items will go back into stock.',
   },
 ];
 
-function readTickets() {
-  try {
-    const raw = localStorage.getItem(TICKETS_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
 
 export default function SupportChatWidget() {
-  const { user, isAuthenticated, displayName } = useAuth();
+  const t = useTranslation();
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   const [open, setOpen] = useState(false);
@@ -57,7 +52,7 @@ export default function SupportChatWidget() {
     {
       id: 'welcome',
       sender: 'ai',
-      text: 'Hi! I am the ecomut AI Gear Consultant. Ask me to recommend mice, Hall Effect keyboards, mousepads, laptops, budget picks (e.g. "under $100"), or help with orders & warranty!',
+      text: 'Which gear are you looking for? Try a category, a brand, or a budget in USD.',
       products: [],
     },
   ]);
@@ -76,11 +71,10 @@ export default function SupportChatWidget() {
   const [ordersLoading, setOrdersLoading] = useState(false);
 
   // Contact / Leave Message form state
-  const [contactName, setContactName] = useState('');
-  const [contactEmail, setContactEmail] = useState('');
+  const [sendingTicket, setSendingTicket] = useState(false);
   const [contactTopic, setContactTopic] = useState('Product Consultation');
   const [contactMsg, setContactMsg] = useState('');
-  const [tickets, setTickets] = useState(() => readTickets());
+  const [tickets, setTickets] = useState([]);
   const [ticketNotice, setTicketNotice] = useState('');
 
   useEffect(() => {
@@ -98,8 +92,7 @@ export default function SupportChatWidget() {
   };
 
   const openContactTab = () => {
-    setContactName(displayName || '');
-    setContactEmail(user?.email || '');
+
     setTicketNotice('');
     setTab('contact');
   };
@@ -124,7 +117,7 @@ export default function SupportChatWidget() {
           {
             id: nextId('a'),
             sender: 'ai',
-            text: 'All ecomut gear includes Free Express Shipping at checkout and 12–24 months official warranty. If a payment fails, reserved stock rolls back atomically and your cart stays safe!',
+            text: 'Open your order to find tracking details or request a return. For warranty questions, send the model name in the Contact tab.',
             products: [],
           },
         ]);
@@ -138,7 +131,7 @@ export default function SupportChatWidget() {
             id: nextId('a'),
             sender: 'ai',
             text: isAuthenticated
-              ? 'You can view live status or self-cancel any PENDING order right in the "Orders" tab below or on the My Orders page!'
+              ? 'Open My Orders and enter your order number or carrier tracking code. You can cancel before the store accepts your order or refuse a parcel while it is in transit.'
               : 'Please log in first to track your orders or cancel pending orders. Click Log in at the top right!',
             products: [],
             action: {
@@ -152,29 +145,21 @@ export default function SupportChatWidget() {
 
       // Catalog-aware live AI product recommendation querying real MongoDB API
       const filters = { inStock: 'true', sort: 'featured', page: 1, limit: 3 };
-      let topicLabel = 'top in-stock gaming gear';
 
       if (/(mousepad|pad|lót chuột|artisan|glass pad)/.test(lower)) {
         filters.category = 'Mousepads';
-        topicLabel = 'esports mousepads';
       } else if (/(skate|grip|dongle|phụ kiện|accessor)/.test(lower)) {
         filters.category = 'Mouse Accessories';
-        topicLabel = 'mouse accessories';
       } else if (/(mice|mouse|chuột|lamzu|pulsar|razer|8k)/.test(lower)) {
         filters.category = 'Gaming Mice';
-        topicLabel = 'ultralight 8K gaming mice';
       } else if (/(keyboard|bàn phím|wooting|hall effect|rapid trigger|he\b|mech)/.test(lower)) {
         filters.category = 'Keyboards';
-        topicLabel = 'Hall Effect & mechanical keyboards';
       } else if (/(headset|headphone|tai nghe|iem|audio)/.test(lower)) {
         filters.category = 'Headsets';
-        topicLabel = 'gaming headsets';
       } else if (/(chair|ghế|ergonomic|sihoo|andaseat)/.test(lower)) {
         filters.category = 'Ergonomic Chairs';
-        topicLabel = 'ergonomic chairs';
       } else if (/(laptop|rog|msi|oled|creator)/.test(lower)) {
         filters.category = 'Laptops';
-        topicLabel = 'creator & ROG gaming laptops';
       }
 
       // Extract optional price ceiling like "under $100", "dưới 150"
@@ -182,7 +167,6 @@ export default function SupportChatWidget() {
       if (priceMatch) {
         filters.maxPrice = priceMatch[1];
         filters.sort = 'price_desc';
-        topicLabel += ` under $${priceMatch[1]}`;
       }
 
       // Specific brand keyword fallback if no category matched
@@ -190,7 +174,6 @@ export default function SupportChatWidget() {
         const cleaned = queryText.replace(/[?!.,]/g, '').trim();
         if (cleaned.length >= 2 && cleaned.length <= 28) {
           filters.q = cleaned;
-          topicLabel = `catalog matches for "${cleaned}"`;
         }
       }
 
@@ -206,7 +189,7 @@ export default function SupportChatWidget() {
           {
             id: nextId('a'),
             sender: 'ai',
-            text: `I couldn't find an exact match for "${queryText}", but here are our top in-stock picks right now (or leave a message in the Contact tab for specialist advice!):`,
+            text: 'No exact match. Here are other products in stock.',
             products: found,
           },
         ]);
@@ -220,8 +203,8 @@ export default function SupportChatWidget() {
           sender: 'ai',
           text:
             found.length > 0
-              ? `Here are live in-stock recommendations for ${topicLabel} from the ecomut catalog:`
-              : `No in-stock items currently match ${topicLabel}. Try raising the budget or browse our full 70-item catalog!`,
+              ? 'Here are the available products that match your request.'
+              : 'No matching products are currently in stock.',
           products: found,
         },
       ]);
@@ -240,35 +223,33 @@ export default function SupportChatWidget() {
     }
   };
 
-  const handleSubmitTicket = (e) => {
+  useEffect(() => {
+    if (!open || tab !== 'contact' || !isAuthenticated) return;
+    let active = true;
+    api('/support/tickets').then(r => { if (active) setTickets(r.items); })
+      .catch(e => { if (active) setTicketNotice(e.message); });
+    return () => { active = false; };
+  }, [open, tab, isAuthenticated]);
+
+  const handleSubmitTicket = async e => {
     e.preventDefault();
-    if (!contactMsg.trim()) return;
-    seqRef.current += 1;
-    const code = `ECM-${1000 + tickets.length * 13 + seqRef.current}`;
-    const newTicket = {
-      id: code,
-      name: contactName.trim() || 'Guest',
-      email: contactEmail.trim() || 'guest@ecomut.vn',
-      topic: contactTopic,
-      message: contactMsg.trim(),
-      createdAt: new Date().toISOString(),
-    };
-    const next = [newTicket, ...tickets].slice(0, 10);
-    setTickets(next);
+    if (!isAuthenticated) { setOpen(false); navigate('/login'); return; }
+    if (sendingTicket || !contactMsg.trim()) return;
+    setSendingTicket(true);
     try {
-      localStorage.setItem(TICKETS_KEY, JSON.stringify(next));
-    } catch {
-      // ignore storage errors
-    }
-    setContactMsg('');
-    setTicketNotice(`Message sent! Support ticket #${code} received — our team will reply soon.`);
+      const ticket = await api('/support/tickets', { method: 'POST', body: { topic: contactTopic, message: contactMsg.trim() } });
+      setTickets(previous => [ticket, ...previous].slice(0, 20));
+      setContactMsg('');
+      setTicketNotice('Message received. Read the store reply here.');
+    } catch (error) { setTicketNotice(error.message); }
+    finally { setSendingTicket(false); }
   };
 
   const filteredFaqs = FAQ_ITEMS.filter(
     (f) =>
       !faqSearch.trim() ||
-      f.q.toLowerCase().includes(faqSearch.toLowerCase()) ||
-      f.a.toLowerCase().includes(faqSearch.toLowerCase())
+      t(f.q).toLowerCase().includes(faqSearch.toLowerCase()) ||
+      t(f.a).toLowerCase().includes(faqSearch.toLowerCase())
   );
 
   return (
@@ -277,7 +258,7 @@ export default function SupportChatWidget() {
       {open && (
         <div
           role="dialog"
-          aria-label="ecomut AI Support & Contact Widget"
+          aria-label={t("ecomut AI Support & Contact Widget")}
           className="mb-3 flex h-[540px] w-[355px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-slate-200/90 sm:w-[380px]"
         >
           {/* Gradient Header */}
@@ -285,21 +266,21 @@ export default function SupportChatWidget() {
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-base font-extrabold">
-                  {tab === 'home' && 'Hi there 👋'}
-                  {tab === 'chat' && 'ecomut AI Gear Assistant'}
-                  {tab === 'orders' && 'Track Your Orders'}
-                  {tab === 'contact' && 'Leave Us a Message'}
+                  {tab === 'home' && t('Hi there 👋')}
+                  {tab === 'chat' && t('ecomut gear finder')}
+                  {tab === 'orders' && t('Track Your Orders')}
+                  {tab === 'contact' && t('Leave Us a Message')}
                 </p>
                 <p className="mt-0.5 text-xs text-indigo-100/90">
-                  {tab === 'home' && 'How can ecomut help you today?'}
-                  {tab === 'chat' && 'Live catalog-connected recommendations'}
-                  {tab === 'orders' && 'Real-time fulfillment status'}
-                  {tab === 'contact' && 'Direct support · Replies within 15 mins'}
+                  {tab === 'home' && t('How can ecomut help you today?')}
+                  {tab === 'chat' && t('Live catalog-connected recommendations')}
+                  {tab === 'orders' && t('Real-time fulfillment status')}
+                  {tab === 'contact' && t('Messages and replies from the store')}
                 </p>
               </div>
               <button
                 type="button"
-                aria-label="Close support widget"
+                aria-label={t("Close support widget")}
                 onClick={() => setOpen(false)}
                 className="cursor-pointer rounded-full bg-white/15 px-2 py-1 text-xs font-bold text-white transition hover:bg-white/25"
               >
@@ -314,7 +295,7 @@ export default function SupportChatWidget() {
             {tab === 'home' && (
               <div className="space-y-3">
                 <div className="rounded-2xl bg-white p-4 shadow-2xs ring-1 ring-slate-200/70">
-                  <p className="text-xs font-bold text-slate-900">Talk with ecomut</p>
+                  <p className="text-xs font-bold text-slate-900">{t("Talk with ecomut")}</p>
                   <div className="mt-3 flex items-center gap-2">
                     <button
                       type="button"
@@ -322,15 +303,15 @@ export default function SupportChatWidget() {
                       className="inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#5532f0] px-3.5 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#4624e0]"
                     >
                       <span>✦</span>
-                      <span>AI Gear Chat</span>
+                      <span>{t("Gear finder")}</span>
                     </button>
                     <button
                       type="button"
-                      title="Leave a direct message"
+                      title={t("Leave a direct message")}
                       onClick={openContactTab}
                       className="cursor-pointer rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-bold text-slate-700 transition hover:border-[#5532f0] hover:text-[#5532f0]"
                     >
-                      ✉ Message
+                      {t("✉ Message")}
                     </button>
                   </div>
                 </div>
@@ -341,9 +322,9 @@ export default function SupportChatWidget() {
                   className="flex w-full cursor-pointer items-center justify-between rounded-2xl bg-white p-4 text-left shadow-2xs ring-1 ring-slate-200/70 transition hover:ring-[#5532f0]/50"
                 >
                   <div>
-                    <p className="text-xs font-bold text-slate-900">Track My Order</p>
+                    <p className="text-xs font-bold text-slate-900">{t("Track My Order")}</p>
                     <p className="mt-0.5 text-[11px] text-slate-500">
-                      Check PENDING / SHIPPED / DELIVERED status
+                      {t("Find your order and follow its delivery")}
                     </p>
                   </div>
                   <span className="text-slate-400">›</span>
@@ -354,7 +335,7 @@ export default function SupportChatWidget() {
                   <input
                     value={faqSearch}
                     onChange={(e) => setFaqSearch(e.target.value)}
-                    placeholder="Search help topics (warranty, shipping…)"
+                    placeholder={t("Search help topics (warranty, shipping…)")}
                     className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#5532f0] focus:bg-white"
                   />
                   <ul className="mt-2.5 divide-y divide-slate-100">
@@ -365,12 +346,12 @@ export default function SupportChatWidget() {
                           onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
                           className="flex w-full cursor-pointer items-center justify-between text-left text-xs font-semibold text-slate-800 hover:text-[#5532f0]"
                         >
-                          <span>{item.q}</span>
+                          <span>{t(item.q)}</span>
                           <span className="text-slate-400">{openFaq === idx ? '▾' : '›'}</span>
                         </button>
                         {openFaq === idx && (
                           <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600">
-                            {item.a}
+                            {t(item.a)}
                           </p>
                         )}
                       </li>
@@ -390,10 +371,10 @@ export default function SupportChatWidget() {
                       key={chip}
                       type="button"
                       disabled={thinking}
-                      onClick={() => handleSendChat(chip)}
+                      onClick={() => handleSendChat(t(chip))}
                       className="cursor-pointer rounded-full border border-indigo-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#4624e0] transition hover:bg-indigo-50"
                     >
-                      {chip}
+                      {t(chip)}
                     </button>
                   ))}
                 </div>
@@ -410,7 +391,7 @@ export default function SupportChatWidget() {
                           : 'rounded-bl-sm bg-white text-slate-800 shadow-2xs ring-1 ring-slate-200/80'
                       }`}
                     >
-                      <p>{m.text}</p>
+                      <p>{m.sender === 'user' ? m.text : t(m.text)}</p>
 
                       {m.action && (
                         <button
@@ -421,7 +402,7 @@ export default function SupportChatWidget() {
                           }}
                           className="mt-2 cursor-pointer rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-[#5532f0] hover:bg-indigo-100"
                         >
-                          {m.action.label}
+                          {t(m.action.label)}
                         </button>
                       )}
                     </div>
@@ -444,7 +425,7 @@ export default function SupportChatWidget() {
                             >
                               <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-slate-50 p-1">
                                 {img && (
-                                  <img src={img} alt="" className="h-full w-full object-contain" />
+                                  <img src={mediaUrl(img)} alt="" className="h-full w-full object-contain" />
                                 )}
                               </div>
                               <div className="min-w-0 flex-1">
@@ -452,11 +433,11 @@ export default function SupportChatWidget() {
                                   {p.name}
                                 </p>
                                 <p className="truncate text-[11px] text-slate-500">
-                                  {p.brand} · {p.category}
+                                  {p.brand} · {t(p.category)}
                                 </p>
                               </div>
                               <span className="shrink-0 text-xs font-extrabold text-[#5532f0]">
-                                {price != null ? money(price) : 'View'}
+                                {price != null ? money(price) : t('View')}
                               </span>
                             </button>
                           );
@@ -468,7 +449,7 @@ export default function SupportChatWidget() {
 
                 {thinking && (
                   <div className="self-start rounded-2xl rounded-bl-sm bg-white px-3.5 py-2 text-xs text-slate-500 ring-1 ring-slate-200/80">
-                    Searching live catalog…
+                    {t("Searching live catalog…")}
                   </div>
                 )}
                 <div ref={chatEndRef} />
@@ -480,9 +461,9 @@ export default function SupportChatWidget() {
               <div>
                 {!isAuthenticated ? (
                   <div className="rounded-2xl bg-white p-6 text-center ring-1 ring-slate-200/70">
-                    <p className="text-xs font-bold text-slate-900">Sign in to track your orders</p>
+                    <p className="text-xs font-bold text-slate-900">{t("Sign in to track your orders")}</p>
                     <p className="mt-1 text-[11px] text-slate-500">
-                      View live fulfillment progress and self-cancel pending orders.
+                      {t("View live fulfillment progress and self-cancel pending orders.")}
                     </p>
                     <button
                       type="button"
@@ -492,16 +473,16 @@ export default function SupportChatWidget() {
                       }}
                       className="mt-3 cursor-pointer rounded-xl bg-[#5532f0] px-4 py-2 text-xs font-bold text-white hover:bg-[#4624e0]"
                     >
-                      Log in now
+                      {t("Log in now")}
                     </button>
                   </div>
                 ) : ordersLoading ? (
-                  <p className="py-6 text-center text-xs text-slate-500">Loading your orders…</p>
+                  <p className="py-6 text-center text-xs text-slate-500">{t("Loading your orders…")}</p>
                 ) : !orders || orders.length === 0 ? (
                   <div className="rounded-2xl bg-white p-6 text-center ring-1 ring-slate-200/70">
-                    <p className="text-xs font-bold text-slate-900">No orders yet</p>
+                    <p className="text-xs font-bold text-slate-900">{t("No orders yet")}</p>
                     <p className="mt-1 text-[11px] text-slate-500">
-                      Your placed orders will show live status right here.
+                      {t("Your placed orders will show live status right here.")}
                     </p>
                   </div>
                 ) : (
@@ -518,7 +499,7 @@ export default function SupportChatWidget() {
                         >
                           <div>
                             <p className="text-xs font-bold text-slate-900">
-                              Order {shortOrderCode(o)}
+                              {t("Order")} {shortOrderCode(o)}
                             </p>
                             <p className="mt-0.5 text-[11px] text-slate-500">
                               {dateText(o.createdAt)}
@@ -531,7 +512,7 @@ export default function SupportChatWidget() {
                             <p className="text-xs font-extrabold text-[#5532f0]">
                               {money(o.totalAmount)}
                             </p>
-                            <span className="text-[11px] text-slate-400">Details ›</span>
+                            <span className="text-[11px] text-slate-400">{t("Details ›")}</span>
                           </div>
                         </button>
                       </li>
@@ -548,48 +529,33 @@ export default function SupportChatWidget() {
                   onSubmit={handleSubmitTicket}
                   className="space-y-2.5 rounded-2xl bg-white p-4 shadow-2xs ring-1 ring-slate-200/70"
                 >
-                  <input
-                    required
-                    value={contactName}
-                    onChange={(e) => setContactName(e.target.value)}
-                    placeholder="Your name"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#5532f0]"
-                  />
-                  <input
-                    type="email"
-                    required
-                    value={contactEmail}
-                    onChange={(e) => setContactEmail(e.target.value)}
-                    placeholder="Your email (e.g. name@gmail.com)"
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#5532f0]"
-                  />
                   <select
                     value={contactTopic}
                     onChange={(e) => setContactTopic(e.target.value)}
                     className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#5532f0]"
                   >
-                    <option>Product Consultation</option>
-                    <option>Order &amp; Shipping Support</option>
-                    <option>Warranty Claim</option>
-                    <option>Bulk / Esports Team Inquiry</option>
+                    <option value="Product Consultation">{t("Product Consultation")}</option>
+                    <option value="Order &amp; Shipping Support">{t("Order & Shipping Support")}</option>
+                    <option value="Warranty Claim">{t("Warranty Claim")}</option>
+                    <option value="Bulk / Esports Team Inquiry">{t("Bulk / Esports Team Inquiry")}</option>
                   </select>
                   <textarea
-                    required
+                    required={isAuthenticated} maxLength={1500}
                     rows={3}
                     value={contactMsg}
                     onChange={(e) => setContactMsg(e.target.value)}
-                    placeholder="Leave your message or question for our gear specialists…"
+                    placeholder={t("Leave your message or question for our gear specialists…")}
                     className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#5532f0]"
                   />
                   <button
-                    type="submit"
+                    type="submit" disabled={sendingTicket}
                     className="w-full cursor-pointer rounded-xl bg-[#5532f0] py-2.5 text-xs font-bold text-white transition hover:bg-[#4624e0]"
                   >
-                    Send Message
+                    {t(isAuthenticated ? "Send Message" : "Log in to contact the store")}
                   </button>
                   {ticketNotice && (
                     <p className="rounded-xl bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-700">
-                      ✓ {ticketNotice}
+                      {t(ticketNotice)}
                     </p>
                   )}
                 </form>
@@ -597,16 +563,16 @@ export default function SupportChatWidget() {
                 {tickets.length > 0 && (
                   <div className="rounded-2xl bg-white p-3.5 ring-1 ring-slate-200/70">
                     <p className="text-[11px] font-bold text-slate-700 uppercase">
-                      Your Recent Messages ({tickets.length})
+                      {t("Your Recent Messages (")}{tickets.length})
                     </p>
                     <ul className="mt-2 space-y-2">
-                      {tickets.slice(0, 3).map((t) => (
-                        <li key={t.id} className="rounded-xl bg-slate-50 px-3 py-2 text-[11px]">
+                      {tickets.slice(0, 3).map((ticket) => (
+                        <li key={ticket.id} className="rounded-xl bg-slate-50 px-3 py-2 text-[11px]">
                           <div className="flex justify-between font-bold text-slate-800">
-                            <span>#{t.id} · {t.topic}</span>
-                            <span className="text-emerald-600">Received</span>
+                            <span>#{ticket.id.slice(-6).toUpperCase()} · {t(ticket.topic)}</span>
+                            <span className="text-emerald-600">{t(ticket.reply ? 'Answered' : 'Received')}</span>
                           </div>
-                          <p className="mt-0.5 line-clamp-2 text-slate-600">{t.message}</p>
+                          <p className="mt-0.5 line-clamp-2 text-slate-600">{ticket.message}</p>{ticket.reply && <p className="mt-2"><strong>{t('Store reply')}</strong> · {ticket.reply}</p>}
                         </li>
                       ))}
                     </ul>
@@ -628,7 +594,7 @@ export default function SupportChatWidget() {
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask AI about mice, keyboards, budget…"
+                placeholder={t("Ask AI about mice, keyboards, budget…")}
                 className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 outline-none focus:border-[#5532f0] focus:bg-white"
               />
               <button
@@ -636,19 +602,19 @@ export default function SupportChatWidget() {
                 disabled={thinking || !input.trim()}
                 className="cursor-pointer rounded-xl bg-[#5532f0] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#4624e0] disabled:opacity-45"
               >
-                Send
+                {t("Send")}
               </button>
             </form>
           )}
 
           {/* 4-Tab Bottom Bar (Phong Cach Xanh style) */}
           <nav
-            aria-label="Support widget navigation"
+            aria-label={t("Support widget navigation")}
             className="grid grid-cols-4 border-t border-slate-200 bg-white text-[11px] font-semibold"
           >
             {[
               { id: 'home', label: 'Home', icon: '⌂' },
-              { id: 'chat', label: 'AI Chat', icon: '✦' },
+              { id: 'chat', label: 'Gear finder', icon: '✦' },
               { id: 'orders', label: 'Orders', icon: '📦' },
               { id: 'contact', label: 'Contact', icon: '✉' },
             ].map((item) => (
@@ -667,7 +633,7 @@ export default function SupportChatWidget() {
                 }`}
               >
                 <span className="text-sm leading-none">{item.icon}</span>
-                <span>{item.label}</span>
+                <span>{t(item.label)}</span>
               </button>
             ))}
           </nav>
@@ -677,7 +643,7 @@ export default function SupportChatWidget() {
       {/* Floating Circular Launcher Button */}
       <button
         type="button"
-        aria-label={open ? 'Close AI support chat' : 'Open AI support chat'}
+        aria-label={t(open ? 'Close AI support chat' : 'Open AI support chat')}
         onClick={() => setOpen((o) => !o)}
         className="group relative flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-gradient-to-br from-[#5532f0] to-[#321ab8] text-white shadow-xl shadow-[#5532f0]/35 transition hover:scale-105 hover:brightness-110"
       >

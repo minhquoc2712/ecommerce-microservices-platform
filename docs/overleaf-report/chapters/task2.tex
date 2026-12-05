@@ -245,7 +245,7 @@ Figure~\ref{fig:activity_browse_cart} captures the catalog querying, variant sto
 \end{figure}
 
 \subsection{Checkout and Mock Payment Orchestration (UC5, UC10, UC11)}
-Figure~\ref{fig:activity_checkout} details the multi-stage checkout activity. Crucially, the external payment charge executes \textit{prior} to initiating the database transaction, preventing long-running distributed database locks while preserving absolute atomicity during stock reduction and order creation.
+Figure~\ref{fig:activity_checkout} details the multi-stage checkout activity. The system first validates stock and voucher eligibility and atomically reserves inventory before invoking the mock payment gateway (or recording a COD order); if online payment is declined, a compensating rollback immediately restores reserved stock and coupon usage while preserving the customer's cart.
 
 \begin{figure}[H]
     \centering
@@ -319,7 +319,7 @@ Figure~\ref{fig:seq_admin_catalog} shows the administrative catalog workflow, de
 \end{figure}
 
 \subsection{Admin Order Fulfillment and Stock Recovery (UC9, UC11)}
-Figure~\ref{fig:seq_admin_orders} models administrative order status advancement (\texttt{PENDING} $\rightarrow$ \texttt{SHIPPED}) and administrative cancellation with atomic variant restocking.
+Figure~\ref{fig:seq_admin_orders} models administrative order fulfillment across the 5-step delivery lifecycle (\texttt{PENDING} $\rightarrow$ \texttt{CONFIRMED} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED} $\rightarrow$ \texttt{COMPLETED}), return confirmation (\texttt{RETURN\_REQUESTED} $\rightarrow$ \texttt{RETURNED}), and administrative cancellation with atomic variant and coupon restocking.
 
 \begin{figure}[H]
     \centering

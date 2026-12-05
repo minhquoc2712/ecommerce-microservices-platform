@@ -1,3 +1,4 @@
+import { useTranslation } from '../lib/preferences';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import EcomutLogo from '../components/EcomutLogo';
@@ -5,6 +6,7 @@ import PasswordInput from '../components/PasswordInput';
 import { useAuth } from '../context/useAuth';
 
 export default function RegisterPage() {
+  const t = useTranslation();
   const { register } = useAuth();
   const navigate = useNavigate();
 
@@ -85,21 +87,21 @@ export default function RegisterPage() {
             <EcomutLogo />
           </div>
 
-          <h1 className="text-center text-3xl font-bold text-slate-950">Sign up</h1>
+          <h1 className="text-center text-3xl font-bold text-slate-950">{t("Sign up")}</h1>
 
           {generalError && (
             <div
               role="alert"
               className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
             >
-              {generalError}
+              {t(generalError)}
             </div>
           )}
 
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
             <div>
               <label htmlFor="reg-email" className="block text-sm font-medium text-slate-800">
-                Email
+                {t("Email")}
               </label>
               <input
                 id="reg-email"
@@ -116,42 +118,42 @@ export default function RegisterPage() {
                 }`}
               />
               {fieldErrors.email && (
-                <p className="mt-1.5 text-xs font-medium text-rose-700">{fieldErrors.email}</p>
+                <p className="mt-1.5 text-xs font-medium text-rose-700">{t(fieldErrors.email)}</p>
               )}
             </div>
 
             <div>
               <label htmlFor="reg-password" className="block text-sm font-medium text-slate-800">
-                Password
+                {t("Password")}
               </label>
               <PasswordInput
                 id="reg-password"
                 autoComplete="new-password"
-                placeholder="At least 8 characters"
+                placeholder={t("At least 8 characters")}
                 hasError={Boolean(fieldErrors.password)}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
               {fieldErrors.password && (
-                <p className="mt-1.5 text-xs font-medium text-rose-700">{fieldErrors.password}</p>
+                <p className="mt-1.5 text-xs font-medium text-rose-700">{t(fieldErrors.password)}</p>
               )}
             </div>
 
             <div>
               <label htmlFor="reg-confirm" className="block text-sm font-medium text-slate-800">
-                Confirm Password
+                {t("Confirm Password")}
               </label>
               <PasswordInput
                 id="reg-confirm"
                 autoComplete="new-password"
-                placeholder="Re-enter password"
+                placeholder={t("Re-enter password")}
                 hasError={Boolean(fieldErrors.confirmPassword)}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
               />
               {fieldErrors.confirmPassword && (
                 <p className="mt-1.5 text-xs font-medium text-rose-700">
-                  {fieldErrors.confirmPassword}
+                  {t(fieldErrors.confirmPassword)}
                 </p>
               )}
             </div>
@@ -161,14 +163,14 @@ export default function RegisterPage() {
               disabled={submitting}
               className="mt-2 w-full cursor-pointer rounded-xl bg-[#5532f0] py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#4624e0] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {submitting ? 'Creating account…' : 'Register'}
+              {submitting ? t('Creating account…') : t('Register')}
             </button>
           </form>
 
           <p className="mt-6 text-center text-sm text-slate-600">
-            Already have an account?{' '}
+            {t("Already have an account?")}{' '}
             <Link to="/login" className="font-semibold text-[#281b78] underline hover:text-[#5532f0]">
-              Log in
+              {t("Log in")}
             </Link>
           </p>
         </div>

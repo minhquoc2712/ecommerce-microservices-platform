@@ -1,9 +1,10 @@
+import { useTranslation } from '../lib/preferences';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import { useCart } from '../context/useCart';
 
-const SAVED_DELIVERY_KEY = 'ecomut_saved_delivery';
+import { readDelivery, saveDelivery } from '../lib/delivery';
 
 const DEMO_ACCOUNTS = [
   { email: 'customer@shop.com', label: 'Customer Demo', role: 'CUSTOMER' },
@@ -11,16 +12,8 @@ const DEMO_ACCOUNTS = [
   { email: 'admin@shop.com', label: 'Seller / Admin', role: 'SELLER_ADMIN' },
 ];
 
-function readDelivery() {
-  try {
-    const raw = localStorage.getItem(SAVED_DELIVERY_KEY);
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-}
-
 export default function ProfileMenu() {
+  const t = useTranslation();
   const {
     user,
     isAuthenticated,
@@ -77,6 +70,7 @@ export default function ProfileMenu() {
     return (
       <button
         type="button"
+        aria-label={t("Account")}
         onClick={() => navigate('/login')}
         className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#5532f0] px-4 py-1.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#4624e0]"
       >
@@ -89,7 +83,7 @@ export default function ProfileMenu() {
             strokeLinecap="round"
           />
         </svg>
-        <span>Log in</span>
+        <span>{t("Account")}</span>
       </button>
     );
   }
@@ -97,12 +91,10 @@ export default function ProfileMenu() {
   const initial = (displayName || user?.email || 'U').slice(0, 1).toUpperCase();
 
   const openSettings = () => {
-    const delivery = readDelivery();
+    const delivery = readDelivery(user.email);
     setEditName(profilePrefs?.displayName || displayName || '');
-    setEditPhone(delivery?.phone || '+84 912 345 678');
-    setEditAddress(
-      delivery?.address || '268 Ly Thuong Kiet Street, Ward 14, District 10, Ho Chi Minh City'
-    );
+    setEditPhone(delivery.phone || '');
+    setEditAddress(delivery.address || '');
     setOrderAlerts(profilePrefs?.orderAlerts ?? true);
     setSettingsSaved(false);
     setMenuOpen(false);
@@ -115,18 +107,7 @@ export default function ProfileMenu() {
       displayName: editName.trim(),
       orderAlerts,
     });
-    try {
-      localStorage.setItem(
-        SAVED_DELIVERY_KEY,
-        JSON.stringify({
-          name: editName.trim() || displayName || 'ecomut Customer',
-          phone: editPhone.trim(),
-          address: editAddress.trim(),
-        })
-      );
-    } catch {
-      // ignore storage errors
-    }
+    saveDelivery(user.email, { name: editName.trim(), phone: editPhone.trim(), address: editAddress.trim() });
     setSettingsSaved(true);
     setTimeout(() => {
       setSettingsOpen(false);
@@ -181,6 +162,7 @@ export default function ProfileMenu() {
     <div ref={menuRef} className="relative">
       <button
         type="button"
+        aria-label={t("Account")}
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((o) => !o)}
@@ -225,7 +207,7 @@ export default function ProfileMenu() {
                 <p className="truncate text-sm font-bold capitalize">{displayName}</p>
                 <p className="truncate text-xs text-indigo-100/90">{user?.email}</p>
                 <span className="mt-1 inline-block rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase">
-                  {isAdmin ? 'Seller / Admin' : 'Verified Member'}
+                  {isAdmin ? t('Seller / Admin') : t('Verified Member')}
                 </span>
               </div>
             </div>
@@ -242,9 +224,9 @@ export default function ProfileMenu() {
                 ⚙
               </span>
               <div className="flex-1">
-                <p className="font-bold text-slate-900">Account Settings</p>
+                <p className="font-bold text-slate-900">{t("Account Settings")}</p>
                 <p className="text-[11px] font-normal text-slate-500">
-                  Display name &amp; default delivery info
+                  {t("Display name & default delivery info")}
                 </p>
               </div>
             </button>
@@ -261,7 +243,7 @@ export default function ProfileMenu() {
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
                 🛒
               </span>
-              <span className="flex-1 font-bold text-slate-900">My Shopping Cart</span>
+              <span className="flex-1 font-bold text-slate-900">{t("My Shopping Cart")}</span>
               <span className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-extrabold text-[#5532f0]">
                 {count}
               </span>
@@ -279,7 +261,7 @@ export default function ProfileMenu() {
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
                 📦
               </span>
-              <span className="flex-1 font-bold text-slate-900">My Orders &amp; Tracking</span>
+              <span className="flex-1 font-bold text-slate-900">{t("My Orders & Tracking")}</span>
             </button>
 
             {isAdmin && (
@@ -292,7 +274,7 @@ export default function ProfileMenu() {
                 <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-100 text-[#5532f0]">
                   ⚡
                 </span>
-                <span className="flex-1 font-bold text-[#1e1354]">Seller / Admin Portal</span>
+                <span className="flex-1 font-bold text-[#1e1354]">{t("Seller / Admin Portal")}</span>
               </a>
             )}
 
@@ -312,9 +294,9 @@ export default function ProfileMenu() {
                 ⇄
               </span>
               <div className="flex-1">
-                <p className="font-bold text-slate-900">Switch Account</p>
+                <p className="font-bold text-slate-900">{t("Switch Account")}</p>
                 <p className="text-[11px] font-normal text-slate-500">
-                  Change account or sign in with another email
+                  {t("Change account or sign in with another email")}
                 </p>
               </div>
             </button>
@@ -328,7 +310,7 @@ export default function ProfileMenu() {
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
                 ⎋
               </span>
-              <span>Log out</span>
+              <span>{t("Log out")}</span>
             </button>
           </div>
         </div>
@@ -351,7 +333,7 @@ export default function ProfileMenu() {
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
                 <h2 id="account-settings-title" className="text-lg font-bold text-slate-950">
-                  Account Settings
+                  {t("Account Settings")}
                 </h2>
                 <p className="text-xs text-slate-500">{user?.email}</p>
               </div>
@@ -366,18 +348,18 @@ export default function ProfileMenu() {
 
             <div className="mt-4 space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-slate-700">Display Name</label>
+                <label className="block text-xs font-bold text-slate-700">{t("Display Name")}</label>
                 <input
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  placeholder="Your display name"
+                  placeholder={t("Your display name")}
                   className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 outline-none focus:border-[#5532f0] focus:ring-2 focus:ring-[#5532f0]/20"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700">
-                  Default Phone Number (synced to Checkout)
+                  {t("Default Phone Number (synced to Checkout)")}
                 </label>
                 <input
                   value={editPhone}
@@ -389,7 +371,7 @@ export default function ProfileMenu() {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700">
-                  Default Shipping Address (synced to Checkout)
+                  {t("Default Shipping Address (synced to Checkout)")}
                 </label>
                 <textarea
                   rows={2}
@@ -406,12 +388,12 @@ export default function ProfileMenu() {
                   onChange={(e) => setOrderAlerts(e.target.checked)}
                   className="h-4 w-4 accent-[#5532f0]"
                 />
-                Receive order fulfillment &amp; restock notifications
+                {t("Receive order fulfillment & restock notifications")}
               </label>
 
               {settingsSaved && (
                 <p className="rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700">
-                  ✓ Account settings saved and synced!
+                  {t("✓ Account settings saved and synced!")}
                 </p>
               )}
             </div>
@@ -422,13 +404,13 @@ export default function ProfileMenu() {
                 onClick={() => setSettingsOpen(false)}
                 className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="submit"
                 className="cursor-pointer rounded-xl bg-[#5532f0] px-5 py-2 text-xs font-bold text-white hover:bg-[#4624e0]"
               >
-                Save Changes
+                {t("Save Changes")}
               </button>
             </div>
           </form>
@@ -451,10 +433,10 @@ export default function ProfileMenu() {
             <div className="flex items-start justify-between border-b border-slate-100 pb-3">
               <div>
                 <h2 id="switch-account-title" className="text-lg font-bold text-slate-950">
-                  Switch Account
+                  {t("Switch Account")}
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Select an account to switch session immediately (issues a fresh JWT)
+                  {t("Select an account to switch session immediately (issues a fresh JWT)")}
                 </p>
               </div>
               <button
@@ -468,7 +450,7 @@ export default function ProfileMenu() {
 
             {switchError && (
               <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-800">
-                {switchError}
+                {t(switchError)}
               </p>
             )}
 
@@ -492,18 +474,18 @@ export default function ProfileMenu() {
                         {acc.label.slice(0, 1).toUpperCase()}
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-bold text-slate-900">{acc.label}</p>
+                        <p className="truncate text-xs font-bold text-slate-900">{t(acc.label)}</p>
                         <p className="truncate text-[11px] text-slate-500">{acc.email}</p>
                       </div>
                       {isCurrent ? (
                         <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                          Active
+                          {t("Active")}
                         </span>
                       ) : busy ? (
-                        <span className="text-[11px] font-semibold text-[#5532f0]">Switching…</span>
+                        <span className="text-[11px] font-semibold text-[#5532f0]">{t("Switching…")}</span>
                       ) : (
                         <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                          {acc.role === 'SELLER_ADMIN' ? 'Admin' : 'Customer'}
+                          {acc.role === 'SELLER_ADMIN' ? t('Admin') : t('Customer')}
                         </span>
                       )}
                     </button>
@@ -522,7 +504,7 @@ export default function ProfileMenu() {
                 }}
                 className="flex-1 cursor-pointer rounded-xl border border-[#5532f0]/40 bg-white py-2 text-xs font-bold text-[#281b78] hover:border-[#5532f0] hover:bg-indigo-50/40"
               >
-                + Use Another Email
+                {t("+ Use Another Email")}
               </button>
               <button
                 type="button"
@@ -533,7 +515,7 @@ export default function ProfileMenu() {
                 }}
                 className="flex-1 cursor-pointer rounded-xl bg-[#5532f0] py-2 text-xs font-bold text-white hover:bg-[#4624e0]"
               >
-                Create New Account
+                {t("Create New Account")}
               </button>
             </div>
           </div>

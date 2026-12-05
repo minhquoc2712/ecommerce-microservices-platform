@@ -23,10 +23,19 @@ const { router: inventoryRouter } = require("./inventory");
 const { router: ordersRouter } = require("./orders");
 const { router: paymentRouter } = require("./payment");
 const { router: ordersAdminRouter } = require("./orders-admin"); // Seller/Admin order management
+const { router: couponsRouter } = require("./coupons"); // Coupon check (customer) and management (Seller/Admin)
 const { errorHandler } = require("./common/http");
 
 const app = express();
 app.use(cors());
+// Existing order snapshots and product galleries may predate the shop's /cdn directory.
+app.set('json replacer', (key, value) => {
+  if ((key === 'imageUrl' || key === 'thumbnail' || /^\d+$/.test(key)) && typeof value === 'string' && /^\/images\/(products|hero)\//.test(value))
+    return value.replace('/images/', '/cdn/');
+  return value;
+});
+// Only photo forms need a larger JSON body.
+app.use(['/api/v1/orders/:orderId/confirm-received', '/api/v1/orders/:orderId/reviews', '/api/v1/admin/product-photos', '/api/v1/admin/orders/:orderId/status'], express.json({ limit: '3mb' }));
 app.use(express.json());
 
 // Structured operational request logging for observability (Track 6a)
@@ -56,6 +65,8 @@ app.use((req, res, next) => {
 
 app.use("/api/v1/auth", authRouter);
 // Public + Seller/Admin catalog routes (/products, /categories, /admin/products, ...)
+app.use("/api/v1", require("./reviews/routes").router);
+app.use("/api/v1", require("./support/routes"));
 app.use("/api/v1", catalogRouter);
 app.use("/api/v1/cart", cartRouter);
 app.use("/api/v1/checkout", checkoutRouter);
@@ -63,6 +74,7 @@ app.use("/api/v1/inventory", inventoryRouter);
 app.use("/api/v1/orders", ordersRouter);
 app.use("/api/v1/payment", paymentRouter);
 app.use("/api/v1", ordersAdminRouter);
+app.use("/api/v1", couponsRouter);
 
 function getHealthPayload() {
   const dbState = mongoose.connection.readyState;
@@ -83,11 +95,13 @@ function getHealthPayload() {
       platform: process.platform,
       memoryMb: {
         heapUsed: Math.round(memory.heapUsed / 1024 / 1024),
+        heapLimit: Math.round(require('node:v8').getHeapStatistics().heap_size_limit / 1024 / 1024),
         heapTotal: Math.round(memory.heapTotal / 1024 / 1024),
         rss: Math.round(memory.rss / 1024 / 1024),
       },
     },
     version: "1.2.0",
+    buildVersion: process.env.RENDER_GIT_COMMIT?.slice(0, 12) || process.env.BUILD_VERSION || require("./package.json").version,
   };
 }
 
@@ -110,6 +124,9 @@ if (require.main === module) {
     app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT} -> http://localhost:${PORT}`);
     });
+  }).catch((error) => {
+    console.error('Database initialization failed:', error.message);
+    process.exit(1);
   });
 }
 

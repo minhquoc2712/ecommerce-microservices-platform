@@ -2,7 +2,7 @@
 
 A full-stack **Layered Modular Monolith** e-commerce platform built for **CO3103 – Software Engineering Project** at **Ho Chi Minh City University of Technology (HCMUT – VNU-HCM)**.
 
-`ecomut` delivers a complete end-to-end retail experience inspired by specialist PC & esports gear storefronts (**70 active products across 7 categories**, **135 SKU variants**, and **273 local multi-angle studio photos**), paired with a dedicated **TypeScript Seller/Admin Portal** (featuring custom modals, date-filtered order fulfillment, and a live **System Health** observability tab), **atomic inventory & checkout safeguards**, **56 automated unit, system-scenario, and HTTP/DB integration tests**, **Docker Compose containerization (dev & production profiles)**, **Cloud Blueprint (`render.yaml`)**, **automated MongoDB backup/restore**, and **GitHub Actions CI/CD** (**Track 6a: Cloud-Native Deployment & DevOps**).
+`ecomut` delivers a complete end-to-end retail experience inspired by specialist PC & esports gear storefronts (**70 active products across 7 categories**, **135 SKU variants**, and **273 local multi-angle studio photos**), paired with a dedicated **TypeScript Seller/Admin Portal** (featuring custom modals, date-filtered order fulfillment, and a live **System Health** observability tab), **atomic inventory & checkout safeguards**, **automated unit, system, HTTP, authorization and operations tests**, **Docker Compose containerization (dev & production profiles)**, **Cloud Blueprint (`render.yaml`)**, **automated MongoDB backup/restore**, and **GitHub Actions CI/CD** (**Track 6a: Cloud-Native Deployment & DevOps**).
 
 ---
 
@@ -23,7 +23,7 @@ A full-stack **Layered Modular Monolith** e-commerce platform built for **CO3103
 ## Getting Started (Run Locally on Any Machine)
 
 ### Prerequisites
-- **Node.js ≥ 18** (recommended: Node.js 20 or 22 LTS) and **npm**
+- **Node.js 22.13+ (22.x) or Node.js 24 LTS** and **npm**
 - *(Optional)* **Docker Desktop** — **NOT required** for local development! If Docker / local MongoDB on port `27017` is not running, `backend/db.js` automatically starts an embedded MongoDB instance (`mongodb-memory-server`) and seeds all **70 products, 135 SKU variants, 3 demo accounts, cart items, and sample orders**.
 
 ---
@@ -50,6 +50,8 @@ Once started, open in your browser:
 - **Customer Storefront:** `http://localhost:5173`
 - **Seller / Admin Portal:** `http://localhost:5173/#/admin` (or click the **`Seller Portal`** button in the top navigation bar)
 - **Backend Health Check:** `http://localhost:5000/health`
+
+Trên thanh đầu trang, chọn **VN / EN** để đổi ngôn ngữ hoặc biểu tượng mặt trăng/mặt trời để đổi giao diện. ecomut lưu hai lựa chọn trên trình duyệt. Có thể tìm theo tên mẫu, thương hiệu hoặc danh mục tiếng Việt như “bàn phím”. Mục bán chạy xếp sản phẩm theo tổng số lượng đã giao thành công. Địa chỉ và bản đồ cơ sở Lý Thường Kiệt của trường nằm ở cuối trang.
 
 ---
 
@@ -99,7 +101,7 @@ docker compose down
 ## Deployment & Operations
 
 - **Containers:** `docker-compose.yml` runs the full stack locally; `docker-compose.prod.yml` runs the hardened production stack with CPU/RAM quotas, isolated network, healthchecks, and JSON log rotation.
-- **CI/CD & Cloud:** a push to `main` runs CI (`.github/workflows/ci.yml`: frontend lint/tsc/build, 68 backend/integration/security/ops tests, and Docker Compose build validation). Cloud Blueprint (`render.yaml`) supports Render PaaS + MongoDB Atlas.
+- **CI/CD & Cloud:** a push to `main` runs CI (`.github/workflows/ci.yml`: frontend lint/tsc/build, backend, integration, authorization and operational tests, and Docker Compose build validation). Cloud Blueprint (`render.yaml`) supports Render PaaS + MongoDB Atlas.
 - **Configuration:** copy `.env.example` to `.env`. `JWT_SECRET` is required for production Docker deployments.
 - **Full guides:** operational deployment, health checks, rollback, and disaster recovery are documented in [`runbook.md`](runbook.md) and [`docs/DEPLOYMENT-RUN-GUIDE.md`](docs/DEPLOYMENT-RUN-GUIDE.md).
 
@@ -113,14 +115,14 @@ All demo accounts are automatically seeded on startup with password **`Password1
 |---|---|---|---|
 | **Customer** | `customer@shop.com` | `Password123!` | Active cart (`Lamzu Maya X 8K` + `Wooting 80HE`), `PENDING` order (test self-service **Cancel & Restock**), and `DELIVERED` order |
 | **Customer 2** | `alex@ecomut.edu.vn` | `Password123!` | `SHIPPED` high-value order (`ASUS ROG Zephyrus G14` + `Sihoo Doro C300 Pro`) |
-| **Seller / Admin** | `admin@shop.com` | `Password123!` | Full access to `http://localhost:5173/#/admin`: create/edit products + multi-image URLs + SKU variants, `+/-` atomic stock adjustment, Safe Delete (`204`) vs Soft-Archive (`200`), and order status progression (`PENDING → SHIPPED → DELIVERED` or `CANCELLED`) |
+| **Seller / Admin** | `admin@shop.com` | `Password123!` | Full access to `http://localhost:5173/#/admin`: create/edit products + multi-image URLs + SKU variants, `+/-` atomic stock adjustment, Safe Delete (`204`) vs Soft-Archive (`200`), and order status progression (`PENDING → CONFIRMED → SHIPPED → DELIVERED → COMPLETED` or `CANCELLED`) |
 
 ---
 
 ## Key Features Implemented
 
 1. **Specialist 7-Category Storefront (`frontend/src/` — React 19 + JSX + Tailwind CSS v4):**
-   - **70 Active Products & 135 SKU Variants** across `Gaming Mice`, `Keyboards`, `Mousepads`, `Mouse Accessories`, `Headsets`, `Ergonomic Chairs`, and `Laptops`, backed by **273 local studio images** in `frontend/public/images/products/` (zero external hotlink failures).
+   - **70 Active Products & 135 SKU Variants** across `Gaming Mice`, `Keyboards`, `Mousepads`, `Mouse Accessories`, `Headsets`, `Ergonomic Chairs`, and `Laptops`, backed by **273 local studio images** in `frontend/public/cdn/products/` (zero external hotlink failures).
    - **Live Debounced AJAX Search Dropdown** with highlighted query matches and instant navigation.
    - **Sticky Facet Filter Sidebar** (Category, Brand counts, Price range presets, In-Stock toggle, Sort order).
    - **Interactive Product Detail View** with multi-angle thumbnail gallery, technical specifications table, dynamic SKU attribute pills, live stock badges, and out-of-stock button guards.
@@ -129,40 +131,35 @@ All demo accounts are automatically seeded on startup with password **`Password1
    - Atomic conditional stock reservation (`{ _id, stock: { $gte: qty } }`) preventing overselling under concurrent requests.
    - Simulated payment gateway supporting both **Payment Approved (`201 Created`)** and **Payment Declined (`402 Payment Required`)** outcomes — automatically rolling back reserved inventory on payment failure.
 3. **Dedicated Seller / Admin Portal (`frontend/admin/` — Strict TypeScript):**
-   - Full product & SKU variant CRUD with branded custom modals (zero native browser `prompt()`/`confirm()` dialogs), atomic stock adjustment (`+/-` delta presets or exact count), **Referential Deletion Protection** (physical HTTP `204` delete when unreferenced vs HTTP `200` soft-archival `isArchived = true` when referenced by historical orders), date- and status-filtered forward-only order fulfillment (`PENDING → SHIPPED → DELIVERED`) with Screen A6 Cancel Order modal, strict `SELLER_ADMIN` RBAC login guard, and a live **System Health (Track 6a)** observability tab querying `GET /api/v1/health`.
+   - Full product & SKU variant CRUD with branded custom modals (zero native browser `prompt()`/`confirm()` dialogs), atomic stock adjustment (`+/-` delta presets or exact count), **Referential Deletion Protection** (physical HTTP `204` delete when unreferenced vs HTTP `200` soft-archival `isArchived = true` when referenced by historical orders), date- and status-filtered forward-only order fulfillment (`PENDING → CONFIRMED → SHIPPED → DELIVERED → COMPLETED`) with Screen A6 Cancel Order modal, strict `SELLER_ADMIN` RBAC login guard, and a live **System Health (Track 6a)** observability tab querying `GET /api/v1/health`.
 
 ---
 
-## Automated Testing & Quality Gates (68 Automated Tests)
+## Demo luồng mua hàng và giao hàng
 
-Run the fast deterministic backend unit & Sprint 2 system-scenario suite (**38 tests: 20 domain unit + 18 Normal/Edge/Failure/Ops system scenarios**) from the repository root:
+1. Chạy `npm run dev` từ thư mục chứa tệp này. Mở `http://localhost:5173` cho khách và `http://localhost:5173/#/admin` trong cửa sổ riêng cho quản trị viên. Dùng hai tài khoản demo trong bảng phía trên.
+2. Khách chọn sản phẩm, thêm vào giỏ, rồi mở Checkout. Bấm **Choose a voucher** để xem điều kiện và chọn mã. Mã demo `WELCOME10` giảm 10%. Chọn **Cash on Delivery** và lưu mã đơn trên màn hình xác nhận.
+3. Trong **Orders**, quản trị viên nhập mã đơn, bấm **Find order**, mở đơn rồi bấm **Accept order**. Chọn **Ship order**, nhập đơn vị vận chuyển và mã vận đơn, sau đó xác nhận bàn giao.
+4. Khách mở **My Orders**, tra mã đơn hoặc mã vận đơn. **Refresh tracking** cập nhật trạng thái, thời gian và ghi chú. Các mốc vận chuyển do quản trị viên nhập thủ công.
+5. Khi giao thành công, quản trị viên bấm **Mark delivered & COD collected**. Để demo từ chối nhận, dùng một đơn đang vận chuyển khác. Khách bấm **Refuse delivery** và nhập lý do. Khi hàng về kho, quản trị viên bấm **Reload** rồi **Confirm parcel returned to stock**. Hệ thống hoàn tồn kho và lượt dùng mã giảm giá. Khách cũng có thể hủy đơn đang chờ cửa hàng xác nhận.
+
+6. Sau bước **Delivered**, khách có thể yêu cầu trả hàng hoặc bấm **Confirm receipt**, chấm điểm giao hàng và thêm ảnh xác nhận riêng tư. Khi đơn **Completed**, bấm **Write a review** dưới tên sản phẩm, chọn sao và thêm ảnh công khai nếu muốn. Mỗi sản phẩm trong đơn chỉ được đánh giá một lần.
+7. Mở lại trang sản phẩm để kiểm tra điểm trung bình, bộ lọc sao và ảnh. Admin vào **Reviews & returns** để phản hồi. Với đơn đã thu tiền bị hủy hoặc đã hoàn hàng, admin có thể dùng **Record refund** để ghi nhận hoàn tiền mô phỏng.
+
+Ảnh catalog và banner nằm trong `frontend/public/cdn`. Ảnh tải lên qua giao diện được chuyển sang WebP và lưu trong MongoDB, nên bản sao lưu DB bao gồm ảnh mới. Ảnh bàn giao chỉ hiển thị cho chủ đơn và quản trị viên. Bản tiếng Việt dùng tỷ giá demo cố định 25.000 ₫/USD, còn dữ liệu đơn và thanh toán được lưu bằng USD.
+
+## Automated testing
+
+Run from the repository root after installing backend and frontend dependencies.
 
 ```bash
-npm test
-```
-
-Or run the entire 68-test verification suite (`npm run test:all`) or individual checks matching the GitHub Actions CI pipeline (`.github/workflows/ci.yml`):
-
-```bash
-# 1. Backend Domain Unit & System Scenario Suite (38 tests: 20 Sprint 1 unit + 18 Sprint 2 N1-N6, E1-E6, F1-F5, O1)
-npm run test:unit
-
-# 2. Admin & Persistence HTTP Integration Tests (18 tests against live MongoDB)
-npm run test:integration
-
-# 3. Security RBAC Tests (7 tests across all Admin & Auth routes) and Ops Tests (5 tests: /health, error handling)
-npm run test:security
-npm run test:ops
-
-# 4. Frontend ESLint + TypeScript Strict Check + Production Vite Bundle
+npm run test:all
 npm run lint
 npm run typecheck
 npm run build
-
-# 5. Track 6a DevOps Database Backup Snapshot & Production Stack
-npm run backup
-npm run docker:prod
 ```
+
+`test:all` runs domain and system tests, HTTP integration tests against MongoDB, authorization tests, and operational checks. The return scenario includes a simulated interruption between restoring stock and releasing a coupon.
 
 ---
 
@@ -192,7 +189,7 @@ The platform implements a **Layered Modular Monolith** (`docs/architecture-decis
 
 ### Representative REST API v1 Endpoints (`/api/v1`)
 
-Full OpenAPI 3.0 specifications are located in `docs/task3/` (`openapi.yaml`, `openapi-catalog-cart-orders.yaml`, `openapi-admin.yaml`).
+The unified API specification is in `docs/api/openapi-final.yaml`.
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
@@ -211,11 +208,13 @@ Full OpenAPI 3.0 specifications are located in `docs/task3/` (`openapi.yaml`, `o
 | `GET` | `/api/v1/orders` | Customer | Customer order history with item thumbnail snapshots |
 | `POST` | `/api/v1/orders/:orderId/cancel` | Customer | Cancel `PENDING` order & atomically restore stock |
 | `GET` | `/api/v1/admin/products` | Seller/Admin | List all products (including archived) & SKU counts |
-| `POST` | `/api/v1/admin/products` | Seller/Admin | Create product with gallery images & initial SKU variants |
-| `DELETE` | `/api/v1/admin/products/:id` | Seller/Admin | Physical delete (`204`) if unreferenced; soft-archive (`200`) if ordered |
-| `PATCH` | `/api/v1/admin/products/:id/variants/:vId/stock` | Seller/Admin | Atomic stock set or `+/-` delta adjustment (`>= 0`) |
+| `POST` | `/api/v1/products` | Seller/Admin | Create product with gallery images & initial SKU variants |
+| `DELETE` | `/api/v1/products/:id` | Seller/Admin | Physical delete (`204`) if unreferenced; soft-archive (`200`) if ordered |
+| `PATCH` | `/api/v1/products/:id/variants/:vId/stock` | Seller/Admin | Atomic stock set or `+/-` delta adjustment (`>= 0`) |
 | `GET` | `/api/v1/admin/orders` | Seller/Admin | Filter & paginate all customer orders |
-| `PATCH` | `/api/v1/admin/orders/:orderId/status` | Seller/Admin | Advance order `PENDING → SHIPPED → DELIVERED` |
+| `POST` | `/api/v1/orders/:orderId/refuse` | Order owner | Refuse an in-transit delivery with a reason |
+| `POST` | `/api/v1/coupons/validate` | Signed-in customer | Preview the discount for a cart subtotal |
+| `PATCH` | `/api/v1/admin/orders/:orderId/status` | Seller/Admin | Advance order or confirm receipt of a refused parcel |
 | `POST` | `/api/v1/admin/orders/:orderId/cancel` | Seller/Admin | Admin cancel `PENDING` order + single-shot restock |
 | `GET` | `/health` | Public | Container & CI/CD liveness health check |
 
@@ -235,14 +234,14 @@ Full OpenAPI 3.0 specifications are located in `docs/task3/` (`openapi.yaml`, `o
 │   ├── orders-admin/            # Seller/Admin order listing, status progression & cancel
 │   ├── payment/                 # Idempotent simulated payment gateway service
 │   ├── migrations/              # catalogData.js (70 products) & seed.js
-│   ├── tests/unit/              # 38 unit & system scenario tests (20 Sprint 1 + 18 Sprint 2)
+│   ├── tests/unit/              # Domain, coupon and system scenario tests
 │   ├── db.js                    # Zero-config MongoDB resolver (Docker -> Embedded fallback)
 │   ├── Dockerfile               # Production Alpine container build
 │   └── index.js                 # Express app entry point (with JSON logging & /health telemetry)
 ├── frontend/                    # React 19 + Vite 8 + Tailwind CSS v4 SPA
 │   ├── src/                     # Customer Storefront (JSX)
 │   ├── admin/                   # Seller/Admin Portal (Strict TypeScript TSX + System Health)
-│   ├── public/images/products/  # 273 local studio product photos across 7 categories
+│   ├── public/cdn/products/  # 273 local studio product photos across 7 categories
 │   ├── nginx.conf               # SPA + /api/v1 reverse proxy config for Docker
 │   └── Dockerfile               # Multi-stage Node build -> Nginx Alpine image
 ├── tests/unit/                  # 18 HTTP + MongoDB persistence integration tests

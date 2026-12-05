@@ -60,7 +60,7 @@ async function deductStock(variantId, quantity, options = {}) {
   const update = {
     $inc: { stock: -quantity },
   };
-  const findOptions = { new: true, ...options };
+  const findOptions = { returnDocument: 'after', ...options };
   return Variant.findOneAndUpdate(query, update, findOptions).lean();
 }
 
@@ -73,10 +73,14 @@ async function deductStock(variantId, quantity, options = {}) {
  * @returns {Promise<object | null>}
  */
 async function restoreStock(variantId, quantity, options = {}) {
+  const { orderId, ...dbOptions } = options;
   const query = { _id: variantId };
   const update = { $inc: { stock: quantity } };
-  const findOptions = { new: true, ...options };
-  return Variant.findOneAndUpdate(query, update, findOptions).lean();
+  if (orderId) {
+    query.restockedOrders = { $ne: orderId };
+    update.$addToSet = { restockedOrders: orderId };
+  }
+  return Variant.findOneAndUpdate(query, update, { returnDocument: 'after', ...dbOptions }).lean();
 }
 
 module.exports = {

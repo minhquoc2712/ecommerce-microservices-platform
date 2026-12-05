@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="460" viewBox="0 0 1200 460">
+  <rect width="1200" height="460" fill="#ffffff" />
+  
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111" />
+    </marker>
+    <marker id="openArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#111111" stroke-width="1.4" />
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Segoe UI", "Liberation Sans", Arial, sans-serif; fill: #111111; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 12.5px; fill: #444444; }
+    .sec { font-size: 14px; font-weight: 700; }
+    .box-title { font-size: 13px; font-weight: 700; }
+    .act { font-size: 12.5px; font-weight: 500; }
+    .small { font-size: 11.5px; fill: #222222; }
+    .guard { font-size: 11px; fill: #222222; font-style: italic; }
+    .mono { font-family: "Consolas", "Courier New", monospace; font-size: 11px; fill: #111111; }
+    .frame { fill: #ffffff; stroke: #222222; stroke-width: 1.5; }
+    .lane-hdr { fill: #f1f3f5; stroke: #222222; stroke-width: 1.4; }
+    .lane { fill: #ffffff; stroke: #222222; stroke-width: 1.4; }
+    .box { fill: #ffffff; stroke: #111111; stroke-width: 1.4; }
+    .box-tint { fill: #f3f4f6; stroke: #111111; stroke-width: 1.4; }
+    .box-dash { fill: #fafafa; stroke: #555555; stroke-width: 1.3; stroke-dasharray: 6 4; }
+    .oval { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .diamond { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .line { stroke: #111111; stroke-width: 1.4; fill: none; }
+    .line-dash { stroke: #333333; stroke-width: 1.3; stroke-dasharray: 6 4; fill: none; }
+    .label-bg { fill: #ffffff; }
+  </style>
+
+
+  <text x="600" y="32" text-anchor="middle" class="title">Order Delivery &amp; Return Lifecycle State Machine</text>
+
+  <circle cx="42" cy="130" r="9" fill="#111111" />
+  <line x1="51" y1="130" x2="108" y2="130" class="line" marker-end="url(#arrow)" />
+  <text x="79" y="118" text-anchor="middle" class="small">Place Order</text>
+
+  <!-- Main Happy Path Row -->
+  <rect x="112" y="98" width="144" height="64" rx="12" class="box" />
+  <text x="184" y="126" text-anchor="middle" class="box-title">PENDING</text>
+  <text x="184" y="144" text-anchor="middle" class="small">Awaiting Approval</text>
+
+  <line x1="256" y1="130" x2="328" y2="130" class="line" marker-end="url(#arrow)" />
+  <text x="292" y="119" text-anchor="middle" class="small">Approve</text>
+
+  <rect x="332" y="98" width="148" height="64" rx="12" class="box" />
+  <text x="406" y="126" text-anchor="middle" class="box-title">CONFIRMED</text>
+  <text x="406" y="144" text-anchor="middle" class="small">Preparing Order</text>
+
+  <line x1="480" y1="130" x2="554" y2="130" class="line" marker-end="url(#arrow)" />
+  <text x="517" y="119" text-anchor="middle" class="small">Dispatch</text>
+
+  <rect x="558" y="98" width="148" height="64" rx="12" class="box" />
+  <text x="632" y="126" text-anchor="middle" class="box-title">SHIPPED</text>
+  <text x="632" y="144" text-anchor="middle" class="small">In Transit (Tracking)</text>
+
+  <line x1="706" y1="130" x2="778" y2="130" class="line" marker-end="url(#arrow)" />
+  <text x="742" y="119" text-anchor="middle" class="small">Deliver</text>
+
+  <rect x="782" y="98" width="152" height="64" rx="12" class="box" />
+  <text x="858" y="126" text-anchor="middle" class="box-title">DELIVERED</text>
+  <text x="858" y="144" text-anchor="middle" class="small">Awaiting Receipt</text>
+
+  <line x1="934" y1="130" x2="996" y2="130" class="line" marker-end="url(#arrow)" />
+  <text x="965" y="119" text-anchor="middle" class="small">Confirm</text>
+
+  <rect x="1000" y="98" width="138" height="64" rx="12" class="box-tint" />
+  <text x="1069" y="126" text-anchor="middle" class="box-title">COMPLETED</text>
+  <text x="1069" y="144" text-anchor="middle" class="small">Review Unlocked</text>
+
+  <line x1="1138" y1="130" x2="1166" y2="130" class="line" marker-end="url(#arrow)" />
+  <circle cx="1178" cy="130" r="11" fill="#ffffff" stroke="#111111" stroke-width="1.6" /><circle cx="1178" cy="130" r="6.5" fill="#111111" />
+
+  <!-- Cancel branch from PENDING -->
+  <line x1="184" y1="162" x2="184" y2="286" class="line" marker-end="url(#arrow)" />
+  <text x="194" y="226" class="small">Customer or Admin Cancels</text>
+  <text x="194" y="242" class="small">(Restores stock &amp; coupon)</text>
+
+  <rect x="112" y="290" width="166" height="64" rx="12" class="box-tint" />
+  <text x="195" y="318" text-anchor="middle" class="box-title">CANCELLED</text>
+  <text x="195" y="336" text-anchor="middle" class="small">Terminal State</text>
+
+  <line x1="278" y1="322" x2="322" y2="322" class="line" marker-end="url(#arrow)" />
+  <circle cx="334" cy="322" r="11" fill="#ffffff" stroke="#111111" stroke-width="1.6" /><circle cx="334" cy="322" r="6.5" fill="#111111" />
+
+  <!-- Return branch from SHIPPED / DELIVERED -->
+  <path d="M 632 162 L 632 232 L 728 232 L 728 286" class="line" marker-end="url(#arrow)" />
+  <text x="622" y="216" text-anchor="end" class="small">Customer rejects</text>
+  <text x="622" y="232" text-anchor="end" class="small">during delivery</text>
+
+  <path d="M 858 162 L 858 232 L 764 232 L 764 286" class="line" marker-end="url(#arrow)" />
+  <text x="868" y="216" class="small">Customer requests</text>
+  <text x="868" y="232" class="small">return with reason</text>
+
+  <rect x="646" y="290" width="200" height="64" rx="12" class="box" />
+  <text x="746" y="318" text-anchor="middle" class="box-title">RETURN_REQUESTED</text>
+  <text x="746" y="336" text-anchor="middle" class="small">Awaiting Goods Return</text>
+
+  <line x1="846" y1="322" x2="942" y2="322" class="line" marker-end="url(#arrow)" />
+  <text x="894" y="310" text-anchor="middle" class="small">Admin receives</text>
+  <text x="894" y="340" text-anchor="middle" class="small">&amp; restocks</text>
+
+  <rect x="946" y="290" width="166" height="64" rx="12" class="box-tint" />
+  <text x="1029" y="318" text-anchor="middle" class="box-title">RETURNED</text>
+  <text x="1029" y="336" text-anchor="middle" class="small">Stock &amp; Coupon Restored</text>
+
+  <line x1="1112" y1="322" x2="1152" y2="322" class="line" marker-end="url(#arrow)" />
+  <circle cx="1164" cy="322" r="11" fill="#ffffff" stroke="#111111" stroke-width="1.6" /><circle cx="1164" cy="322" r="6.5" fill="#111111" />
+
+  <!-- Footer Note -->
+  <rect x="40" y="392" width="1120" height="44" rx="6" class="box-dash" />
+  <text x="600" y="419" text-anchor="middle" class="small">Note: Backward transitions and transitions out of terminal states (COMPLETED, CANCELLED, RETURNED) are strictly rejected. Inventory and coupon usage are restored at most once.</text>
+</svg>

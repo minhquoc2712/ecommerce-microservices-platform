@@ -36,7 +36,7 @@ const productSchema = new mongoose.Schema(
     },
     rating: {
       type: Number,
-      default: 4.9,
+      default: null,
       min: 0,
       max: 5,
     },
@@ -45,6 +45,7 @@ const productSchema = new mongoose.Schema(
       default: false,
       index: true,
     },
+    externalReviews: { type: [{ _id: false, title: String, url: String }], default: undefined },
     images: {
       type: [String],
       default: [],

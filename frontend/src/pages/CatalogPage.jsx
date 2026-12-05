@@ -1,46 +1,40 @@
+import { useTranslation } from '../lib/preferences';
 import { useEffect, useRef, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { listBrands, listCategories, listProducts } from '../api/shop';
 import { CategoryIcon } from '../components/CategoryIcons';
 import HeroCarousel from '../components/HeroCarousel';
 import ProductCard from '../components/ProductCard';
-import { idOf, isProductInStock, listOf, minPrice, money, thumb } from '../lib/format';
+import { idOf, listOf, money } from '../lib/format';
 
 const SHOWCASE_CATEGORIES = [
   {
     value: 'Gaming Mice',
     label: 'Gaming Mice',
-    tagline: '35g–56g · 8K Wireless',
   },
   {
     value: 'Keyboards',
     label: 'HE & Mech Keyboards',
-    tagline: 'Rapid Trigger · 8000Hz',
   },
   {
     value: 'Mousepads',
     label: 'Esports Mousepads',
-    tagline: 'PORON Cloth & Glass',
   },
   {
     value: 'Mouse Accessories',
     label: 'Mouse Accessories',
-    tagline: 'PTFE Skates, Grips & 8K',
   },
   {
     value: 'Headsets',
     label: 'Gaming Headsets',
-    tagline: 'Tri-Mode & Pro IEMs',
   },
   {
     value: 'Ergonomic Chairs',
     label: 'Ergonomic Chairs',
-    tagline: 'Dynamic Lumbar Mesh',
   },
   {
     value: 'Laptops',
     label: 'Creator & ROG Laptops',
-    tagline: 'OLED 240Hz · RTX 50',
   },
 ];
 
@@ -60,20 +54,11 @@ const CONNECTION_OPTIONS = [
   { label: 'Passive Surface', value: 'Passive' },
 ];
 
-function HighlightMatch({ text, keyword }) {
-  const clean = keyword.trim();
-  if (!clean || !text) return text;
-  const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const parts = String(text).split(new RegExp(`(${escaped})`, 'ig'));
-  return parts.map((part, idx) =>
-    part.toLowerCase() === clean.toLowerCase() ? (
-      <mark key={idx} className="rounded-xs bg-indigo-100 px-0.5 font-bold text-[#5532f0]">
-        {part}
-      </mark>
-    ) : (
-      <span key={idx}>{part}</span>
-    )
-  );
+function priceRange(min, max, t) {
+  if (!min && !max) return t('All Prices');
+  if (!min) return t('Up to {price}', { price: money(max) });
+  if (!max) return t('From {price}', { price: money(min) });
+  return money(min) + ' – ' + money(max);
 }
 
 function FilterSection({ title, defaultOpen = true, children }) {
@@ -101,9 +86,8 @@ function FilterSection({ title, defaultOpen = true, children }) {
 }
 
 export default function CatalogPage() {
+  const t = useTranslation();
   const [params, setParams] = useSearchParams();
-  const navigate = useNavigate();
-  const searchBoxRef = useRef(null);
   const catalogAnchorRef = useRef(null);
 
   const q = params.get('q') ?? '';
@@ -123,20 +107,11 @@ export default function CatalogPage() {
         .filter(Boolean)
     : [];
 
-  const [draftSearch, setDraftSearch] = useState({ syncedQ: q, value: q });
-  const text = draftSearch.syncedQ === q ? draftSearch.value : q;
-  const setText = (val) => setDraftSearch({ syncedQ: q, value: val });
-
   const [categories, setCategories] = useState(SHOWCASE_CATEGORIES.map((c) => c.value));
   const [brands, setBrands] = useState([]);
-  const [featuredGear, setFeaturedGear] = useState([]);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(-1);
+  const [bestSellers, setBestSellers] = useState(null);
+  const [rankingFailed, setRankingFailed] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
-
-  const trimmedText = text.trim();
-  const suggestKey = `${trimmedText}|${category}`;
-  const [suggestState, setSuggestState] = useState({ key: '', items: [] });
 
   const queryKey = JSON.stringify({
     q,
@@ -158,17 +133,6 @@ export default function CatalogPage() {
     error: '',
   });
 
-  // Close live search dropdown on outside click
-  useEffect(() => {
-    const handleOutsideClick = (e) => {
-      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target)) {
-        setDropdownOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleOutsideClick);
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
-  }, []);
-
   // Load categories + featured best-selling gear for Home showcase
   useEffect(() => {
     let alive = true;
@@ -181,12 +145,12 @@ export default function CatalogPage() {
       })
       .catch(() => {});
 
-    listProducts({ featured: 'true', sort: 'featured', page: 1, limit: 8 })
+    listProducts({ sort: 'best_selling', page: 1, limit: 8 })
       .then((res) => {
         if (!alive) return;
-        setFeaturedGear(listOf(res));
+        setBestSellers(listOf(res));
       })
-      .catch(() => {});
+      .catch(() => { if (alive) setRankingFailed(true); });
 
     return () => {
       alive = false;
@@ -206,31 +170,6 @@ export default function CatalogPage() {
       alive = false;
     };
   }, [category]);
-
-  // Debounced AJAX live search autocomplete
-  useEffect(() => {
-    if (!trimmedText) return undefined;
-    let alive = true;
-    const timer = setTimeout(() => {
-      listProducts({ q: trimmedText, category, sort: 'featured', page: 1, limit: 6 })
-        .then((res) => {
-          if (!alive) return;
-          setSuggestState({
-            key: suggestKey,
-            items: listOf(res),
-          });
-        })
-        .catch(() => {
-          if (!alive) return;
-          setSuggestState({ key: suggestKey, items: [] });
-        });
-    }, 180);
-
-    return () => {
-      alive = false;
-      clearTimeout(timer);
-    };
-  }, [trimmedText, category, suggestKey]);
 
   // Main catalog grid fetch (12 products per page -> 4 columns × 3 rows)
   useEffect(() => {
@@ -286,14 +225,10 @@ export default function CatalogPage() {
   ]);
 
   const loading = result.key !== queryKey;
-  const suggestLoading = Boolean(trimmedText) && suggestState.key !== suggestKey;
-  const suggestions = trimmedText && suggestState.key === suggestKey ? suggestState.items : [];
-  const showSuggestions = dropdownOpen && Boolean(trimmedText);
-
   const hasActiveFilter = Boolean(
     q || category || brandParam || connection || inStockOnly || minPriceParam || maxPriceParam
   );
-  const showHomeShowcase = !hasActiveFilter && page === 1;
+  const showHomeShowcase = !hasActiveFilter && page === 1 && sort === 'featured';
 
   const update = (next) => {
     const p = new URLSearchParams(params);
@@ -305,8 +240,6 @@ export default function CatalogPage() {
   };
 
   const resetAllFilters = () => {
-    setDraftSearch({ syncedQ: '', value: '' });
-    setDropdownOpen(false);
     setParams({});
   };
 
@@ -325,33 +258,6 @@ export default function CatalogPage() {
     }, 60);
   };
 
-  const submitSearch = (keyword = text) => {
-    setDropdownOpen(false);
-    setActiveIndex(-1);
-    update({ q: keyword.trim(), page: '' });
-  };
-
-  const handleInputKeyDown = (e) => {
-    if (e.key === 'ArrowDown' && showSuggestions && suggestions.length > 0) {
-      e.preventDefault();
-      setActiveIndex((prev) => (prev + 1) % suggestions.length);
-    } else if (e.key === 'ArrowUp' && showSuggestions && suggestions.length > 0) {
-      e.preventDefault();
-      setActiveIndex((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
-    } else if (e.key === 'Enter') {
-      e.preventDefault();
-      if (showSuggestions && activeIndex >= 0 && suggestions[activeIndex]) {
-        const chosen = suggestions[activeIndex];
-        setDropdownOpen(false);
-        navigate(`/products/${idOf(chosen)}`);
-      } else {
-        submitSearch(text);
-      }
-    } else if (e.key === 'Escape') {
-      setDropdownOpen(false);
-    }
-  };
-
   const activePricePreset =
     PRICE_PRESETS.find((p) => p.min === minPriceParam && p.max === maxPriceParam)?.id ?? 'all';
 
@@ -361,12 +267,12 @@ export default function CatalogPage() {
     <div className="rounded-2xl bg-white p-4 shadow-2xs ring-1 ring-slate-200/80">
       {/* In-Stock Toggle Card (Phong Cach Xanh "Con hang" pill switch) */}
       <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3.5 py-3">
-        <span className="text-[13px] font-bold text-slate-900">In Stock Only</span>
+        <span className="text-[13px] font-bold text-slate-900">{t("In Stock Only")}</span>
         <button
           type="button"
           role="switch"
           aria-checked={inStockOnly}
-          aria-label="In Stock Only"
+          aria-label={t("In Stock Only")}
           onClick={() => update({ inStock: inStockOnly ? '' : 'true', page: '' })}
           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
             inStockOnly ? 'bg-[#5532f0]' : 'bg-slate-300'
@@ -381,7 +287,7 @@ export default function CatalogPage() {
       </div>
 
       {/* Category Facet */}
-      <FilterSection title="Product Category" defaultOpen>
+      <FilterSection title={t("Product Category")} defaultOpen>
         <div className="space-y-1">
           <button
             type="button"
@@ -392,7 +298,7 @@ export default function CatalogPage() {
                 : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
             }`}
           >
-            <span>All Categories</span>
+            <span>{t("All Categories")}</span>
           </button>
           {categories.map((cat) => {
             const active = category.toLowerCase() === cat.toLowerCase();
@@ -407,7 +313,7 @@ export default function CatalogPage() {
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
-                <span>{cat}</span>
+                <span>{t(cat)}</span>
                 {active && <span className="text-[10px] font-bold text-[#5532f0]">✓</span>}
               </button>
             );
@@ -416,7 +322,7 @@ export default function CatalogPage() {
       </FilterSection>
 
       {/* Brand Multi-Select Facet ("Thuong hieu") */}
-      <FilterSection title="Brand" defaultOpen>
+      <FilterSection title={t("Brand")} defaultOpen>
         <div className="max-h-60 space-y-1.5 overflow-y-auto pr-1">
           {brands.map((b) => {
             const checked = selectedBrands.some(
@@ -448,7 +354,7 @@ export default function CatalogPage() {
       </FilterSection>
 
       {/* Connectivity Facet ("Ket noi") */}
-      <FilterSection title="Connectivity" defaultOpen={false}>
+      <FilterSection title={t("Connectivity")} defaultOpen={false}>
         <div className="space-y-1">
           {CONNECTION_OPTIONS.map((opt) => {
             const active = connection === opt.value;
@@ -463,7 +369,7 @@ export default function CatalogPage() {
                     : 'text-slate-600 hover:bg-slate-50'
                 }`}
               >
-                <span>{opt.label}</span>
+                <span>{t(opt.label)}</span>
                 {active && <span>✓</span>}
               </button>
             );
@@ -472,7 +378,7 @@ export default function CatalogPage() {
       </FilterSection>
 
       {/* Price Range Facet ("Gia") */}
-      <FilterSection title="Price Range (USD)" defaultOpen>
+      <FilterSection title={t('Price range')} defaultOpen>
         <div className="space-y-1">
           {PRICE_PRESETS.map((preset) => {
             const active = activePricePreset === preset.id;
@@ -489,7 +395,7 @@ export default function CatalogPage() {
                     : 'text-slate-600 hover:bg-slate-50'
                 }`}
               >
-                <span>{preset.label}</span>
+                <span>{priceRange(preset.min, preset.max, t)}</span>
                 {active && <span>✓</span>}
               </button>
             );
@@ -503,7 +409,7 @@ export default function CatalogPage() {
           onClick={resetAllFilters}
           className="mt-3 w-full cursor-pointer rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-bold text-slate-700 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600"
         >
-          Clear All Filters
+          {t("Clear All Filters")}
         </button>
       )}
     </div>
@@ -514,172 +420,19 @@ export default function CatalogPage() {
       {/* Full-Bleed Edge-to-Edge Studio Gaming Gear Hero Carousel on Home */}
       {showHomeShowcase && <HeroCarousel onSelectCategory={selectCategoryCard} />}
 
-      <div className="mx-auto max-w-7xl px-4 py-6">
-        {/* Top AJAX Live Search Bar */}
-        <div ref={searchBoxRef} className="relative flex gap-2.5">
-        <div className="relative flex-1">
-          <span
-            className="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400"
-            aria-hidden="true"
-          >
-            <svg viewBox="0 0 20 20" fill="none" className="h-4 w-4">
-              <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.8" />
-              <path
-                d="M13.5 13.5L17 17"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-
-          <input
-            value={text}
-            onFocus={() => setDropdownOpen(true)}
-            onChange={(e) => {
-              setText(e.target.value);
-              setDropdownOpen(true);
-              setActiveIndex(-1);
-            }}
-            onKeyDown={handleInputKeyDown}
-            placeholder="Search mice, Hall Effect keyboards, Artisan pads, ROG laptops, brands (e.g. 'Wooting', 'ATK', '8K')…"
-            aria-label="Search products"
-            aria-expanded={showSuggestions}
-            aria-autocomplete="list"
-            className="w-full rounded-2xl border border-slate-200 bg-white py-3 pr-9 pl-10 text-sm text-slate-900 shadow-2xs outline-none transition focus:border-[#5532f0] focus:ring-2 focus:ring-[#5532f0]/20"
-          />
-
-          {text && (
-            <button
-              type="button"
-              aria-label="Clear search"
-              onClick={() => {
-                setText('');
-                setDropdownOpen(false);
-                setActiveIndex(-1);
-                if (q) update({ q: '', page: '' });
-              }}
-              className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-3.5 text-slate-400 hover:text-slate-600"
-            >
-              ✕
-            </button>
-          )}
-
-          {/* AJAX Live Autocomplete Suggestions Dropdown */}
-          {showSuggestions && (
-            <div
-              role="listbox"
-              className="absolute right-0 left-0 z-40 mt-2 overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-200"
-            >
-              {suggestLoading ? (
-                <div className="px-4 py-3 text-xs text-slate-500">
-                  Searching catalog for “{trimmedText}”…
-                </div>
-              ) : suggestions.length === 0 ? (
-                <div className="px-4 py-3 text-xs text-slate-500">
-                  No matching gear for “{trimmedText}”
-                  {category ? ` in ${category}` : ''}.
-                </div>
-              ) : (
-                <>
-                  <ul className="divide-y divide-slate-100">
-                    {suggestions.map((item, idx) => {
-                      const pid = idOf(item);
-                      const inStock = isProductInStock(item);
-                      const price = minPrice(item);
-                      const img = thumb(item);
-                      const highlighted = idx === activeIndex;
-
-                      return (
-                        <li key={pid}>
-                          <button
-                            type="button"
-                            onMouseEnter={() => setActiveIndex(idx)}
-                            onClick={() => {
-                              setDropdownOpen(false);
-                              navigate(`/products/${pid}`);
-                            }}
-                            className={`flex w-full cursor-pointer items-center gap-3.5 px-4 py-2.5 text-left transition ${
-                              highlighted ? 'bg-indigo-50/70' : 'hover:bg-slate-50'
-                            }`}
-                          >
-                            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-slate-50 p-1 ring-1 ring-slate-200/70">
-                              {img ? (
-                                <img src={img} alt="" className="h-full w-full object-contain" />
-                              ) : (
-                                <div className="flex h-full w-full items-center justify-center text-[9px] font-bold text-indigo-400">
-                                  gear
-                                </div>
-                              )}
-                            </div>
-
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm font-bold text-slate-900">
-                                <HighlightMatch text={item.name} keyword={trimmedText} />
-                              </p>
-                              <p className="truncate text-xs text-slate-500">
-                                {item.brand && (
-                                  <span className="font-semibold text-[#5532f0]">
-                                    <HighlightMatch text={item.brand} keyword={trimmedText} /> ·{' '}
-                                  </span>
-                                )}
-                                {item.subtitle || item.category}
-                              </p>
-                            </div>
-
-                            <div className="flex items-center gap-2 text-right">
-                              <span className="text-sm font-extrabold text-slate-900">
-                                {price != null ? money(price) : '—'}
-                              </span>
-                              {!inStock && (
-                                <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-600">
-                                  Out of stock
-                                </span>
-                              )}
-                            </div>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-
-                  <button
-                    type="button"
-                    onClick={() => submitSearch(text)}
-                    className="flex w-full cursor-pointer items-center justify-between border-t border-slate-100 bg-slate-50/80 px-4 py-2.5 text-xs font-bold text-[#5532f0] hover:bg-indigo-50/60"
-                  >
-                    <span>View all catalog results for “{trimmedText}”</span>
-                    <span>Enter ↵</span>
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => submitSearch(text)}
-          className="cursor-pointer rounded-2xl bg-[#5532f0] px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#4624e0]"
-        >
-          Search
-        </button>
-      </div>
-
+      <div className="catalog-wrap mx-auto max-w-7xl px-4 py-6">
       {/* =================================================================== */}
-      {/* HOME SHOWCASE ("Main Categories" + "Best-Selling Gear")             */}
+      {/* HOME SHOWCASE ("Shop by category" + "Best sellers")             */}
       {/* =================================================================== */}
       {showHomeShowcase && (
-        <div className="mt-6 space-y-9">
-          {/* "Main Categories" Strip (Phong Cach Xanh aesthetic) */}
+        <div className="home-shelves">
+          {/* "Shop by category" Strip (Phong Cach Xanh aesthetic) */}
           <section aria-labelledby="main-categories-heading">
             <div className="flex items-center justify-between">
               <h2 id="main-categories-heading" className="text-xl font-extrabold text-slate-900">
-                Main Categories
+                {t("Shop by category")}
               </h2>
-              <span className="text-xs font-medium text-slate-500">
-                7 Categories · 10 Curated Models Each
-              </span>
+
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
@@ -694,45 +447,39 @@ export default function CatalogPage() {
                     <CategoryIcon category={c.value} className="h-15 w-15" />
                   </div>
                   <span className="mt-3 text-xs font-bold text-slate-900 group-hover:text-[#5532f0]">
-                    {c.label}
+                    {t(c.label)}
                   </span>
-                  <span className="mt-0.5 text-[10px] text-slate-400">{c.tagline}</span>
                 </button>
               ))}
             </div>
           </section>
 
-          {/* "Best-Selling Gear" Spotlight ("Gear ban chay" Screenshot 4) */}
-          {featuredGear.length > 0 && (
-            <section aria-labelledby="bestselling-heading">
+          {/* "Best sellers" Spotlight ("Gear ban chay" Screenshot 4) */}
+          <section aria-labelledby="bestselling-heading">
               <div className="flex items-center justify-between">
                 <h2 id="bestselling-heading" className="text-xl font-extrabold text-slate-900">
-                  Best-Selling Gear
+                  {t("Best sellers")}
                 </h2>
                 <button
                   type="button"
-                  onClick={() =>
-                    catalogAnchorRef.current?.scrollIntoView({
-                      behavior: 'smooth',
-                      block: 'start',
-                    })
-                  }
+                  onClick={() => { update({ sort: 'best_selling', page: '' }); window.scrollTo(0, 0); }}
                   className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-bold text-slate-700 transition hover:text-[#5532f0]"
                 >
-                  <span>View all 70 products</span>
+                  <span>{t("View best sellers")}</span>
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-200/80 text-[11px]">
                     ›
                   </span>
                 </button>
               </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-                {featuredGear.slice(0, 8).map((item) => (
+              <div className={'mt-4 grid grid-cols-2 gap-3 ' + (bestSellers?.length === 3 ? 'md:grid-cols-3' : bestSellers?.length > 3 ? 'lg:grid-cols-4' : '')}>
+                {rankingFailed && <p role="alert" className="text-sm text-slate-500">{t("Unable to load best sellers.")}</p>}
+                {bestSellers?.length === 0 && <p className="text-sm text-slate-500">{t("Best sellers appear after the first delivered order.")}</p>}
+                {bestSellers?.map((item) => (
                   <ProductCard key={idOf(item)} product={item} />
                 ))}
               </div>
             </section>
-          )}
         </div>
       )}
 
@@ -748,37 +495,38 @@ export default function CatalogPage() {
               onClick={() => setMobileFiltersOpen((v) => !v)}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 shadow-2xs lg:hidden"
             >
-              <span>Filters</span>
+              <span>{t("Filters")}</span>
               {hasActiveFilter && (
                 <span className="h-2 w-2 rounded-full bg-[#5532f0]" />
               )}
             </button>
 
             <h2 className="text-base font-extrabold text-slate-900 sm:text-lg">
-              {category || 'All Gaming Gear & Laptops'}
+              {t(category || (sort === 'best_selling' ? 'Best sellers' : 'All Gaming Gear & Laptops'))}
             </h2>
             <span className="rounded-full bg-slate-200/75 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-              {loading ? '…' : `${result.totalItems} products`}
+              {loading ? '…' : t('{count} products', { count: result.totalItems })}
             </span>
           </div>
 
           <div className="flex items-center gap-2">
             <label htmlFor="catalog-sort" className="text-xs font-semibold text-slate-500">
-              Sort by:
+              {t("Sort by:")}
             </label>
             <select
               id="catalog-sort"
               value={sort}
               onChange={(e) => update({ sort: e.target.value, page: '' })}
-              aria-label="Sort products"
+              aria-label={t("Sort products")}
               className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-800 shadow-2xs outline-none transition focus:border-[#5532f0]"
             >
-              <option value="featured">Featured</option>
-              <option value="name_asc">Name (A–Z)</option>
-              <option value="price_asc">Price: Low → High</option>
-              <option value="price_desc">Price: High → Low</option>
-              <option value="rating_desc">Highest Rated</option>
-              <option value="newest">Newest Arrivals</option>
+              <option value="featured">{t("Featured")}</option>
+              <option value="best_selling">{t("Best sellers")}</option>
+              <option value="name_asc">{t("Name (A–Z)")}</option>
+              <option value="price_asc">{t("Price: Low → High")}</option>
+              <option value="price_desc">{t("Price: High → Low")}</option>
+              <option value="rating_desc">{t("Highest Rated")}</option>
+              <option value="newest">{t("Newest Arrivals")}</option>
             </select>
           </div>
         </div>
@@ -788,11 +536,10 @@ export default function CatalogPage() {
           <div className="mb-4 flex flex-wrap items-center gap-2">
             {q && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#5532f0]">
-                Search: “{q}”
+                {t("Search: “")}{q}”
                 <button
                   type="button"
                   onClick={() => {
-                    setText('');
                     update({ q: '', page: '' });
                   }}
                   className="cursor-pointer font-bold hover:text-rose-600"
@@ -803,7 +550,7 @@ export default function CatalogPage() {
             )}
             {category && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#5532f0]">
-                Category: {category}
+                {t("Category:")} {t(category)}
                 <button
                   type="button"
                   onClick={() => update({ category: '', page: '' })}
@@ -818,7 +565,7 @@ export default function CatalogPage() {
                 key={b}
                 className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#5532f0]"
               >
-                Brand: {b}
+                {t("Brand:")} {b}
                 <button
                   type="button"
                   onClick={() => toggleBrand(b)}
@@ -830,7 +577,7 @@ export default function CatalogPage() {
             ))}
             {inStockOnly && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                In Stock Only
+                {t("In Stock Only")}
                 <button
                   type="button"
                   onClick={() => update({ inStock: '', page: '' })}
@@ -842,7 +589,7 @@ export default function CatalogPage() {
             )}
             {connection && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#5532f0]">
-                Connection: {connection}
+                {t("Connection:")} {t(connection)}
                 <button
                   type="button"
                   onClick={() => update({ connection: '', page: '' })}
@@ -854,9 +601,8 @@ export default function CatalogPage() {
             )}
             {(minPriceParam || maxPriceParam) && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#5532f0]">
-                Price:{' '}
-                {PRICE_PRESETS.find((p) => p.id === activePricePreset)?.label ??
-                  `$${minPriceParam || 0}–$${maxPriceParam || '∞'}`}
+                {t("Price:")}{' '}
+                {priceRange(minPriceParam, maxPriceParam, t)}
                 <button
                   type="button"
                   onClick={() => update({ minPrice: '', maxPrice: '', page: '' })}
@@ -885,7 +631,7 @@ export default function CatalogPage() {
                 role="alert"
                 className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
               >
-                {result.error}
+                {t(result.error)}
               </div>
             )}
 
@@ -908,16 +654,16 @@ export default function CatalogPage() {
 
             {!loading && !result.error && result.items.length === 0 && (
               <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-                <p className="text-base font-bold text-slate-900">No matching gear found</p>
+                <p className="text-base font-bold text-slate-900">{t("No matching gear found")}</p>
                 <p className="mt-1 text-sm text-slate-500">
-                  Try toggling off “In Stock Only”, adjusting price range, or clearing brand filters.
+                  {t("Try toggling off “In Stock Only”, adjusting price range, or clearing brand filters.")}
                 </p>
                 <button
                   type="button"
                   onClick={resetAllFilters}
                   className="mt-4 cursor-pointer rounded-xl bg-[#5532f0] px-4 py-2 text-sm font-semibold text-white hover:bg-[#4624e0]"
                 >
-                  Reset all filters
+                  {t("Reset all filters")}
                 </button>
               </div>
             )}
@@ -934,7 +680,7 @@ export default function CatalogPage() {
             {!loading && result.totalPages > 1 && (
               <nav
                 className="mt-8 flex flex-wrap items-center justify-center gap-1.5"
-                aria-label="Pagination"
+                aria-label={t("Pagination")}
               >
                 <button
                   type="button"
@@ -945,7 +691,7 @@ export default function CatalogPage() {
                   }}
                   className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:border-[#5532f0] hover:text-[#5532f0] disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  ← Previous
+                  {t("← Previous")}
                 </button>
 
                 {pageNumbers.map((num) => (
@@ -976,7 +722,7 @@ export default function CatalogPage() {
                   }}
                   className="cursor-pointer rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:border-[#5532f0] hover:text-[#5532f0] disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Next →
+                  {t("Next →")}
                 </button>
               </nav>
             )}

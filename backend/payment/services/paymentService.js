@@ -67,7 +67,7 @@ async function processMockPayment({
  * @param {{ orderId: string, status: string, idempotencyKey: string }} params
  */
 async function confirmPayment({ orderId, status, idempotencyKey }) {
-  if (!orderId || !status || !idempotencyKey) {
+  if (typeof orderId !== 'string' || !/^[a-f0-9]{24}$/i.test(orderId) || typeof idempotencyKey !== 'string' || !idempotencyKey.trim()) {
     const err = new Error('orderId, status, and idempotencyKey are required');
     err.code = 'VALIDATION_FAILED';
     throw err;

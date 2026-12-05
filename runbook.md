@@ -122,4 +122,4 @@ A rollback changes the code only. Database data stays as it is. To back up or re
 | Web page opens but API calls fail with 502 | Backend is not running or not healthy yet. Wait 30 seconds, then check logs |
 | CD fails at "Pull new images" with `denied` | `GHCR_PULL_USER` / `GHCR_PULL_TOKEN` are wrong or the token has no `read:packages` |
 | CD fails at the health check | App did not start in time. Open the server and check `ps` and `logs`, port 80 must be open |
-| Products or orders disappear after a restart | On start the backend reloads the demo data when the database has fewer than 70 products, and this reload deletes existing data |
+| Products or orders disappear after a restart | Check MONGO_URI and the persistent volume. Startup seeds an empty demo database. An explicit seed reset replaces demo data. |

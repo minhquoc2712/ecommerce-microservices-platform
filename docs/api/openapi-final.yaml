@@ -19,8 +19,8 @@ info:
     ### Design Decisions
     - **Variant is a separate collection**, referenced by `productId`. Price and stock live on the Variant.
     - **Deleting is archiving** when the product/variant already appears in an order (UC8 exception 3b).
-    - **Order status lifecycle**: `PENDING → SHIPPED → DELIVERED`, and `PENDING → CANCELLED`.
-    - Cancelling restores stock in one atomic operation guarded against duplicate restock.
+    - **Order status lifecycle**: `PENDING → CONFIRMED → SHIPPED → DELIVERED → COMPLETED`, `PENDING → CANCELLED`, or a return from SHIPPED or DELIVERED through RETURN_REQUESTED to RETURNED.
+    - Cancellation and warehouse return release stock and coupon usage using order-scoped retry guards.
     - Currency is USD. Monetary values use `Decimal128` internally, serialized as JSON `number`.
     - Every admin endpoint requires JWT with role `SELLER_ADMIN`.
 
@@ -194,7 +194,7 @@ paths:
           description: Sort order
           schema:
             type: string
-            enum: [featured, name_asc, price_asc, price_desc, rating_desc, newest]
+            enum: [featured, best_selling, name_asc, price_asc, price_desc, rating_desc, newest]
             default: name_asc
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
@@ -469,7 +469,7 @@ paths:
             schema:
               $ref: '#/components/schemas/CheckoutRequest'
       responses:
-        '201':
+        '200':
           description: Order created successfully
           content:
             application/json:
@@ -503,7 +503,7 @@ paths:
 
   /payment/confirm:
     post:
-      summary: Confirm result from Mock Payment Gateway
+      summary: Confirm a matching mock transaction (Seller/Admin)
       tags: [Payment]
       security:
         - bearerAuth: []
@@ -572,6 +572,10 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: lookup
+          in: query
+          description: Printed order number, full order ID, or exact carrier tracking code.
+          schema: { type: string, maxLength: 100 }
         - name: status
           in: query
           schema:
@@ -618,7 +622,7 @@ paths:
     post:
       tags: [Orders]
       summary: Cancel a PENDING order (customer self-service)
-      description: Only PENDING orders can be cancelled. Stock is atomically restored.
+      description: Only PENDING orders can be cancelled. Reserved stock and coupon usage are released.
       security:
         - bearerAuth: []
       requestBody:
@@ -644,6 +648,121 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+  /orders/{orderId}/refuse:
+    parameters:
+      - $ref: '#/components/parameters/OrderId'
+    post:
+      tags: [Orders]
+      summary: Refuse an in-transit parcel as its owner
+      operationId: refuseDelivery
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 255 }
+      responses:
+        '200':
+          description: Refusal recorded. Restock follows warehouse receipt.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '400': { description: A reason is required }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { description: Order is no longer in transit }
+
+  /coupons/validate:
+    post:
+      summary: Preview a coupon discount
+      operationId: validateCoupon
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, subtotal]
+              properties:
+                code: { type: string }
+                subtotal: { type: number, minimum: 0, description: Cart subtotal in USD }
+      responses:
+        '200':
+          description: Coupon preview
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string }
+                  discountAmount: { $ref: '#/components/schemas/Money' }
+                  totalAfterDiscount: { $ref: '#/components/schemas/Money' }
+        '400': { description: Coupon or subtotal is invalid }
+
+  /admin/coupons:
+    get:
+      summary: List coupons (Seller/Admin)
+      operationId: listCoupons
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200': { description: Paginated coupon list }
+    post:
+      summary: Create a coupon (Seller/Admin)
+      operationId: createCoupon
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/CouponSettings'
+                - type: object
+                  required: [code, discountType, discountValue]
+                  properties:
+                    code: { type: string, minLength: 3, maxLength: 32 }
+                    discountType: { type: string, enum: [FIXED, PERCENT] }
+                    discountValue: { type: number, minimum: 0, exclusiveMinimum: true }
+                    maximumDiscount: { type: number, nullable: true, description: Cap on a percentage discount in USD }
+                    perCustomerLimit: { type: integer, nullable: true, minimum: 1 }
+      responses:
+        '201': { description: Created coupon }
+        '409': { description: Code already exists }
+
+  /admin/coupons/{couponId}:
+    parameters:
+      - name: couponId
+        in: path
+        required: true
+        schema: { type: string }
+    patch:
+      summary: Edit coupon availability and limits (Seller/Admin)
+      operationId: updateCoupon
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CouponSettings' }
+      responses:
+        '200': { description: Updated coupon }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      summary: Delete a coupon (Seller/Admin)
+      operationId: deleteCoupon
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Coupon deleted }
+        '404': { $ref: '#/components/responses/NotFound' }
 
   # ---------- Admin: Products ----------
 
@@ -834,6 +953,10 @@ paths:
       security:
         - bearerAuth: []
       parameters:
+        - name: lookup
+          in: query
+          description: Printed order number, full order ID, or exact carrier tracking code.
+          schema: { type: string, maxLength: 100 }
         - name: status
           in: query
           schema: { $ref: '#/components/schemas/OrderStatus' }
@@ -891,7 +1014,7 @@ paths:
       summary: Advance an order's status
       operationId: updateOrderStatus
       description: |
-        Valid transitions: `PENDING → SHIPPED`, `SHIPPED → DELIVERED`.
+        Valid transitions: `PENDING → CONFIRMED → SHIPPED → DELIVERED` and `RETURN_REQUESTED → RETURNED`. Online orders need successful payment before acceptance and shipping. COD is collected at delivery.
         To cancel, use `POST /admin/orders/{orderId}/cancel`.
       security:
         - bearerAuth: []
@@ -905,7 +1028,14 @@ paths:
               properties:
                 status:
                   type: string
-                  enum: [SHIPPED, DELIVERED]
+                  enum: [CONFIRMED, SHIPPED, DELIVERED, RETURNED]
+                carrier: { type: string, maxLength: 100 }
+                trackingCode: { type: string, maxLength: 100 }
+                note: { type: string, maxLength: 255 }
+                shipperName: { type: string, maxLength: 100 }
+                shipperPhone: { type: string, maxLength: 100 }
+                estimatedDate: { type: string, format: date }
+                photo: { type: string, description: Optional delivery photo as an image data URL }
             example: { status: SHIPPED }
       responses:
         '200':
@@ -958,6 +1088,199 @@ paths:
               example: { code: ORDER_NOT_CANCELLABLE, message: "Only PENDING orders can be cancelled." }
 
   # ---------- Health ----------
+
+  /orders/{orderId}/address:
+    parameters:
+      - { in: path, name: orderId, required: true, schema: { type: string } }
+    patch:
+      summary: Update the delivery address while pending
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [address]
+              properties:
+                address: { type: string }
+      responses:
+        '200': { description: Success }
+  /orders/{orderId}/confirm-received:
+    parameters:
+      - { in: path, name: orderId, required: true, schema: { type: string } }
+    post:
+      summary: Confirm receipt of a delivered order
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deliveryRating: { type: integer, minimum: 1, maximum: 5 }
+                photo: { type: string }
+      responses:
+        '200': { description: Success }
+  /orders/{orderId}/receipt-photo:
+    parameters:
+      - { in: path, name: orderId, required: true, schema: { type: string } }
+    get:
+      summary: Read a private receipt photo as a data URL. Use source=store for the delivery photo.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Success }
+  /orders/{orderId}/review-items:
+    parameters:
+      - { in: path, name: orderId, required: true, schema: { type: string } }
+    get:
+      summary: List purchased products eligible for reviews and their submitted stars
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Success }
+  /orders/{orderId}/reviews:
+    parameters:
+      - { in: path, name: orderId, required: true, schema: { type: string } }
+    post:
+      summary: Review a purchased product after confirming receipt
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId, stars]
+              properties:
+                productId: { type: string }
+                stars: { type: integer, minimum: 1, maximum: 5 }
+                comment: { type: string }
+                photo: { type: string }
+      responses:
+        '201': { description: Success }
+  /products/{productId}/reviews:
+    parameters:
+      - { in: path, name: productId, required: true, schema: { type: string } }
+    get:
+      summary: List verified public reviews filtered by stars and photo with page-based pagination
+      responses:
+        '200': { description: Success }
+  /cdn/reviews/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string } }
+    get:
+      summary: Read a public review photo in WebP format
+      responses:
+        '200': { description: Success }
+  /cdn/products/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string } }
+    get:
+      summary: Read an uploaded product image in WebP format
+      responses:
+        '200': { description: Success }
+  /admin/product-photos:
+    post:
+      summary: Upload a shop gallery photo and obtain its media path
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: { type: string }
+      responses:
+        '201': { description: Success }
+  /admin/reviews:
+    get:
+      summary: List purchase reviews for store replies
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Success }
+  /admin/reviews/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string } }
+    patch:
+      summary: Publish the store reply to a review
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reply]
+              properties:
+                reply: { type: string }
+      responses:
+        '200': { description: Success }
+  /admin/orders/{orderId}/refund:
+    parameters:
+      - { in: path, name: orderId, required: true, schema: { type: string } }
+    post:
+      summary: Record a full refund for a paid cancellation or returned parcel
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Success }
+  /admin/overview:
+    get:
+      summary: Show order totals and daily delivered sales for 7 or 30 days
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Success }
+  /admin/backup-status:
+    get:
+      summary: Show the latest local backup archive matching this database
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Success }
+  /coupons/available:
+    get:
+      summary: List available vouchers and order conditions for the current customer
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Success }
+  /support/tickets:
+    get:
+      summary: List recent support messages and replies for the signed-in customer
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Success }
+    post:
+      summary: Send a support message
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [topic, message]
+              properties:
+                topic: { type: string }
+                message: { type: string }
+      responses:
+        '201': { description: Success }
+  /admin/support/tickets:
+    get:
+      summary: Page through the support inbox
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Success }
+  /admin/support/tickets/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string } }
+    patch:
+      summary: Reply to a support message
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reply]
+              properties:
+                reply: { type: string }
+      responses:
+        '200': { description: Success }
 
   /health:
     get:
@@ -1081,11 +1404,11 @@ components:
 
     OrderStatus:
       type: string
-      enum: [PENDING, SHIPPED, DELIVERED, CANCELLED]
+      enum: [PENDING, CONFIRMED, SHIPPED, DELIVERED, COMPLETED, CANCELLED, RETURN_REQUESTED, RETURNED]
 
     PaymentStatus:
       type: string
-      enum: [PENDING, SUCCESS, FAILED]
+      enum: [PENDING, SUCCESS, FAILED, REFUND_PENDING, REFUNDED]
 
     Pagination:
       type: object
@@ -1222,6 +1545,35 @@ components:
 
     # --- Checkout & Payment ---
 
+    CouponSettings:
+      type: object
+      properties:
+        description: { type: string, maxLength: 200 }
+        isActive: { type: boolean }
+        minimumOrderAmount: { type: number, minimum: 0 }
+        expiresAt: { type: string, nullable: true }
+        usageLimit: { type: integer, minimum: 1, nullable: true }
+
+    Shipment:
+      type: object
+      nullable: true
+      properties:
+        carrier: { type: string, nullable: true }
+        trackingCode: { type: string, nullable: true }
+        note: { type: string, nullable: true }
+        shippedAt: { type: string, format: date-time, nullable: true }
+        deliveredAt: { type: string, format: date-time, nullable: true }
+
+    StatusHistory:
+      type: array
+      items:
+        type: object
+        properties:
+          status: { $ref: '#/components/schemas/OrderStatus' }
+          at: { type: string, format: date-time }
+          actorRole: { type: string, enum: [CUSTOMER, SELLER_ADMIN, SYSTEM] }
+          note: { type: string, nullable: true }
+
     CheckoutRequest:
       type: object
       required: [items, shippingAddress, paymentMethod]
@@ -1243,11 +1595,18 @@ components:
             address: { type: string }
         paymentMethod:
           type: string
-          enum: [MOCK_GATEWAY]
+          enum: [MOCK_GATEWAY, COD]
+        couponCode: { type: string }
+        paymentInfo:
+          type: object
+          properties:
+            simulateOutcome: { type: string, enum: [SUCCESS, FAILED] }
 
     CheckoutResponse:
       type: object
       properties:
+        couponCode: { type: string }
+        discountAmount: { $ref: '#/components/schemas/Money' }
         orderId: { type: string }
         totalAmount: { $ref: '#/components/schemas/Money' }
         paymentStatus: { type: string, example: "SUCCESS" }
@@ -1327,6 +1686,10 @@ components:
         totalAmount: { $ref: '#/components/schemas/Money' }
         paymentMethod: { type: string }
         deliveryInfo: { $ref: '#/components/schemas/DeliveryInfo' }
+        shipment: { $ref: '#/components/schemas/Shipment' }
+        statusHistory: { $ref: '#/components/schemas/StatusHistory' }
+        couponCode: { type: string }
+        discountAmount: { $ref: '#/components/schemas/Money' }
         items:
           type: array
           minItems: 1
@@ -1446,6 +1809,10 @@ components:
           required: [items]
           properties:
             deliveryInfo: { $ref: '#/components/schemas/DeliveryInfo' }
+            shipment: { $ref: '#/components/schemas/Shipment' }
+            statusHistory: { $ref: '#/components/schemas/StatusHistory' }
+            couponCode: { type: string }
+            discountAmount: { $ref: '#/components/schemas/Money' }
             items:
               type: array
               items:

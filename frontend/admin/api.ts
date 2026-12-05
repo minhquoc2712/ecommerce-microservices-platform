@@ -9,10 +9,13 @@
 
 import type {
   ApiError,
+  Coupon,
+  CouponChanges,
   HealthStatus,
   LoginRequest,
   LoginResponse,
   Money,
+  NewCoupon,
   NewVariant,
   OrderDetail,
   OrderSummary,
@@ -20,6 +23,7 @@ import type {
   Product,
   ProductChanges,
   ProductSummary,
+  ShipOrderPayload,
   StockChange,
   Variant,
   VariantChanges,
@@ -28,24 +32,24 @@ import type {
 const API_BASE_URL = (import.meta.env.VITE_API_URL as string | undefined) || '/api/v1'
 const ADMIN_TOKEN_KEY = 'ecomut_admin_token'
 
-function isSellerAdminJwt(jwtToken: string | null): boolean {
-  if (!jwtToken) return false
+const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK === 'true'
+
+function isSellerAdminJwt(token: string | null): boolean {
+  if (!token) return false
+  if (USE_MOCK_DATA && token === 'mock-token') return true
   try {
-    const parts = jwtToken.split('.')
-    if (parts.length < 2) return true // mock token fallback
-    const payload = JSON.parse(atob(parts[1])) as { role?: string }
-    return payload.role === 'SELLER_ADMIN'
+    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
+    return payload.role === 'SELLER_ADMIN' && (!payload.exp || payload.exp > Date.now() / 1000)
   } catch {
-    return true
+    return false
   }
 }
-const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK === 'true'
 
 /* ---------- Login token (stored in the browser) ---------- */
 
 export function getToken(): string | null {
   const dedicated = localStorage.getItem(ADMIN_TOKEN_KEY)
-  if (dedicated) return dedicated
+  if (isSellerAdminJwt(dedicated)) return dedicated
   const shared = localStorage.getItem('token')
   return isSellerAdminJwt(shared) ? shared : null
 }
@@ -80,9 +84,15 @@ export interface ProductSearch {
 }
 
 export interface OrderSearch {
+  lookup?: string
   status?: string // empty means all statuses
   startDate?: string // YYYY-MM-DD
   endDate?: string // YYYY-MM-DD
+  page?: number
+  limit?: number
+}
+
+export interface CouponSearch {
   page?: number
   limit?: number
 }
@@ -104,9 +114,15 @@ export interface Api {
 
   listOrders(search?: OrderSearch): Promise<PagedResult<OrderSummary>>
   getOrder(orderId: string): Promise<OrderDetail>
-  shipOrder(orderId: string): Promise<OrderDetail>
+  advanceOrder(orderId: string, status: 'CONFIRMED' | 'RETURNED'): Promise<OrderDetail>
+  shipOrder(orderId: string, details?: ShipOrderPayload): Promise<OrderDetail>
   markOrderDelivered(orderId: string): Promise<OrderDetail>
   cancelOrder(orderId: string, reason: string): Promise<OrderDetail>
+
+  listCoupons(search?: CouponSearch): Promise<PagedResult<Coupon>>
+  createCoupon(newCoupon: NewCoupon): Promise<Coupon>
+  updateCoupon(couponId: string, changes: CouponChanges): Promise<Coupon>
+  deleteCoupon(couponId: string): Promise<void>
 }
 
 /* =====================================================================
@@ -131,7 +147,7 @@ function buildQueryString(search: Record<string, string | number | undefined>): 
 
 // Send one request to the backend and return the JSON data.
 // If the backend returns an error (status other than 2xx), throw it so the component can show it.
-async function sendRequest<ResultType>(
+export async function sendRequest<ResultType>(
   method: string,
   path: string,
   body?: unknown,
@@ -189,7 +205,15 @@ const realApi: Api = {
 
   listOrders: (search) => sendRequest('GET', '/admin/orders' + buildQueryString({ ...search })),
   getOrder: (orderId) => sendRequest('GET', '/admin/orders/' + orderId),
-  shipOrder: (orderId) => sendRequest('PATCH', '/admin/orders/' + orderId + '/status', { status: 'SHIPPED' }),
+  advanceOrder: (orderId, status) => sendRequest('PATCH', '/admin/orders/' + orderId + '/status', { status }),
+  shipOrder: (orderId, details) => {
+    const body: Record<string, string> = { status: 'SHIPPED' }
+    for (const field of ['carrier', 'trackingCode', 'note', 'shipperName', 'shipperPhone', 'estimatedDate'] as const) {
+      const value = details?.[field]?.trim()
+      if (value) body[field] = value
+    }
+    return sendRequest('PATCH', '/admin/orders/' + orderId + '/status', body)
+  },
   markOrderDelivered: (orderId) =>
     sendRequest('PATCH', '/admin/orders/' + orderId + '/status', { status: 'DELIVERED' }),
   cancelOrder: (orderId, reason) => {
@@ -199,6 +223,19 @@ const realApi: Api = {
       body = { reason: reason }
     }
     return sendRequest('POST', '/admin/orders/' + orderId + '/cancel', body)
+  },
+
+  listCoupons(search) {
+    return sendRequest('GET', '/admin/coupons' + buildQueryString({ ...search }))
+  },
+  createCoupon(newCoupon) {
+    return sendRequest('POST', '/admin/coupons', newCoupon)
+  },
+  updateCoupon(couponId, changes) {
+    return sendRequest('PATCH', '/admin/coupons/' + couponId, changes)
+  },
+  deleteCoupon(couponId) {
+    return sendRequest('DELETE', '/admin/coupons/' + couponId)
   },
 }
 
@@ -243,31 +280,71 @@ let mockVariants: Variant[] = [
 
 const mockOrders: OrderDetail[] = [
   {
-    id: 'o1', userId: 'u1', status: 'PENDING', paymentStatus: 'SUCCESS', totalAmount: makeMoney(41.49),
+    id: 'o1', userId: 'u1', status: 'PENDING', paymentMethod: 'MOCK_GATEWAY', paymentStatus: 'SUCCESS', totalAmount: makeMoney(41.49),
     createdAt: '2026-10-28T09:12:00Z',
     deliveryInfo: { name: 'Nguyen Van A', phone: '0901234567', address: '12 Le Loi St, District 1, HCMC' },
     items: [
       { variantId: 'v1', productName: 'Classic Cotton T-Shirt', sku: 'TSHIRT-M-BLK', attributes: { size: 'M', color: 'Black' }, quantity: 1, unitPrice: makeMoney(19.99), lineTotal: makeMoney(19.99) },
       { variantId: 'v2', productName: 'Classic Cotton T-Shirt', sku: 'TSHIRT-L-WHT', attributes: { size: 'L', color: 'White' }, quantity: 1, unitPrice: makeMoney(21.5), lineTotal: makeMoney(21.5) },
     ],
+    shipment: null,
+    statusHistory: [{ status: 'PENDING', at: '2026-10-28T09:12:00Z', actorRole: 'CUSTOMER', note: 'Order placed' }],
   },
   {
-    id: 'o2', userId: 'u2', status: 'PENDING', paymentStatus: 'FAILED', totalAmount: makeMoney(15),
+    id: 'o2', userId: 'u2', status: 'PENDING', paymentMethod: 'MOCK_GATEWAY', paymentStatus: 'FAILED', totalAmount: makeMoney(15),
     createdAt: '2026-10-29T14:30:00Z',
     deliveryInfo: { name: 'Tran Thi B', phone: '0912345678', address: '5 Hai Ba Trung St, District 3, HCMC' },
     items: [
       { variantId: 'v3', productName: 'Wireless Mouse', sku: 'MOUSE-BLK', attributes: { color: 'Black' }, quantity: 1, unitPrice: makeMoney(15), lineTotal: makeMoney(15) },
     ],
+    shipment: null,
+    statusHistory: [{ status: 'PENDING', at: '2026-10-29T14:30:00Z', actorRole: 'CUSTOMER', note: 'Order placed' }],
   },
   {
-    id: 'o3', userId: 'u1', status: 'SHIPPED', paymentStatus: 'SUCCESS', totalAmount: makeMoney(30),
+    id: 'o3', userId: 'u1', status: 'SHIPPED', paymentMethod: 'COD', paymentStatus: 'PENDING', totalAmount: makeMoney(30),
     createdAt: '2026-10-27T08:00:00Z',
     deliveryInfo: { name: 'Nguyen Van A', phone: '0901234567', address: '12 Le Loi St, District 1, HCMC' },
     items: [
       { variantId: 'v3', productName: 'Wireless Mouse', sku: 'MOUSE-BLK', attributes: { color: 'Black' }, quantity: 2, unitPrice: makeMoney(15), lineTotal: makeMoney(30) },
     ],
+    shipment: { carrier: 'GHN', trackingCode: 'GHN-884120', note: null, shippedAt: '2026-10-27T11:30:00Z', deliveredAt: null },
+    statusHistory: [
+      { status: 'PENDING', at: '2026-10-27T08:00:00Z', actorRole: 'CUSTOMER', note: 'Order placed (Cash on Delivery)' },
+      { status: 'SHIPPED', at: '2026-10-27T11:30:00Z', actorRole: 'SELLER_ADMIN', note: 'Handed over to GHN (GHN-884120)' },
+    ],
   },
 ]
+
+const mockCoupons: Coupon[] = [
+  {
+    id: 'c1', code: 'WELCOME10', description: '10% off your order', discountType: 'PERCENT', discountValue: 10,
+    minimumOrderAmount: 0, expiresAt: null, usageLimit: null, usedCount: 3, isActive: true,
+    createdAt: '2026-12-01T09:00:00Z',
+  },
+  {
+    id: 'c2', code: 'SAVE20', description: '$20 off orders of $200 or more', discountType: 'FIXED', discountValue: 20,
+    minimumOrderAmount: 200, expiresAt: '2026-12-31T23:59:59.999Z', usageLimit: 50, usedCount: 50, isActive: true,
+    createdAt: '2026-12-01T09:05:00Z',
+  },
+]
+
+function findMockCouponIndex(couponId: string): number {
+  for (let index = 0; index < mockCoupons.length; index++) {
+    if (mockCoupons[index].id === couponId) {
+      return index
+    }
+  }
+  return -1
+}
+
+function findMockCouponIndexByCode(code: string): number {
+  for (let index = 0; index < mockCoupons.length; index++) {
+    if (mockCoupons[index].code === code) {
+      return index
+    }
+  }
+  return -1
+}
 
 // Cut the list into pages. For example page=2, limit=10 takes the items at positions 10 to 19.
 function takePage<ItemType>(allItems: ItemType[], page: number, limit: number): PagedResult<ItemType> {
@@ -291,6 +368,7 @@ function toOrderSummary(order: OrderDetail): OrderSummary {
     id: order.id,
     userId: order.userId,
     status: order.status,
+    paymentMethod: order.paymentMethod,
     paymentStatus: order.paymentStatus,
     totalAmount: order.totalAmount,
     createdAt: order.createdAt,
@@ -466,6 +544,8 @@ const mockApi: Api = {
 
     const matchedOrders: OrderDetail[] = []
     for (const order of mockOrders) {
+      const lookup = search.lookup?.trim().replace(/^#/, '').toLowerCase()
+      if (lookup && ![order.id, order.id.slice(-6), order.shipment?.trackingCode].some(value => value?.toLowerCase() === lookup)) continue
       if (search.status && order.status !== search.status) {
         continue
       }
@@ -492,18 +572,52 @@ const mockApi: Api = {
     return waitThenReturn(order)
   },
 
-  shipOrder: (orderId) => {
+  advanceOrder: (orderId, status) => {
+    const order = findMockOrder(orderId)
+    if (!order) return failWith('NOT_FOUND', 'Order not found.')
+    if (order.status !== (status === 'CONFIRMED' ? 'PENDING' : 'RETURN_REQUESTED')) {
+      return failWith('INVALID_STATUS_TRANSITION', 'Refresh the order to see its current status.')
+    }
+    if (status === 'CONFIRMED' && order.paymentMethod !== 'COD' && order.paymentStatus !== 'SUCCESS') {
+      return failWith('PAYMENT_NOT_CONFIRMED', 'Waiting for payment confirmation.')
+    }
+    if (status === 'RETURNED') {
+      for (const item of order.items) {
+        const variant = findMockVariant(item.variantId)
+        if (variant) variant.stock += item.quantity
+      }
+    }
+    order.status = status
+    order.statusHistory = [...(order.statusHistory || []), { status, at: new Date().toISOString(), actorRole: 'SELLER_ADMIN' }]
+    return waitThenReturn(order)
+  },
+
+  shipOrder: (orderId, details) => {
     const order = findMockOrder(orderId)
     if (!order) {
       return failWith('NOT_FOUND', 'Order not found.')
     }
-    if (order.status !== 'PENDING') {
+    if (order.status !== 'CONFIRMED') {
       return failWith('INVALID_STATUS_TRANSITION', 'Cannot change the order from ' + order.status + ' to SHIPPED.')
     }
-    if (order.paymentStatus !== 'SUCCESS') {
+    if (order.paymentMethod !== 'COD' && order.paymentStatus !== 'SUCCESS') {
       return failWith('PAYMENT_NOT_CONFIRMED', 'An order can only be shipped after payment succeeds.')
     }
+    const nowIso = new Date().toISOString()
+    const carrier = details?.carrier?.trim() || null
+    const trackingCode = details?.trackingCode?.trim() || null
+    const note = details?.note?.trim() || null
     order.status = 'SHIPPED'
+    order.shipment = { carrier, trackingCode, note, shippedAt: nowIso, deliveredAt: null }
+    order.statusHistory = [
+      ...(order.statusHistory || []),
+      {
+        status: 'SHIPPED',
+        at: nowIso,
+        actorRole: 'SELLER_ADMIN',
+        note: note || (carrier && trackingCode ? `Handed over to ${carrier} (${trackingCode})` : carrier ? `Handed over to ${carrier}` : 'Order shipped'),
+      },
+    ]
     return waitThenReturn(order)
   },
 
@@ -515,7 +629,24 @@ const mockApi: Api = {
     if (order.status !== 'SHIPPED') {
       return failWith('INVALID_STATUS_TRANSITION', 'Cannot change the order from ' + order.status + ' to DELIVERED.')
     }
+    const nowIso = new Date().toISOString()
     order.status = 'DELIVERED'
+    if (order.paymentMethod === 'COD') {
+      order.paymentStatus = 'SUCCESS'
+    }
+    order.shipment = {
+      ...(order.shipment || {}),
+      deliveredAt: nowIso,
+    }
+    order.statusHistory = [
+      ...(order.statusHistory || []),
+      {
+        status: 'DELIVERED',
+        at: nowIso,
+        actorRole: 'SELLER_ADMIN',
+        note: order.paymentMethod === 'COD' ? 'Delivered and COD payment collected' : 'Order delivered',
+      },
+    ]
     return waitThenReturn(order)
   },
 
@@ -527,8 +658,18 @@ const mockApi: Api = {
     if (order.status !== 'PENDING') {
       return failWith('ORDER_NOT_CANCELLABLE', 'Only PENDING orders can be cancelled.')
     }
+    const nowIso = new Date().toISOString()
     order.status = 'CANCELLED'
     order.cancelReason = reason || null
+    order.statusHistory = [
+      ...(order.statusHistory || []),
+      {
+        status: 'CANCELLED',
+        at: nowIso,
+        actorRole: 'SELLER_ADMIN',
+        note: reason || 'Cancelled by Seller/Admin',
+      },
+    ]
 
     // Put the stock of each item back.
     for (const item of order.items) {
@@ -538,6 +679,65 @@ const mockApi: Api = {
       }
     }
     return waitThenReturn(order)
+  },
+
+  listCoupons(search = {}) {
+    const page = search.page || 1
+    const limit = search.limit || 20
+    return waitThenReturn(takePage(mockCoupons, page, limit))
+  },
+
+  createCoupon(newCoupon) {
+    const trimmedCode = newCoupon.code.trim()
+    const code = trimmedCode.toUpperCase()
+    if (findMockCouponIndexByCode(code) !== -1) {
+      return failWith('DUPLICATE_COUPON_CODE', 'Coupon code already exists.')
+    }
+
+    let expiresAt: string | null = null
+    if (newCoupon.expiresAt) {
+      expiresAt = newCoupon.expiresAt + 'T23:59:59.999Z'
+    }
+    let usageLimit: number | null = null
+    if (newCoupon.usageLimit) {
+      usageLimit = newCoupon.usageLimit
+    }
+
+    const now = new Date()
+    const coupon: Coupon = {
+      id: makeNewId('c'),
+      code: code,
+      description: newCoupon.description || '',
+      discountType: newCoupon.discountType,
+      discountValue: newCoupon.discountValue,
+      minimumOrderAmount: newCoupon.minimumOrderAmount || 0,
+      expiresAt: expiresAt,
+      usageLimit: usageLimit,
+      usedCount: 0,
+      isActive: true,
+      createdAt: now.toISOString(),
+    }
+    mockCoupons.unshift(coupon)
+    return waitThenReturn(coupon)
+  },
+
+  updateCoupon(couponId, changes) {
+    const couponIndex = findMockCouponIndex(couponId)
+    if (couponIndex === -1) {
+      return failWith('NOT_FOUND', 'Resource not found.')
+    }
+    const coupon = mockCoupons[couponIndex]
+    Object.assign(coupon, changes)
+    return waitThenReturn(coupon)
+  },
+
+  deleteCoupon(couponId) {
+    const couponIndex = findMockCouponIndex(couponId)
+    if (couponIndex === -1) {
+      return failWith('NOT_FOUND', 'Resource not found.')
+    }
+    mockCoupons.splice(couponIndex, 1)
+    return waitThenReturn(undefined)
   },
 }
 

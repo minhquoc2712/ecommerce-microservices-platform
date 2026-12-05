@@ -1,5 +1,6 @@
 'use strict';
 
+const orderRepository = require('../../orders/repositories/orderRepository');
 const productRepository = require('../repositories/productRepository');
 const variantRepository = require('../repositories/variantRepository');
 const {
@@ -11,6 +12,7 @@ const {
 
 const VALID_SORT_VALUES = Object.freeze([
   'featured',
+  'best_selling',
   'name_asc',
   'price_asc',
   'price_desc',
@@ -141,7 +143,7 @@ async function listPublicProducts(rawQuery = {}) {
     filter['specs.connection'] = { $regex: _escapeRegex(connection), $options: 'i' };
   }
 
-  const products = await productRepository.findVisible(filter);
+  const products = await productRepository.findVisible(filter, true);
   if (products.length === 0) {
     return {
       items: [],
@@ -198,7 +200,8 @@ async function listPublicProducts(rawQuery = {}) {
       subtitle: product.subtitle || '',
       category: product.category,
       specs: product.specs || {},
-      rating: typeof product.rating === 'number' ? product.rating : 4.9,
+      rating: product.rating ?? null,
+      reviewCount: product.reviewCount ?? 0,
       featured: Boolean(product.featured),
       imageUrl: images[0] ?? null,
       images,
@@ -228,7 +231,11 @@ async function listPublicProducts(rawQuery = {}) {
     summaries = summaries.filter((item) => item.minPrice.amount <= maxPrice);
   }
 
-  if (sort === 'featured') {
+  if (sort === 'best_selling') {
+    const sold = await orderRepository.deliveredUnitsByProduct(productIds);
+    summaries = summaries.filter(item => sold.has(item.id));
+    summaries.sort((a, b) => sold.get(b.id) - sold.get(a.id) || a.name.localeCompare(b.name));
+  } else if (sort === 'featured') {
     summaries.sort(
       (a, b) =>
         Number(b.featured) - Number(a.featured) ||
@@ -270,7 +277,7 @@ async function listPublicProducts(rawQuery = {}) {
 async function getPublicProductById(productId) {
   checkId(productId, 'productId');
 
-  const product = await productRepository.findById(productId);
+  const product = await productRepository.findById(productId, true);
   if (!product || product.isArchived) {
     throw new ApiError(404, 'NOT_FOUND', 'Resource not found.');
   }
@@ -283,9 +290,11 @@ async function getPublicProductById(productId) {
     brand: product.brand || '',
     subtitle: product.subtitle || '',
     description: product.description || '',
+    externalReviews: product.externalReviews,
     category: product.category,
     specs: product.specs || {},
-    rating: typeof product.rating === 'number' ? product.rating : 4.9,
+    rating: product.rating ?? null,
+    reviewCount: product.reviewCount ?? 0,
     featured: Boolean(product.featured),
     images: Array.isArray(product.images) ? product.images : [],
     variants: variants.map(_formatPublicVariant),

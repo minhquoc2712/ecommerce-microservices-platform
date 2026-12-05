@@ -122,6 +122,7 @@ async function createOrderInDatabase(options) {
   const order = await Order.create({
     userId: new mongoose.Types.ObjectId(),
     status: orderStatus,
+    paymentMethod: options.paymentMethod || "MOCK_GATEWAY",
     totalAmount: totalAmount,
     deliveryInfo: { name: "A", phone: "090", address: "HCM" },
     items: [
@@ -151,7 +152,7 @@ async function createOrderInDatabase(options) {
 
 before(async () => {
   try {
-    await mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 2000 });
+    await mongoose.connect(MONGO_URI, { dbName: "ecomut_test_" + new mongoose.Types.ObjectId(), serverSelectionTimeoutMS: 2000 });
   } catch {
     const { MongoMemoryServer } = requireFromBackend("mongodb-memory-server");
     memoryMongo = await MongoMemoryServer.create({ instance: { dbName: "ecommerce_test" } });
@@ -161,12 +162,18 @@ before(async () => {
   await Product.init();
   await Variant.init();
   await Order.init();
+  await require('../../backend/reviews/Review').init();
   await PaymentTransaction.init();
 
   const app = express();
   app.use(express.json());
+  app.use("/api/v1", require("../../backend/reviews/routes").router);
+  app.use("/api/v1", require("../../backend/support/routes"));
   app.use("/api/v1", catalogRouter);
   app.use("/api/v1", ordersAdminRouter);
+  app.use("/api/v1/orders", require("../../backend/orders").router);
+  app.use("/api/v1/checkout", require("../../backend/checkout").router);
+  app.use("/api/v1", require("../../backend/coupons").router);
   app.use(errorHandler);
 
   await new Promise(function (resolve) {
@@ -226,6 +233,24 @@ test("Creating a product with variants returns 201 and the price looks like { am
   assert.equal(result.body.variants.length, 1);
   assert.deepEqual(result.body.variants[0].price, { amount: 19.99, currency: "USD" });
   assert.equal(result.body.variants[0].stock, 10);
+});
+
+test("Best sellers rank delivered units across variants and exclude unfulfilled or returned orders", async () => {
+  const alpha = await sendRequest("POST", "/products", buildProductData({
+    name: "Alpha", variants: [buildVariantData("A1", 5), buildVariantData("A2", 5)],
+  }));
+  const beta = await sendRequest("POST", "/products", buildProductData({
+    name: "Beta", variants: [buildVariantData("B1", 3)],
+  }));
+  const other = await sendRequest("POST", "/products", buildProductData());
+  await createOrderInDatabase({ variantId: alpha.body.variants[0].id, quantity: 2, status: "DELIVERED" });
+  await createOrderInDatabase({ variantId: alpha.body.variants[1].id, quantity: 2, status: "DELIVERED" });
+  await createOrderInDatabase({ variantId: beta.body.variants[0].id, quantity: 3, status: "DELIVERED" });
+  await createOrderInDatabase({ variantId: beta.body.variants[0].id, quantity: 8, status: "RETURNED" });
+  await createOrderInDatabase({ variantId: other.body.variants[0].id, quantity: 9, status: "PENDING" });
+  const result = await sendRequest("GET", "/products?sort=best_selling", undefined, null);
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body.items.map(product => product.name), ["Alpha", "Beta"]);
 });
 
 test("Creating a product with invalid data returns 400 with the list of wrong fields", async () => {
@@ -533,14 +558,14 @@ test("Order detail: has unit price and line total for each item, an unknown id r
   assert.equal((await sendRequest("GET", "/admin/orders/zzz")).status, 400);
 });
 
-test("Shipping: payment must succeed, statuses follow PENDING -> SHIPPED -> DELIVERED", async () => {
+test("Shipping: payment must succeed, statuses follow PENDING -> CONFIRMED -> SHIPPED -> DELIVERED", async () => {
   const created = await sendRequest("POST", "/products", buildProductData());
   const variantId = created.body.variants[0].id;
 
   // An order with a failed payment cannot be shipped.
   const unpaidOrder = await createOrderInDatabase({ variantId: variantId, paymentStatus: "FAILED" });
   const shipUnpaid = await sendRequest("PATCH", "/admin/orders/" + unpaidOrder._id + "/status", {
-    status: "SHIPPED",
+    status: "CONFIRMED",
   });
   assert.equal(shipUnpaid.status, 409);
   assert.equal(shipUnpaid.body.code, "PAYMENT_NOT_CONFIRMED");
@@ -553,6 +578,9 @@ test("Shipping: payment must succeed, statuses follow PENDING -> SHIPPED -> DELI
   const skipStep = await sendRequest("PATCH", statusUrl, { status: "DELIVERED" });
   assert.equal(skipStep.body.code, "INVALID_STATUS_TRANSITION");
 
+  const skipApproval = await sendRequest("PATCH", statusUrl, { status: "SHIPPED" });
+  assert.equal(skipApproval.body.code, "INVALID_STATUS_TRANSITION");
+  assert.equal((await sendRequest("PATCH", statusUrl, { status: "CONFIRMED" })).status, 200);
   const shipped = await sendRequest("PATCH", statusUrl, { status: "SHIPPED" });
   assert.equal(shipped.status, 200);
   assert.equal(shipped.body.status, "SHIPPED");
@@ -569,6 +597,56 @@ test("Shipping: payment must succeed, statuses follow PENDING -> SHIPPED -> DELI
   assert.equal(tryCancel.status, 400);
   const missingStatus = await sendRequest("PATCH", statusUrl, {});
   assert.equal(missingStatus.status, 400);
+});
+
+test("COD shipping: can ship without prior payment, saves carrier/tracking/timeline, and collects payment on DELIVERED", async () => {
+  const created = await sendRequest("POST", "/products", buildProductData());
+  const variantId = created.body.variants[0].id;
+
+  const codOrder = await createOrderInDatabase({
+    variantId: variantId,
+    paymentMethod: "COD",
+    paymentStatus: null,
+  });
+  const statusUrl = "/admin/orders/" + codOrder._id + "/status";
+
+  // Validation error when carrier is not a string
+  const badCarrier = await sendRequest("PATCH", statusUrl, { status: "SHIPPED", carrier: 12345 });
+  assert.equal(badCarrier.status, 400);
+
+  assert.equal((await sendRequest("PATCH", statusUrl, { status: "CONFIRMED" })).status, 200);
+  const shipped = await sendRequest("PATCH", statusUrl, {
+    status: "SHIPPED",
+    carrier: "GHN",
+    trackingCode: "GHN-992211",
+    note: "Inspect outer box before payment",
+  });
+  assert.equal(shipped.status, 200);
+  assert.equal(shipped.body.status, "SHIPPED");
+  assert.equal(shipped.body.paymentMethod, "COD");
+  assert.equal(shipped.body.paymentStatus, "PENDING");
+  assert.equal(shipped.body.shipment.carrier, "GHN");
+  assert.equal(shipped.body.shipment.trackingCode, "GHN-992211");
+  assert.equal(shipped.body.shipment.note, "Inspect outer box before payment");
+  assert.ok(shipped.body.shipment.shippedAt);
+  assert.equal(shipped.body.statusHistory.length, 3);
+  assert.equal(shipped.body.statusHistory[0].status, "PENDING");
+  assert.equal(shipped.body.statusHistory[2].status, "SHIPPED");
+
+  // Marking DELIVERED automatically records COD payment collection as SUCCESS
+  const delivered = await sendRequest("PATCH", statusUrl, { status: "DELIVERED" });
+  assert.equal(delivered.status, 200);
+  assert.equal(delivered.body.status, "DELIVERED");
+  assert.equal(delivered.body.paymentStatus, "SUCCESS");
+  assert.ok(delivered.body.shipment.deliveredAt);
+  assert.equal(delivered.body.statusHistory.length, 4);
+  assert.equal(delivered.body.statusHistory[3].status, "DELIVERED");
+
+  // Re-fetching order detail confirms persisted SUCCESS payment status & timeline
+  const refetched = await sendRequest("GET", "/admin/orders/" + codOrder._id);
+  assert.equal(refetched.status, 200);
+  assert.equal(refetched.body.paymentStatus, "SUCCESS");
+  assert.equal(refetched.body.shipment.trackingCode, "GHN-992211");
 });
 
 test("Cancelling a PENDING order: restores stock and saves the reason; it cannot be cancelled twice, and a delivered order cannot be cancelled", async () => {
@@ -637,4 +715,128 @@ test("Broken JSON in the request returns 400", async () => {
     body: "{json-hong",
   });
   assert.equal(response.status, 400);
+});
+
+test("Refusing a discounted COD shipment defers restock until receipt and safely retries an interrupted return", async (t) => {
+  const couponService = require("../../backend/coupons/services/couponService");
+  const { Coupon } = require("../../backend/coupons/models/Coupon");
+  const tokenForCustomer = () => jsonwebtoken.sign(
+    { sub: String(new mongoose.Types.ObjectId()), role: "CUSTOMER" }, process.env.JWT_SECRET
+  );
+  const owner = tokenForCustomer();
+  const other = tokenForCustomer();
+  const product = await sendRequest("POST", "/products", buildProductData());
+  const variantId = product.body.variants[0].id;
+  await sendRequest("POST", "/admin/coupons", { code: "RETURN10", discountType: "PERCENT", discountValue: 10 });
+  const unavailable = await sendRequest("POST", "/checkout", {
+    items: [{ variantId, quantity: 11 }], paymentMethod: "COD",
+    shippingAddress: { name: "Customer", phone: "0900000000", address: "HCM" },
+  }, owner);
+  assert.equal(unavailable.status, 409);
+  assert.equal(unavailable.body.code, "INSUFFICIENT_STOCK");
+  const checkout = await sendRequest("POST", "/checkout", {
+    items: [{ variantId, quantity: 2 }], couponCode: "return10", paymentMethod: "COD",
+    shippingAddress: { name: "Customer", phone: "0900000000", address: "HCM" },
+  }, owner);
+  assert.equal(checkout.status, 200);
+  assert.equal(checkout.body.totalAmount.amount, 35.98);
+  const id = checkout.body.orderId;
+  const statusUrl = "/admin/orders/" + id + "/status";
+  await sendRequest("PATCH", statusUrl, { status: "CONFIRMED" });
+  assert.equal((await sendRequest("POST", "/orders/" + id + "/cancel", {}, owner)).status, 409);
+  await sendRequest("PATCH", statusUrl, { status: "SHIPPED", carrier: "GHN", trackingCode: "GHN-12345" });
+  for (const lookup of ["GHN-12345", "#" + id.slice(-6).toUpperCase(), id]) {
+    const url = "/orders?lookup=" + encodeURIComponent(lookup);
+    assert.equal((await sendRequest("GET", url, undefined, owner)).body.items[0].id, id);
+    assert.equal((await sendRequest("GET", url, undefined, other)).body.items.length, 0);
+  }
+  const refuseUrl = "/orders/" + id + "/refuse";
+  assert.equal((await sendRequest("POST", refuseUrl, { reason: "Damaged parcel" }, other)).status, 404);
+  assert.equal((await sendRequest("POST", refuseUrl, { reason: " " }, owner)).status, 400);
+  const refused = await sendRequest("POST", refuseUrl, { reason: "Damaged parcel" }, owner);
+  assert.equal(refused.body.statusHistory.at(-1).actorRole, "CUSTOMER");
+  assert.equal((await sendRequest("PATCH", statusUrl, { status: "DELIVERED" })).status, 409);
+  assert.equal((await Variant.findById(variantId)).stock, 8);
+  assert.equal((await Coupon.findOne({ code: "RETURN10" })).usedCount, 1);
+
+  const interrupted = t.mock.method(couponService, "releaseCouponUse", async () => { throw new Error("test interruption"); });
+  assert.equal((await sendRequest("PATCH", statusUrl, { status: "RETURNED" })).status, 500);
+  interrupted.mock.restore();
+  const [detail, admin] = await Promise.all([
+    sendRequest("GET", "/orders/" + id, undefined, owner), sendRequest("GET", "/admin/orders/" + id),
+  ]);
+  assert.equal(detail.body.status, "RETURNED");
+  assert.equal(detail.body.totalAmount.amount, admin.body.totalAmount.amount);
+  assert.deepEqual(detail.body.statusHistory, admin.body.statusHistory);
+  assert.equal((await Variant.findById(variantId)).stock, 10);
+  assert.equal((await Coupon.findOne({ code: "RETURN10" })).usedCount, 0);
+  assert.equal(await PaymentTransaction.countDocuments({ orderId: id }), 0);
+});
+
+test("Receipt photos stay with the order and only product stars affect the public rating", async () => {
+  const product = (await sendRequest("POST", "/products", buildProductData())).body;
+  const order = await createOrderInDatabase({ variantId: product.variants[0].id, status: "DELIVERED" });
+  const owner = jsonwebtoken.sign({ sub: String(order.userId), role: "CUSTOMER" }, process.env.JWT_SECRET);
+  const url = "/orders/" + order.id;
+  const original = (await sendRequest("GET", "/products/" + product.id)).body;
+  assert.equal(original.rating, null);
+  const photoBuffer = await requireFromBackend("sharp")({ create: {
+    width: 4, height: 4, channels: 3, background: "white",
+  } }).png().toBuffer();
+  const photo = "data:image/png;base64," + photoBuffer.toString("base64");
+  const body = { productId: product.id, stars: 4, photo, comment: "Verified buyer" };
+  assert.equal((await sendRequest("POST", url + "/reviews", body, owner)).status, 409);
+  assert.equal((await sendRequest("POST", url + "/confirm-received", { deliveryRating: 2, photo }, owner)).status, 200);
+  const details = (await sendRequest("GET", url, undefined, owner)).body;
+  assert.equal(details.status, "COMPLETED");
+  assert.equal(details.receipt.deliveryRating, 2);
+  assert.equal(details.receipt.photo, undefined);
+  assert.match((await sendRequest("GET", url + "/receipt-photo", undefined, owner)).body.photo, /^data:image\/webp;base64,/);
+  const options = (await sendRequest("GET", url + "/review-items", undefined, owner)).body;
+  assert.deepEqual(options.items, [{ id: product.id, name: "Classic Tee", stars: null }]);
+  const responses = await Promise.all([sendRequest("POST", url + "/reviews", body, owner), sendRequest("POST", url + "/reviews", body, owner)]);
+  assert.deepEqual(responses.map(r => r.status).sort(), [201, 409]);
+  const detail = (await sendRequest("GET", "/products/" + product.id)).body;
+  assert.equal(detail.rating, 4);
+  assert.equal(detail.reviewCount, 1);
+  const review = (await sendRequest("GET", "/products/" + product.id + "/reviews?stars=4&photo=true")).body.items[0];
+  assert.equal(review.orderId, undefined);
+  assert.equal(review.hasPhoto, true);
+  assert.equal((await sendRequest("PATCH", "/admin/reviews/" + review._id, { reply: "Thanks" })).status, 200);
+  assert.equal((await sendRequest("GET", "/products/" + product.id + "/reviews")).body.items[0].reply, "Thanks");
+});
+
+test("Legacy paid cancellations remain refund-pending until the store records a single refund", async () => {
+  const product = (await sendRequest("POST", "/products", buildProductData())).body;
+  const order = await createOrderInDatabase({ variantId: product.variants[0].id, status: "CANCELLED" });
+  const url = "/admin/orders/" + order.id;
+  assert.equal((await sendRequest("GET", url)).body.paymentStatus, "REFUND_PENDING");
+  for (let i = 0; i < 2; i++) assert.equal((await sendRequest("POST", url + "/refund", {})).body.paymentStatus, "REFUNDED");
+  assert.equal((await Order.findById(order.id)).statusHistory.filter(row => row.note === "Refund recorded by the store.").length, 1);
+});
+
+test("Voucher maximum and per-buyer limit apply at checkout, with the use restored on cancellation", async () => {
+  const product = (await sendRequest("POST", "/products", buildProductData())).body;
+  const owner = jsonwebtoken.sign({ sub: String(new mongoose.Types.ObjectId()), role: "CUSTOMER" }, process.env.JWT_SECRET);
+  const voucher = { code: "CAPANDLIMIT", discountType: "PERCENT", discountValue: 50, maximumDiscount: 2, perCustomerLimit: 1 };
+  assert.equal((await sendRequest("POST", "/admin/coupons", voucher)).status, 201);
+  const body = { items: [{ variantId: product.variants[0].id, quantity: 1 }], paymentMethod: "COD", couponCode: voucher.code,
+    shippingAddress: { name: "Customer", phone: "0900000000", address: "HCM" } };
+  const first = await sendRequest("POST", "/checkout", body, owner);
+  assert.equal(first.body.totalAmount.amount, 17.99);
+  assert.equal((await sendRequest("POST", "/checkout", body, owner)).status, 400);
+  assert.equal((await sendRequest("GET", "/coupons/available", undefined, owner)).body.items.some(c => c.code === voucher.code), false);
+  assert.equal((await sendRequest("POST", "/orders/" + first.body.orderId + "/cancel", {}, owner)).status, 200);
+  assert.equal((await sendRequest("POST", "/checkout", body, owner)).status, 200);
+});
+
+test("Customers can read the store's reply to a support ticket", async () => {
+  const owner = jsonwebtoken.sign({ sub: String(new mongoose.Types.ObjectId()), role: "CUSTOMER" }, process.env.JWT_SECRET);
+  const created = await sendRequest("POST", "/support/tickets", { topic: "Delivery", message: "When will my parcel ship?" }, owner);
+  assert.equal(created.status, 201);
+  const inbox = (await sendRequest("GET", "/admin/support/tickets")).body;
+  assert.equal(inbox.items[0]._id, created.body.id);
+  await sendRequest("PATCH", "/admin/support/tickets/" + created.body.id, { reply: "We are packing it now." });
+  const response = (await sendRequest("GET", "/support/tickets", undefined, owner)).body;
+  assert.equal(response.items[0].reply, "We are packing it now.");
 });

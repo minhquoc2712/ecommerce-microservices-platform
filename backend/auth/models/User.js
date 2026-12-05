@@ -34,9 +34,6 @@ const userSchema = new mongoose.Schema(
   { timestamps: false, versionKey: false }
 );
 
-// Unique index on email field
-userSchema.index({ email: 1 }, { unique: true });
-
 const User = mongoose.model('User', userSchema, 'users');
 
 module.exports = { User, ROLES };

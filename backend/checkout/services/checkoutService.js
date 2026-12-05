@@ -7,7 +7,9 @@ const variantRepository = require('../../catalog/repositories/variantRepository'
 const inventoryService = require('../../inventory/services/inventoryService');
 const orderRepository = require('../../orders/repositories/orderRepository');
 const { ORDER_STATUS } = require('../../orders/models/Order');
+const { settleOrder } = require('../../orders/services/orderEffects');
 const paymentService = require('../../payment/services/paymentService');
+const couponService = require('../../coupons/services/couponService');
 
 const PAYMENT_METHODS = Object.freeze(['COD', 'MOCK_GATEWAY']);
 
@@ -130,6 +132,7 @@ async function _buildOrderItems(items) {
     return {
       variantId,
       sku: variant.sku,
+      productId: product._id,
       productName: product.name,
       imageUrl,
       attributes: variant.attributes || {},
@@ -141,13 +144,41 @@ async function _buildOrderItems(items) {
   return { orderItems, totalCents };
 }
 
+// Check the coupon (if the customer sent one) against the subtotal.
+async function _findCouponDiscount(couponCode, subtotalCents, userId) {
+  const hasCouponCode = couponCode !== undefined && couponCode !== null && couponCode !== '';
+  if (!hasCouponCode) {
+    return { appliedCouponCode: null, discountCents: 0 };
+  }
+
+  const checked = await couponService.checkCouponForSubtotal(couponCode, subtotalCents, userId);
+  return { appliedCouponCode: checked.coupon.code, couponId: checked.coupon._id, discountCents: checked.discountCents };
+}
+
+// Take one use of the coupon. If that fails, put the reserved stock back and rethrow the error.
+async function _reserveCouponUse(discount, subtotalCents, normalizedItems, userId) {
+  if (discount.appliedCouponCode === null) {
+    return;
+  }
+
+  try {
+    await couponService.reserveCouponUse(discount.appliedCouponCode, discount.couponId, subtotalCents, userId);
+  } catch (error) {
+    await inventoryService.restoreStock(normalizedItems);
+    throw error;
+  }
+}
+
 /**
  * Validate and place a customer's order using fresh catalog prices and inventory.
  */
-async function checkout(userId, { items, shippingAddress, paymentMethod, paymentInfo }) {
+async function checkout(userId, { items, shippingAddress, paymentMethod, paymentInfo, couponCode }) {
   _validateRequest({ items, shippingAddress, paymentMethod });
   const normalizedItems = _normalizeItems(items);
-  const { orderItems, totalCents } = await _buildOrderItems(normalizedItems);
+  const { orderItems, totalCents: subtotalCents } = await _buildOrderItems(normalizedItems);
+
+  const discount = await _findCouponDiscount(couponCode, subtotalCents, userId);
+  const totalCents = subtotalCents - discount.discountCents;
 
   const stockCheck = await inventoryService.checkStockAvailability(normalizedItems);
   if (!stockCheck.available) {
@@ -158,12 +189,17 @@ async function checkout(userId, { items, shippingAddress, paymentMethod, payment
   }
 
   await inventoryService.deductStockWithCompensation(normalizedItems);
+  await _reserveCouponUse(discount, subtotalCents, normalizedItems, userId);
 
   let order;
   try {
     order = await orderRepository.create({
       userId,
       totalAmount: _decimalFromCents(totalCents),
+      couponCode: discount.appliedCouponCode,
+      couponId: discount.couponId,
+      couponUsageTracked: Boolean(discount.couponId),
+      discountAmount: _decimalFromCents(discount.discountCents),
       paymentMethod,
       deliveryInfo: {
         name: shippingAddress.name.trim(),
@@ -171,9 +207,18 @@ async function checkout(userId, { items, shippingAddress, paymentMethod, payment
         address: shippingAddress.address.trim(),
       },
       items: orderItems,
+      statusHistory: [
+        {
+          status: ORDER_STATUS.PENDING,
+          at: new Date(),
+          actorRole: 'CUSTOMER',
+          note: paymentMethod === 'COD' ? 'Order placed (Cash on Delivery)' : 'Order placed',
+        },
+      ],
     });
   } catch (err) {
     await inventoryService.restoreStock(normalizedItems);
+    await couponService.releaseCouponUse(discount.appliedCouponCode, undefined, discount.couponId, userId);
     throw err;
   }
 
@@ -192,27 +237,18 @@ async function checkout(userId, { items, shippingAddress, paymentMethod, payment
       transactionId = payment.transactionId;
 
       if (!payment.success) {
-        await orderRepository.updateStatusGuarded(
-          order._id,
-          ORDER_STATUS.PENDING,
-          ORDER_STATUS.CANCELLED,
-          { cancelReason: 'Payment failed' }
-        );
-        await inventoryService.restoreStock(normalizedItems);
         const err = new Error('Mock payment was declined');
         err.code = 'PAYMENT_FAILED';
         err.details = [{ field: 'payment', issue: 'Payment was declined; cart items remain available for retry' }];
         throw err;
       }
     } catch (err) {
-      if (err.code === 'PAYMENT_FAILED') throw err;
-      await orderRepository.updateStatusGuarded(
-        order._id,
-        ORDER_STATUS.PENDING,
-        ORDER_STATUS.CANCELLED,
-        { cancelReason: 'Payment processing failed' }
-      );
-      await inventoryService.restoreStock(normalizedItems);
+      const reason = err.code === 'PAYMENT_FAILED' ? 'Payment failed' : 'Payment processing failed';
+      const cancelled = await orderRepository.updateStatusGuarded(order._id, ORDER_STATUS.PENDING, ORDER_STATUS.CANCELLED,
+        { cancelReason: reason, pendingEffect: 'RESTOCK' }, {
+          historyEntry: { status: ORDER_STATUS.CANCELLED, at: new Date(), actorRole: 'SYSTEM', note: reason },
+        });
+      if (cancelled) await settleOrder(cancelled);
       throw err;
     }
   }
@@ -223,13 +259,20 @@ async function checkout(userId, { items, shippingAddress, paymentMethod, payment
     console.error(`[Checkout] Failed to clear cart for user ${userId} on order ${order._id.toString()}`, cartErr);
   }
 
-  return {
+  const result = {
     orderId: order._id.toString(),
     totalAmount: _moneyFromCents(totalCents),
     paymentStatus,
     transactionId,
     paymentUrl: null,
   };
+
+  // Only orders that used a coupon show the coupon fields.
+  if (discount.appliedCouponCode !== null) {
+    result.couponCode = discount.appliedCouponCode;
+    result.discountAmount = _moneyFromCents(discount.discountCents);
+  }
+  return result;
 }
 
 module.exports = { checkout };

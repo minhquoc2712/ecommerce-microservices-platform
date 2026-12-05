@@ -9,7 +9,9 @@ const backendDir = path.join(rootDir, 'backend');
 const frontendDir = path.join(rootDir, 'frontend');
 
 function ensureInstalled(dir, label) {
-  if (!fs.existsSync(path.join(dir, 'node_modules'))) {
+  const manifest = require(path.join(dir, 'package.json'));
+  const dependencies = Object.keys({ ...manifest.dependencies, ...manifest.devDependencies });
+  if (dependencies.some(name => !fs.existsSync(path.join(dir, 'node_modules', name, 'package.json')))) {
     console.log(`[Setup] Installing ${label} dependencies...`);
     const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
     const res = spawnSync(npmCmd, ['install'], {
@@ -69,9 +71,24 @@ let shuttingDown = false;
 function shutdown(code = 0) {
   if (shuttingDown) return;
   shuttingDown = true;
-  backendProc.kill('SIGTERM');
-  frontendProc.kill('SIGTERM');
-  setTimeout(() => process.exit(code), 300).unref();
+  if (process.platform === 'win32') {
+    // Ctrl+C reaches the whole Windows console. Let its processes close first.
+    setTimeout(() => {
+      for (const child of [backendProc, frontendProc]) {
+        if (child.pid && child.exitCode === null && child.signalCode === null) {
+          spawnSync('taskkill.exe', ['/pid', String(child.pid), '/t', '/f'], {
+            stdio: 'ignore',
+            windowsHide: true,
+          });
+        }
+      }
+      process.exit(code);
+    }, 500);
+  } else {
+    backendProc.kill('SIGTERM');
+    frontendProc.kill('SIGTERM');
+    setTimeout(() => process.exit(code), 300).unref();
+  }
 }
 
 process.on('SIGINT', () => shutdown(0));

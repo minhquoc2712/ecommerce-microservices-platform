@@ -41,8 +41,9 @@ function formatProductSummary(product) {
     subtitle: product.subtitle || "",
     category: product.category,
     specs: product.specs || {},
-    rating: typeof product.rating === "number" ? product.rating : 4.9,
+
     featured: Boolean(product.featured),
+    externalReviews: product.externalReviews,
     images: product.images,
     isArchived: product.isArchived,
   };
@@ -142,7 +143,7 @@ router.post("/products", requireAdmin, async (request, response) => {
   const subtitle = typeof request.body.subtitle === "string" ? request.body.subtitle.trim() : "";
   const description = request.body.description;
   const specs = request.body.specs || {};
-  const rating = typeof request.body.rating === "number" ? request.body.rating : 4.9;
+
   const featured = Boolean(request.body.featured);
   const images = request.body.images;
   let variantsFromClient = request.body.variants;
@@ -174,9 +175,9 @@ router.post("/products", requireAdmin, async (request, response) => {
     description: description,
     category: category,
     specs: specs,
-    rating: rating,
     featured: featured,
     images: images,
+    externalReviews: request.body.externalReviews,
   });
 
   // Step 3: create the variants. If this fails, delete the product just created so no half-finished data is left.
@@ -229,8 +230,15 @@ router.get("/admin/products", requireAdmin, async (request, response) => {
   const total = await Product.countDocuments(filter);
 
   const items = [];
+  const stock = await Variant.aggregate([
+    { $match: { productId: { $in: products.map(p => p._id) }, isArchived: { $ne: true } } },
+    { $group: { _id: '$productId', stock: { $sum: '$stock' }, empty: { $min: '$stock' }, min: { $min: '$price' }, max: { $max: '$price' } } },
+  ]);
+  const byProduct = new Map(stock.map(row => [String(row._id), row]));
   for (const product of products) {
-    items.push(formatProductSummary(product));
+    const row = byProduct.get(String(product._id));
+    items.push({ ...formatProductSummary(product), stock: row?.stock || 0, emptyVariant: row?.empty === 0,
+      priceMin: row ? Number(row.min) : null, priceMax: row ? Number(row.max) : null });
   }
   response.json({ items: items, page: paging.page, limit: paging.limit, total: total });
 });

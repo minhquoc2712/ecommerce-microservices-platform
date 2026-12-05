@@ -5,171 +5,157 @@
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111" />
     </marker>
-    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#111111" stroke-width="1.6" />
+    <marker id="openArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#111111" stroke-width="1.4" />
     </marker>
-    <style>
-      text { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; fill: #111111; }
-      .title { font-size: 16px; font-weight: 700; }
-      .sec { font-size: 13.5px; font-weight: 700; }
-      .box-title { font-size: 12.5px; font-weight: 700; }
-      .body { font-size: 11.2px; font-weight: 400; }
-      .mono { font-family: 'Consolas', 'Courier New', monospace; font-size: 10.8px; }
-      .small { font-size: 10.5px; fill: #222222; }
-      .label-bg { fill: #ffffff; }
-      .frame { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
-      .box { fill: #ffffff; stroke: #111111; stroke-width: 1.4; }
-      .box-tint { fill: #f5f5f7; stroke: #111111; stroke-width: 1.4; }
-      .box-dash { fill: #ffffff; stroke: #111111; stroke-width: 1.3; stroke-dasharray: 5 4; }
-      .line { fill: none; stroke: #111111; stroke-width: 1.4; }
-      .line-dash { fill: none; stroke: #111111; stroke-width: 1.3; stroke-dasharray: 5 4; }
-    </style>
   </defs>
+  <style>
+    text { font-family: "Segoe UI", "Liberation Sans", Arial, sans-serif; fill: #111111; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 12.5px; fill: #444444; }
+    .sec { font-size: 14px; font-weight: 700; }
+    .box-title { font-size: 13px; font-weight: 700; }
+    .act { font-size: 12.5px; font-weight: 500; }
+    .small { font-size: 11.5px; fill: #222222; }
+    .guard { font-size: 11px; fill: #222222; font-style: italic; }
+    .mono { font-family: "Consolas", "Courier New", monospace; font-size: 11px; fill: #111111; }
+    .frame { fill: #ffffff; stroke: #222222; stroke-width: 1.5; }
+    .lane-hdr { fill: #f1f3f5; stroke: #222222; stroke-width: 1.4; }
+    .lane { fill: #ffffff; stroke: #222222; stroke-width: 1.4; }
+    .box { fill: #ffffff; stroke: #111111; stroke-width: 1.4; }
+    .box-tint { fill: #f3f4f6; stroke: #111111; stroke-width: 1.4; }
+    .box-dash { fill: #fafafa; stroke: #555555; stroke-width: 1.3; stroke-dasharray: 6 4; }
+    .oval { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .diamond { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .line { stroke: #111111; stroke-width: 1.4; fill: none; }
+    .line-dash { stroke: #333333; stroke-width: 1.3; stroke-dasharray: 6 4; fill: none; }
+    .label-bg { fill: #ffffff; }
+  </style>
 
 
-  <text x="640" y="34" text-anchor="middle" class="title">Order Fulfillment State Machine &amp; Compensating Rollback Verification (Task 5.2 — Tests N4, N5, E6, F1, F2)</text>
+  <text x="640" y="34" text-anchor="middle" class="title">Order Lifecycle State Machine &amp; Checkout Compensating Rollback Flow (Task 5.2)</text>
 
-  <!-- TOP PANEL: UML State Machine -->
+  <!-- TOP PANEL -->
   <rect x="24" y="54" width="1232" height="304" class="frame" />
-  <text x="42" y="80" class="sec">1. UML 2.5 State Machine — Forward-Only Order Lifecycle &amp; Guarded Atomic Cancellation</text>
+  <text x="42" y="80" class="sec">1. Guarded Order Lifecycle State Machine (Forward-Only Delivery + Cancel / Return Restock)</text>
 
-  <!-- Start State -->
-  <circle cx="72" cy="182" r="11" fill="#111111" />
-  <line x1="83" y1="182" x2="188" y2="182" class="line" marker-end="url(#arrow)" />
-  <rect x="92" y="160" width="88" height="16" class="label-bg" />
-  <text x="136" y="172" text-anchor="middle" class="small">Checkout 201</text>
+  <circle cx="64" cy="150" r="9" fill="#111111" />
+  <line x1="73" y1="150" x2="114" y2="150" class="line" marker-end="url(#arrow)" />
 
-  <!-- State: PENDING -->
-  <rect x="192" y="144" width="176" height="76" rx="14" class="box" />
-  <text x="280" y="172" text-anchor="middle" class="box-title">PENDING</text>
-  <line x1="192" y1="182" x2="368" y2="182" stroke="#111111" stroke-width="1" />
-  <text x="280" y="199" text-anchor="middle" class="small">Stock Reserved · Immutable</text>
-  <text x="280" y="213" text-anchor="middle" class="small">Item Snapshots Saved</text>
+  <rect x="118" y="122" width="144" height="56" rx="10" class="box" />
+  <text x="190" y="146" text-anchor="middle" class="box-title">PENDING</text>
+  <text x="190" y="164" text-anchor="middle" class="small">Awaiting Admin</text>
 
-  <!-- Transition PENDING -> SHIPPED -->
-  <line x1="368" y1="182" x2="546" y2="182" class="line" marker-end="url(#arrow)" />
-  <text x="457" y="166" text-anchor="middle" class="small">[Admin PATCH /status]</text>
-  <text x="457" y="198" text-anchor="middle" class="small">Guard: payment == SUCCESS</text>
+  <line x1="262" y1="150" x2="322" y2="150" class="line" marker-end="url(#arrow)" />
+  <text x="292" y="140" text-anchor="middle" class="small">Approve</text>
 
-  <!-- State: SHIPPED -->
-  <rect x="550" y="144" width="176" height="76" rx="14" class="box" />
-  <text x="638" y="172" text-anchor="middle" class="box-title">SHIPPED</text>
-  <line x1="550" y1="182" x2="726" y2="182" stroke="#111111" stroke-width="1" />
-  <text x="638" y="199" text-anchor="middle" class="small">In Carrier Transit</text>
-  <text x="638" y="213" text-anchor="middle" class="small">(Non-Cancellable)</text>
+  <rect x="326" y="122" width="148" height="56" rx="10" class="box" />
+  <text x="400" y="146" text-anchor="middle" class="box-title">CONFIRMED</text>
+  <text x="400" y="164" text-anchor="middle" class="small">Preparing</text>
 
-  <!-- Transition SHIPPED -> DELIVERED -->
-  <line x1="726" y1="182" x2="904" y2="182" class="line" marker-end="url(#arrow)" />
-  <text x="815" y="166" text-anchor="middle" class="small">[Admin PATCH /status]</text>
-  <text x="815" y="198" text-anchor="middle" class="small">Forward-Only Transition</text>
+  <line x1="474" y1="150" x2="534" y2="150" class="line" marker-end="url(#arrow)" />
+  <text x="504" y="140" text-anchor="middle" class="small">Dispatch</text>
 
-  <!-- State: DELIVERED -->
-  <rect x="908" y="144" width="176" height="76" rx="14" class="box-tint" />
-  <text x="996" y="172" text-anchor="middle" class="box-title">DELIVERED</text>
-  <line x1="908" y1="182" x2="1084" y2="182" stroke="#111111" stroke-width="1" />
-  <text x="996" y="199" text-anchor="middle" class="small">Terminal Fulfilled State</text>
-  <text x="996" y="213" text-anchor="middle" class="small">(Test N5 Verified)</text>
+  <rect x="538" y="122" width="148" height="56" rx="10" class="box" />
+  <text x="612" y="146" text-anchor="middle" class="box-title">SHIPPED</text>
+  <text x="612" y="164" text-anchor="middle" class="small">In Transit</text>
 
-  <!-- End State 1 -->
-  <line x1="1084" y1="182" x2="1176" y2="182" class="line" marker-end="url(#arrow)" />
-  <circle cx="1194" cy="182" r="14" fill="none" stroke="#111111" stroke-width="1.8" />
-  <circle cx="1194" cy="182" r="8" fill="#111111" />
+  <line x1="686" y1="150" x2="746" y2="150" class="line" marker-end="url(#arrow)" />
+  <text x="716" y="140" text-anchor="middle" class="small">Deliver</text>
 
-  <!-- Blocked Jump PENDING -> DELIVERED (top arc) -->
-  <path d="M 280 144 C 280 94, 996 94, 996 140" class="line-dash" marker-end="url(#arrow)" />
-  <rect x="498" y="92" width="280" height="22" class="label-bg" />
-  <text x="638" y="107" text-anchor="middle" class="small">✕ Blocked Skip (Test N5): 409 INVALID_STATUS_TRANSITION</text>
+  <rect x="750" y="122" width="148" height="56" rx="10" class="box" />
+  <text x="824" y="146" text-anchor="middle" class="box-title">DELIVERED</text>
+  <text x="824" y="164" text-anchor="middle" class="small">Proof Uploaded</text>
 
-  <!-- Transition PENDING -> CANCELLED -->
-  <path d="M 280 220 L 280 296 L 474 296" class="line" marker-end="url(#arrow)" />
-  <rect x="116" y="246" width="320" height="32" class="label-bg" />
-  <text x="276" y="260" text-anchor="middle" class="small">[Customer / Admin POST /cancel · Screen A6 Modal]</text>
-  <text x="276" y="274" text-anchor="middle" class="small">Atomic findOneAndUpdate({status: PENDING}) → Restore Stock</text>
+  <line x1="898" y1="150" x2="962" y2="150" class="line" marker-end="url(#arrow)" />
+  <text x="930" y="140" text-anchor="middle" class="small">Confirm</text>
 
-  <!-- State: CANCELLED -->
-  <rect x="478" y="260" width="234" height="72" rx="14" class="box-tint" />
-  <text x="595" y="286" text-anchor="middle" class="box-title">CANCELLED (Terminal)</text>
-  <line x1="478" y1="296" x2="712" y2="296" stroke="#111111" stroke-width="1" />
-  <text x="595" y="313" text-anchor="middle" class="small">Single-Shot Restock Completed</text>
-  <text x="595" y="326" text-anchor="middle" class="small">cancelReason Persisted (Test E6)</text>
+  <rect x="966" y="122" width="154" height="56" rx="10" class="box-tint" />
+  <text x="1043" y="146" text-anchor="middle" class="box-title">COMPLETED</text>
+  <text x="1043" y="164" text-anchor="middle" class="small">Terminal · Review OK</text>
 
-  <!-- End State 2 -->
-  <line x1="712" y1="296" x2="812" y2="296" class="line" marker-end="url(#arrow)" />
-  <circle cx="830" cy="296" r="14" fill="none" stroke="#111111" stroke-width="1.8" />
-  <circle cx="830" cy="296" r="8" fill="#111111" />
+  <line x1="1120" y1="150" x2="1174" y2="150" class="line" marker-end="url(#arrow)" />
+  <circle cx="1188" cy="150" r="11" fill="#ffffff" stroke="#111111" stroke-width="1.6" /><circle cx="1188" cy="150" r="6.5" fill="#111111" />
 
-  <!-- Blocked Re-Cancel / Backward Transition Note Box -->
-  <rect x="862" y="254" width="376" height="82" rx="6" class="box-dash" />
-  <text x="876" y="274" class="box-title">Guarded Rejections Verified (Tests N5 &amp; E6):</text>
-  <text x="876" y="294" class="small">• Re-cancel CANCELLED / SHIPPED / DELIVERED →</text>
-  <text x="886" y="309" class="small">409 ORDER_NOT_CANCELLABLE (0 duplicate restocks)</text>
-  <text x="876" y="326" class="small">• Concurrent double-cancel loses atomic status lock</text>
+  <!-- Cancel branch -->
+  <line x1="190" y1="178" x2="190" y2="254" class="line" marker-end="url(#arrow)" />
+  <text x="200" y="222" class="small">Cancel pending (atomic restock)</text>
+  <rect x="118" y="258" width="220" height="56" rx="10" class="box-tint" />
+  <text x="228" y="282" text-anchor="middle" class="box-title">CANCELLED (Terminal)</text>
+  <text x="228" y="300" text-anchor="middle" class="small">Single-shot stock &amp; coupon restore</text>
+  <line x1="338" y1="286" x2="378" y2="286" class="line" marker-end="url(#arrow)" />
+  <circle cx="392" cy="286" r="11" fill="#ffffff" stroke="#111111" stroke-width="1.6" /><circle cx="392" cy="286" r="6.5" fill="#111111" />
 
-  <!-- BOTTOM PANEL: Checkout Fault Tolerance & Rollback -->
-  <rect x="24" y="376" width="1232" height="280" class="frame" />
-  <text x="42" y="402" class="sec">2. Checkout Atomic Stock Reservation &amp; Compensating Rollback Flow (Fault Tolerance — Tests F1 &amp; F2)</text>
+  <!-- Return branch -->
+  <path d="M 612 178 L 612 222 L 716 222 L 716 254" class="line" marker-end="url(#arrow)" />
+  <path d="M 824 178 L 824 222 L 748 222 L 748 254" class="line" marker-end="url(#arrow)" />
+  <text x="732" y="214" text-anchor="middle" class="small">Customer rejects delivery / requests return</text>
 
-  <!-- Step 1: Checkout Request -->
-  <rect x="44" y="444" width="160" height="64" rx="8" class="box" />
-  <text x="124" y="471" text-anchor="middle" class="box-title">POST /api/v1/checkout</text>
-  <text x="124" y="490" text-anchor="middle" class="small">Validate Qty (&gt;0) &amp; Addr</text>
+  <rect x="628" y="258" width="206" height="56" rx="10" class="box" />
+  <text x="731" y="282" text-anchor="middle" class="box-title">RETURN_REQUESTED</text>
+  <text x="731" y="300" text-anchor="middle" class="small">Awaiting Warehouse Receipt</text>
 
-  <line x1="204" y1="476" x2="254" y2="476" class="line" marker-end="url(#arrow)" />
+  <line x1="834" y1="286" x2="956" y2="286" class="line" marker-end="url(#arrow)" />
+  <text x="895" y="276" text-anchor="middle" class="small">Goods returned</text>
 
-  <!-- Decision 1: Stock >= Qty -->
-  <polygon points="322,434 388,476 322,518 256,476" class="box" />
-  <text x="322" y="473" text-anchor="middle" class="small" font-weight="700">Stock &gt;=</text>
-  <text x="322" y="488" text-anchor="middle" class="small" font-weight="700">Qty?</text>
+  <rect x="960" y="258" width="184" height="56" rx="10" class="box-tint" />
+  <text x="1052" y="282" text-anchor="middle" class="box-title">RETURNED (Terminal)</text>
+  <text x="1052" y="300" text-anchor="middle" class="small">Stock &amp; coupon restored</text>
+  <line x1="1144" y1="286" x2="1174" y2="286" class="line" marker-end="url(#arrow)" />
+  <circle cx="1188" cy="286" r="11" fill="#ffffff" stroke="#111111" stroke-width="1.6" /><circle cx="1188" cy="286" r="6.5" fill="#111111" />
 
-  <!-- No branch from Decision 1 -->
-  <line x1="322" y1="518" x2="322" y2="574" class="line" marker-end="url(#arrow)" />
-  <text x="336" y="548" class="small">[No]</text>
-  <rect x="202" y="578" width="248" height="58" rx="6" class="box-dash" />
-  <text x="326" y="599" text-anchor="middle" class="box-title">409 INSUFFICIENT_STOCK (Test F2)</text>
-  <text x="326" y="618" text-anchor="middle" class="small">Abort immediately · Payment NEVER invoked</text>
+  <!-- BOTTOM PANEL: Checkout Rollback with SMALL EMPTY DIAMONDS -->
+  <rect x="24" y="378" width="1232" height="278" class="frame" />
+  <text x="42" y="404" class="sec">2. Checkout Atomic Stock Reservation &amp; Compensating Rollback Flow (Fault Tolerance — Tests F1 &amp; F2)</text>
 
-  <!-- Yes branch from Decision 1 -->
-  <line x1="388" y1="476" x2="450" y2="476" class="line" marker-end="url(#arrow)" />
-  <text x="419" y="467" text-anchor="middle" class="small">[Yes]</text>
+  <rect x="44" y="446" width="176" height="58" rx="8" class="box" />
+  <text x="132" y="470" text-anchor="middle" class="box-title">Submit Checkout</text>
+  <text x="132" y="489" text-anchor="middle" class="small">Validate items &amp; coupon</text>
 
-  <!-- Step 2: Atomic Deduction -->
-  <rect x="454" y="444" width="184" height="64" rx="8" class="box" />
-  <text x="546" y="468" text-anchor="middle" class="box-title">Atomic Stock Reserve</text>
-  <text x="546" y="486" text-anchor="middle" class="mono">stock:{$gte:q}, $inc:-q</text>
-  <text x="546" y="500" text-anchor="middle" class="small">(Boundary stock = 0 OK: E1)</text>
+  <line x1="220" y1="475" x2="274" y2="475" class="line" marker-end="url(#arrow)" />
+  <polygon points="290,461 304,475 290,489 276,475" class="diamond" />
 
-  <line x1="638" y1="476" x2="682" y2="476" class="line" marker-end="url(#arrow)" />
+  <!-- No stock -->
+  <line x1="290" y1="489" x2="290" y2="564" class="line" marker-end="url(#arrow)" />
+  <text x="302" y="532" class="guard">[stock insufficient]</text>
+  <rect x="114" y="568" width="320" height="58" rx="6" class="box-tint" />
+  <text x="274" y="592" text-anchor="middle" class="box-title">Reject Checkout (Insufficient Stock)</text>
+  <text x="274" y="611" text-anchor="middle" class="small">Payment gateway is never invoked (Test F2)</text>
 
-  <!-- Step 3: Payment Gateway -->
-  <rect x="686" y="444" width="166" height="64" rx="8" class="box" />
-  <text x="769" y="470" text-anchor="middle" class="box-title">Mock Payment Service</text>
-  <text x="769" y="489" text-anchor="middle" class="small">processMockPayment()</text>
+  <!-- Yes stock -->
+  <line x1="304" y1="475" x2="416" y2="475" class="line" marker-end="url(#arrow)" />
+  <text x="360" y="465" text-anchor="middle" class="guard">[stock available]</text>
 
-  <line x1="852" y1="476" x2="896" y2="476" class="line" marker-end="url(#arrow)" />
+  <rect x="420" y="446" width="190" height="58" rx="8" class="box" />
+  <text x="515" y="470" text-anchor="middle" class="box-title">Atomic Stock Reserve</text>
+  <text x="515" y="489" text-anchor="middle" class="small">Deduct stock &amp; coupon use</text>
 
-  <!-- Decision 2: Payment Approved? -->
-  <polygon points="964,434 1030,476 964,518 898,476" class="box" />
-  <text x="964" y="473" text-anchor="middle" class="small" font-weight="700">Payment</text>
-  <text x="964" y="488" text-anchor="middle" class="small" font-weight="700">SUCCESS?</text>
+  <line x1="610" y1="475" x2="660" y2="475" class="line" marker-end="url(#arrow)" />
 
-  <!-- Yes branch -> Commit -->
-  <line x1="1030" y1="476" x2="1076" y2="476" class="line" marker-end="url(#arrow)" />
-  <text x="1053" y="467" text-anchor="middle" class="small">[Yes]</text>
-  <rect x="1080" y="438" width="156" height="76" rx="8" class="box-tint" />
-  <text x="1158" y="462" text-anchor="middle" class="box-title">Commit Order (201)</text>
-  <text x="1158" y="480" text-anchor="middle" class="small">Status: PENDING</text>
-  <text x="1158" y="496" text-anchor="middle" class="small">Clear Cart (Test N4)</text>
+  <rect x="664" y="446" width="180" height="58" rx="8" class="box" />
+  <text x="754" y="470" text-anchor="middle" class="box-title">Mock Payment Service</text>
+  <text x="754" y="489" text-anchor="middle" class="small">Authorize payment or COD</text>
 
-  <!-- No branch -> Compensating Rollback -->
-  <line x1="964" y1="518" x2="964" y2="574" class="line" marker-end="url(#arrow)" />
-  <text x="980" y="548" class="small">[No: CARD_DECLINED]</text>
+  <line x1="844" y1="475" x2="896" y2="475" class="line" marker-end="url(#arrow)" />
+  <polygon points="912,461 926,475 912,489 898,475" class="diamond" />
 
-  <rect x="756" y="578" width="460" height="58" rx="6" class="box-tint" />
-  <text x="986" y="599" text-anchor="middle" class="box-title">Compensating Rollback: restoreStock($inc: +qty) → 402 PAYMENT_FAILED</text>
-  <text x="986" y="618" text-anchor="middle" class="small">Reserved inventory atomically restored · Customer cart preserved intact for retry (Test F1)</text>
+  <!-- Approved -->
+  <line x1="926" y1="475" x2="1034" y2="475" class="line" marker-end="url(#arrow)" />
+  <text x="980" y="465" text-anchor="middle" class="guard">[approved / COD]</text>
+  <rect x="1038" y="442" width="194" height="66" rx="8" class="box-tint" />
+  <text x="1135" y="465" text-anchor="middle" class="box-title">Commit Order</text>
+  <text x="1135" y="483" text-anchor="middle" class="small">Status: PENDING</text>
+  <text x="1135" y="499" text-anchor="middle" class="small">Clear Cart (Test N4)</text>
 
-  <!-- Feedback dashed arrow showing rollback targets Atomic Stock Reserve -->
-  <path d="M 756 607 L 546 607 L 546 512" class="line-dash" marker-end="url(#arrow)" />
-  <rect x="572" y="596" width="150" height="18" class="label-bg" />
-  <text x="647" y="609" text-anchor="middle" class="small">Compensate Stock (+qty)</text>
+  <!-- Declined -> Compensating Rollback -->
+  <line x1="912" y1="489" x2="912" y2="564" class="line" marker-end="url(#arrow)" />
+  <text x="924" y="532" class="guard">[payment declined]</text>
+
+  <rect x="706" y="568" width="490" height="58" rx="6" class="box-tint" />
+  <text x="951" y="592" text-anchor="middle" class="box-title">Compensating Rollback: Restore Stock &amp; Coupon Use</text>
+  <text x="951" y="611" text-anchor="middle" class="small">Reserved inventory &amp; voucher atomically restored · Cart preserved for retry (Test F1)</text>
+
+  <path d="M 706 597 L 515 597 L 515 508" class="line-dash" marker-end="url(#arrow)" />
+  <rect x="536" y="586" width="144" height="18" class="label-bg" />
+  <text x="608" y="599" text-anchor="middle" class="small">Restore Stock &amp; Coupon</text>
 </svg>

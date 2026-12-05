@@ -1,3 +1,4 @@
+import { useTranslation } from '../lib/preferences';
 import { useState } from 'react';
 
 export default function PasswordInput({
@@ -9,6 +10,7 @@ export default function PasswordInput({
   hasError = false,
   required = true,
 }) {
+  const t = useTranslation();
   const [visible, setVisible] = useState(false);
 
   return (
@@ -30,8 +32,8 @@ export default function PasswordInput({
       <button
         type="button"
         onClick={() => setVisible((v) => !v)}
-        aria-label={visible ? 'Hide password' : 'Show password'}
-        title={visible ? 'Hide password' : 'Show password'}
+        aria-label={t(visible ? 'Hide password' : 'Show password')}
+        title={t(visible ? 'Hide password' : 'Show password')}
         className="absolute inset-y-0 right-0 flex cursor-pointer items-center px-3 text-slate-400 transition hover:text-[#5532f0]"
       >
         {visible ? (

@@ -3,18 +3,12 @@
 const fs = require('fs');
 const path = require('path');
 const mongoose = require('mongoose');
-const { Product } = require('./catalog/models/Product');
 const { populateDemoData } = require('./migrations/seed');
 
 let embeddedMongo = null;
 
 async function ensureLocalCatalogSeeded() {
-  const count = await Product.countDocuments({});
-  const hasRemoteImages = await Product.exists({ 'images.0': /^https?:\/\//i });
-  if (count < 70 || hasRemoteImages) {
-    console.log('Syncing 70 gaming gear & laptop products (with local studio images) into MongoDB...');
-    await populateDemoData({ reset: true });
-  }
+  await populateDemoData({ reset: false });
 }
 
 function isLocalhostUri(uri) {
@@ -46,11 +40,9 @@ async function connectDB() {
       ? await mongoose.connect(uri, { serverSelectionTimeoutMS: 2500 })
       : await connectWithRetries(uri, 6, 5000);
     console.log(`MongoDB Connected: ${conn.connection.host}`);
-    await ensureLocalCatalogSeeded();
-    return;
   } catch (primaryErr) {
     if (!useEmbeddedFallback) {
-      console.error(`MongoDB connection error (${uri}): ${primaryErr.message}`);
+      console.error(`MongoDB connection error: ${primaryErr.message}`);
       process.exit(1);
     }
 
@@ -63,29 +55,25 @@ async function connectDB() {
       const dbPath = path.join(__dirname, '.mongo-local-data');
       fs.mkdirSync(dbPath, { recursive: true });
 
-      try {
-        embeddedMongo = await MongoMemoryServer.create({
-          instance: { dbName: 'ecommerce', dbPath, storageEngine: 'wiredTiger' },
-        });
-      } catch {
-        embeddedMongo = await MongoMemoryServer.create({
-          instance: { dbName: 'ecommerce' },
-        });
-      }
-
-      const fallbackUri = embeddedMongo.getUri('ecommerce');
+      const target = new URL(uri);
+      const dbName = decodeURIComponent(target.pathname.slice(1)) || 'ecommerce';
+      embeddedMongo = new MongoMemoryServer({
+        instance: { port: Number(target.port || 27017), dbName, dbPath, storageEngine: 'wiredTiger' },
+      });
+      await embeddedMongo.start(true);
+      const fallbackUri = embeddedMongo.getUri(dbName);
       const conn = await mongoose.connect(fallbackUri);
       console.log(
         `[Dev Fallback] Embedded MongoDB ready (${conn.connection.host})`
       );
-      await ensureLocalCatalogSeeded();
-      return;
+
     } catch (fallbackErr) {
       console.error(`MongoDB primary error: ${primaryErr.message}`);
       console.error(`Embedded fallback error: ${fallbackErr.message}`);
       process.exit(1);
     }
   }
+  await ensureLocalCatalogSeeded();
 }
 
 module.exports = connectDB;

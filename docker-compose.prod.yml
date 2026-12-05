@@ -51,6 +51,9 @@ services:
       JWT_SECRET: ${JWT_SECRET:-ecomut_prod_secret_key_co3103_secure}
       PAYMENT_MOCK_MODE: ${PAYMENT_MOCK_MODE:-success}
       LOG_FORMAT: json
+      BACKUP_DIR: /data/backups
+    volumes:
+      - ./backups:/data/backups:ro
     depends_on:
       mongo:
         condition: service_healthy

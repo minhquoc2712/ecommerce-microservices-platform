@@ -8,8 +8,36 @@ export interface Money {
 }
 
 // Order status and payment status
-export type OrderStatus = 'PENDING' | 'SHIPPED' | 'DELIVERED' | 'CANCELLED'
-export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED'
+export type OrderStatus = 'PENDING' | 'CONFIRMED' | 'SHIPPED' | 'DELIVERED' | 'COMPLETED' | 'CANCELLED' | 'RETURN_REQUESTED' | 'RETURNED'
+export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'REFUND_PENDING' | 'REFUNDED'
+export type PaymentMethod = 'COD' | 'MOCK_GATEWAY' | string
+
+export interface ShipmentInfo {
+  shipperName?: string
+  shipperPhone?: string
+  estimatedDate?: string
+  carrier?: string | null
+  trackingCode?: string | null
+  note?: string | null
+  shippedAt?: string | null
+  deliveredAt?: string | null
+}
+
+export interface StatusHistoryEntry {
+  status: OrderStatus
+  at: string
+  actorRole?: 'CUSTOMER' | 'SELLER_ADMIN' | 'SYSTEM' | string
+  note?: string | null
+}
+
+export interface ShipOrderPayload {
+  shipperName?: string
+  shipperPhone?: string
+  estimatedDate?: string
+  carrier?: string
+  trackingCode?: string
+  note?: string
+}
 
 // Attributes of a variant, for example { size: "M", color: "Black" }
 export type Attributes = Record<string, string>
@@ -32,6 +60,11 @@ export interface PagedResult<ItemType> {
 
 // Compact product info (used in lists)
 export interface ProductSummary {
+  externalReviews?: {title:string; url:string}[]
+  stock?: number
+  emptyVariant?: boolean
+  priceMin?: number | null
+  priceMax?: number | null
   id: string
   name: string
   brand?: string
@@ -57,6 +90,7 @@ export interface NewVariant {
 
 // Data sent when creating or updating a product. When updating, send only the fields to change.
 export interface ProductChanges {
+  externalReviews?: {title:string; url:string}[]
   name?: string
   brand?: string
   subtitle?: string
@@ -109,7 +143,13 @@ export interface OrderItem {
 export interface OrderSummary {
   id: string
   userId: string
+  trackingCode?: string | null
+  customerName?: string | null
+  customerPhone?: string | null
+  customerEmail?: string | null
+  itemCount?: number
   status: OrderStatus
+  paymentMethod?: PaymentMethod
   paymentStatus?: PaymentStatus
   totalAmount: Money
   createdAt: string
@@ -117,9 +157,56 @@ export interface OrderSummary {
 
 // Full order (used on the detail page)
 export interface OrderDetail extends OrderSummary {
+  hasDeliveryPhoto?: boolean
+  receipt?: { hasPhoto?: boolean; deliveryRating?: number }
   deliveryInfo?: { name: string; phone: string; address: string }
   items: OrderItem[]
   cancelReason?: string | null
+  shipment?: ShipmentInfo | null
+  statusHistory?: StatusHistoryEntry[]
+  couponCode?: string // only present when the order used a coupon
+  discountAmount?: Money
+}
+
+/* ---------- Coupons ---------- */
+
+// PERCENT: discountValue is a percentage (10 = 10% off). FIXED: discountValue is dollars (5 = $5 off).
+export type DiscountType = 'PERCENT' | 'FIXED'
+
+export interface Coupon {
+  id: string
+  code: string
+  description: string
+  discountType: DiscountType
+  discountValue: number
+  minimumOrderAmount: number
+  expiresAt: string | null // null means it never expires
+  usageLimit: number | null // null means unlimited
+  usedCount: number
+  isActive: boolean
+  createdAt: string
+}
+
+// Data sent when creating a coupon
+export interface NewCoupon {
+  maximumDiscount?: number
+  perCustomerLimit?: number
+  code: string
+  description?: string
+  discountType: DiscountType
+  discountValue: number
+  minimumOrderAmount?: number
+  expiresAt?: string | null // YYYY-MM-DD
+  usageLimit?: number | null
+}
+
+// Data sent when updating a coupon (the code, type and value cannot be changed)
+export interface CouponChanges {
+  description?: string
+  isActive?: boolean
+  minimumOrderAmount?: number
+  expiresAt?: string | null
+  usageLimit?: number | null
 }
 
 /* ---------- Login ---------- */
@@ -149,10 +236,12 @@ export interface HealthStatus {
     platform: string
     memoryMb: {
       heapUsed: number
+      heapLimit?: number
       heapTotal: number
       rss: number
     }
   }
+  buildVersion?: string
   version: string
 }
 

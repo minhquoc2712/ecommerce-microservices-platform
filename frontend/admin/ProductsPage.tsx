@@ -1,3 +1,6 @@
+import { mediaUrl } from '../src/lib/media'
+import { formatPrice } from '../src/lib/pricing'
+import { useTranslation } from '../src/lib/preferences';
 // Product management page. It has 3 parts:
 //   1. ProductForm   : form to add / edit a product (including multi-image URLs + initial SKU variant on create)
 //   2. VariantsPanel : table of a product's variants (price, stock...)
@@ -5,7 +8,8 @@
 
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { api, getErrorMessage } from './api'
+import { preparePhoto } from '../src/lib/photo'
+import { api, getErrorMessage, sendRequest } from './api'
 import { useFetch } from './useFetch'
 import type { Attributes, Money, ProductChanges, ProductSummary, ShowMessage, Variant } from './types'
 
@@ -22,7 +26,7 @@ const OFFICIAL_CATEGORIES = [
 /* ---------- Small helpers for display ---------- */
 
 function formatMoney(money: Money): string {
-  return '$' + money.amount.toFixed(2)
+  return formatPrice(money.amount)
 }
 
 // { size: "M", color: "Black" } -> "size=M, color=Black"
@@ -69,6 +73,7 @@ interface ProductFormProps {
 }
 
 function ProductForm(props: ProductFormProps) {
+  const t = useTranslation();
   const editing = props.productToEdit
 
   const [name, setName] = useState(editing ? editing.name : '')
@@ -79,6 +84,20 @@ function ProductForm(props: ProductFormProps) {
   const [imagesText, setImagesText] = useState(
     editing && editing.images.length > 0 ? editing.images.join('\n') : '',
   )
+  const [articles, setArticles] = useState(editing?.externalReviews || [])
+  const [uploading, setUploading] = useState(false)
+  const [uploadError, setUploadError] = useState('')
+  async function uploadFile(file?: File) {
+    if (!file) return
+    setUploading(true)
+    setUploadError('')
+    try {
+      const photo = await preparePhoto(file)
+      const saved = await sendRequest<{ url: string }>('POST', '/admin/product-photos', { photo })
+      setImagesText(value => [value.trim(), saved.url].filter(Boolean).join('\n'))
+    } catch (error) { setUploadError(getErrorMessage(error)) }
+    finally { setUploading(false) }
+  }
   const [featured, setFeatured] = useState(Boolean(editing?.featured))
 
   // Initial variant fields when creating a brand-new product so it is immediately purchasable on the storefront
@@ -90,6 +109,7 @@ function ProductForm(props: ProductFormProps) {
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
 
+    if (uploading) return
     const changes: ProductChanges = {
       name: name.trim(),
       brand: brand.trim(),
@@ -97,6 +117,7 @@ function ProductForm(props: ProductFormProps) {
       category: category.trim(),
       featured,
       images: parseImageLinks(imagesText),
+      externalReviews: articles,
     }
 
     if (description !== '') {
@@ -128,27 +149,27 @@ function ProductForm(props: ProductFormProps) {
 
       <div className="adm-row wrap">
         <label style={{ flex: '2 1 240px' }}>
-          Product Name *
+          {t("Product Name *")}
           <input
             required
             maxLength={200}
-            placeholder="e.g. Wooting 80HE Rapid Trigger"
+            placeholder={t("e.g. Wooting 80HE Rapid Trigger")}
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
         </label>
 
         <label style={{ flex: '1 1 160px' }}>
-          Brand
+          {t("Brand")}
           <input
-            placeholder="e.g. Wooting, ATK, Pulsar"
+            placeholder={t("e.g. Wooting, ATK, Pulsar")}
             value={brand}
             onChange={(event) => setBrand(event.target.value)}
           />
         </label>
 
         <label style={{ flex: '1 1 180px' }}>
-          Category *
+          {t("Category *")}
           <input
             required
             list="adm-official-categories"
@@ -164,16 +185,16 @@ function ProductForm(props: ProductFormProps) {
       </div>
 
       <label>
-        Short Spec Subtitle (shown on catalog card)
+        {t("Short Spec Subtitle (shown on catalog card)")}
         <input
-          placeholder="e.g. Wireless Symmetrical Esports Mouse · 8K Dongle · 47g"
+          placeholder={t("e.g. Wireless Symmetrical Esports Mouse · 8K Dongle · 47g")}
           value={subtitle}
           onChange={(event) => setSubtitle(event.target.value)}
         />
       </label>
 
       <label>
-        Description
+        {t("Description")}
         <textarea
           rows={3}
           value={description}
@@ -183,15 +204,29 @@ function ProductForm(props: ProductFormProps) {
       </label>
 
       <label>
-        Gallery Image URLs (one https:// link per line)
+        {t("Upload product photo")}
+        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={e => void uploadFile(e.target.files?.[0])} />
+      </label>
+      {uploading && <p role="status">{t('Saving…')}</p>}
+      {uploadError && <p role="alert">{t(uploadError)}</p>}
+      <label>
+        {t("Gallery image paths")}
         <textarea
           rows={3}
-          placeholder={'https://cdn.shopify.com/...\nhttps://cdn.shopify.com/...'}
+          placeholder='/cdn/products/…'
           value={imagesText}
           onChange={(event) => setImagesText(event.target.value)}
         />
       </label>
 
+      <fieldset><legend>{t('Independent reviews')}</legend>
+        {articles.map((article, i) => <div className="adm-row wrap" key={i}>
+          <input aria-label={t('Article title')} placeholder={t('Article title')} required maxLength={160} value={article.title} onChange={e => setArticles(articles.map((a,j) => j===i ? {...a,title:e.target.value} : a))} />
+          <input aria-label="URL" type="url" placeholder="https://" required pattern="https://.+" value={article.url} onChange={e => setArticles(articles.map((a,j) => j===i ? {...a,url:e.target.value} : a))} />
+          <button type="button" className="adm-btn sm" onClick={() => setArticles(articles.filter((_,j) => j!==i))}>{t('Remove')}</button>
+        </div>)}
+        <button disabled={articles.length >= 8} className="adm-btn sm" type="button" onClick={() => setArticles([...articles,{title:'',url:''}])}>{t('Add article')}</button>
+      </fieldset>
       <label style={{ flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
         <input
           type="checkbox"
@@ -199,17 +234,17 @@ function ProductForm(props: ProductFormProps) {
           onChange={(event) => setFeatured(event.target.checked)}
           style={{ width: 'auto' }}
         />
-        Feature in &ldquo;Best-Selling Gear&rdquo; on Storefront Home
+        {t("Mark as featured in the catalog")}
       </label>
 
       {!editing && (
         <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '12px', marginTop: '4px' }}>
           <strong style={{ fontSize: '13px', display: 'block', marginBottom: '8px' }}>
-            Initial SKU Variant (optional — makes product immediately purchasable)
+            {t("Initial SKU Variant (optional — makes product immediately purchasable)")}
           </strong>
           <div className="adm-row wrap">
             <input
-              placeholder="SKU (e.g. GM-NEW-01)"
+              placeholder={t("SKU (e.g. GM-NEW-01)")}
               value={initSku}
               onChange={(event) => setInitSku(event.target.value)}
             />
@@ -222,7 +257,7 @@ function ProductForm(props: ProductFormProps) {
               type="number"
               min="0.01"
               step="0.01"
-              placeholder="Price USD"
+              placeholder={t("Price USD")}
               value={initPrice}
               onChange={(event) => setInitPrice(event.target.value)}
             />
@@ -230,7 +265,7 @@ function ProductForm(props: ProductFormProps) {
               type="number"
               min="0"
               step="1"
-              placeholder="Stock"
+              placeholder={t("Stock")}
               value={initStock}
               onChange={(event) => setInitStock(event.target.value)}
             />
@@ -240,10 +275,10 @@ function ProductForm(props: ProductFormProps) {
 
       <div className="adm-row">
         <button className="adm-btn primary" type="submit">
-          Save Product
+          {t("Save Product")}
         </button>
         <button className="adm-btn" type="button" onClick={props.onCancel}>
-          Cancel
+          {t("Cancel")}
         </button>
       </div>
     </form>
@@ -258,6 +293,7 @@ interface VariantsPanelProps {
 }
 
 function VariantsPanel(props: VariantsPanelProps) {
+  const t = useTranslation();
   const productId = props.product.id
   const { data: variants, error, loading, reload } = useFetch(
     () => api.listVariants(productId),
@@ -394,20 +430,20 @@ function VariantsPanel(props: VariantsPanelProps) {
 
   return (
     <div className="adm-card">
-      <h3>Variants of &ldquo;{props.product.name}&rdquo;</h3>
+      <h3>{t("Variants of “")}{props.product.name}{t("”")}</h3>
 
-      {loading && <p className="adm-muted">Loading...</p>}
-      {error && <p className="adm-err">{error.message}</p>}
+      {loading && <p className="adm-muted">{t("Loading...")}</p>}
+      {error && <p className="adm-err">{t(error.message)}</p>}
 
       {variants && (
         <table className="adm-table">
           <thead>
             <tr>
               <th>SKU</th>
-              <th>Attributes</th>
-              <th>Price</th>
-              <th>Stock</th>
-              <th>Status</th>
+              <th>{t("Attributes")}</th>
+              <th>{t("Price")}</th>
+              <th>{t("Stock")}</th>
+              <th>{t("Status")}</th>
               <th></th>
             </tr>
           </thead>
@@ -418,22 +454,22 @@ function VariantsPanel(props: VariantsPanelProps) {
                 <td>{attributesToText(variant.attributes)}</td>
                 <td>{formatMoney(variant.price)}</td>
                 <td className={variant.stock === 0 ? 'adm-err' : ''}>{variant.stock}</td>
-                <td>{variant.isArchived ? 'Archived' : 'On sale'}</td>
+                <td>{variant.isArchived ? t('Archived') : t('On sale')}</td>
                 <td className="adm-actions">
                   <button className="adm-btn sm" onClick={() => handleOpenSetStock(variant)}>
-                    Set stock
+                    {t("Set stock")}
                   </button>
                   <button className="adm-btn sm" onClick={() => handleOpenAdjustStock(variant)}>
-                    +/- Stock
+                    {t("+/- Stock")}
                   </button>
                   <button className="adm-btn sm" onClick={() => handleToggleArchive(variant)}>
-                    {variant.isArchived ? 'Unarchive' : 'Archive'}
+                    {variant.isArchived ? t('Unarchive') : t('Archive')}
                   </button>
                   <button
                     className="adm-btn sm danger"
                     onClick={() => setDeleteVariantTarget(variant)}
                   >
-                    Delete
+                    {t("Delete")}
                   </button>
                 </td>
               </tr>
@@ -441,7 +477,7 @@ function VariantsPanel(props: VariantsPanelProps) {
             {variants.length === 0 && (
               <tr>
                 <td colSpan={6} className="adm-muted">
-                  No variants yet.
+                  {t("No variants yet.")}
                 </td>
               </tr>
             )}
@@ -467,7 +503,7 @@ function VariantsPanel(props: VariantsPanelProps) {
           type="number"
           min="0.01"
           step="0.01"
-          placeholder="Price (USD)"
+          placeholder={t("Price (USD)")}
           value={newPrice}
           onChange={(event) => setNewPrice(event.target.value)}
         />
@@ -476,12 +512,12 @@ function VariantsPanel(props: VariantsPanelProps) {
           type="number"
           min="0"
           step="1"
-          placeholder="Stock"
+          placeholder={t("Stock")}
           value={newStock}
           onChange={(event) => setNewStock(event.target.value)}
         />
         <button className="adm-btn primary" type="submit">
-          + Add variant
+          {t("+ Add variant")}
         </button>
       </form>
 
@@ -497,7 +533,7 @@ function VariantsPanel(props: VariantsPanelProps) {
             onSubmit={handleConfirmSetStock}
           >
             <div className="adm-modal-header">
-              <h3>Set Exact Stock — {setStockVariant.sku}</h3>
+              <h3>{t("Set Exact Stock —")} {setStockVariant.sku}</h3>
               <button
                 type="button"
                 className="adm-modal-close"
@@ -509,11 +545,10 @@ function VariantsPanel(props: VariantsPanelProps) {
             </div>
             <div className="adm-modal-body">
               <p style={{ margin: 0 }}>
-                Current catalog inventory: <strong>{setStockVariant.stock}</strong> unit(s). Enter
-                the exact physical count to set atomically.
+                {t("Current catalog inventory:")} <strong>{setStockVariant.stock}</strong> {t("unit(s). Enter the exact physical count to set atomically.")}
               </p>
               <label className="adm-form">
-                <span>New Stock Count (integer &ge; 0)</span>
+                <span>{t("New Stock Count (integer ≥ 0)")}</span>
                 <input
                   type="number"
                   min="0"
@@ -533,10 +568,10 @@ function VariantsPanel(props: VariantsPanelProps) {
                 disabled={modalBusy}
                 onClick={() => setSetStockVariant(null)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button type="submit" className="adm-btn primary" disabled={modalBusy}>
-                {modalBusy ? 'Saving...' : 'Update Stock'}
+                {modalBusy ? t('Saving...') : t('Update Stock')}
               </button>
             </div>
           </form>
@@ -555,7 +590,7 @@ function VariantsPanel(props: VariantsPanelProps) {
             onSubmit={handleConfirmAdjustStock}
           >
             <div className="adm-modal-header">
-              <h3>Adjust Stock (+/-) — {adjustVariant.sku}</h3>
+              <h3>{t("Adjust Stock (+/-) —")} {adjustVariant.sku}</h3>
               <button
                 type="button"
                 className="adm-modal-close"
@@ -567,7 +602,7 @@ function VariantsPanel(props: VariantsPanelProps) {
             </div>
             <div className="adm-modal-body">
               <p style={{ margin: 0 }}>
-                Applies an atomic delta (<code>$inc</code>) guarded against negative inventory.
+                {t("Applies an atomic delta (")}<code>$inc</code>{t(") guarded against negative inventory.")}
               </p>
               <div className="adm-chip-row">
                 {[-10, -5, -1, 1, 5, 10, 20].map((preset) => (
@@ -585,7 +620,7 @@ function VariantsPanel(props: VariantsPanelProps) {
                 ))}
               </div>
               <label className="adm-form">
-                <span>Delta Quantity (positive to restock, negative to deduct)</span>
+                <span>{t("Delta Quantity (positive to restock, negative to deduct)")}</span>
                 <input
                   type="number"
                   step="1"
@@ -597,7 +632,7 @@ function VariantsPanel(props: VariantsPanelProps) {
                 />
               </label>
               <p style={{ margin: 0, fontSize: '13px' }}>
-                Current: <strong>{adjustVariant.stock}</strong> &rarr; Resulting:{' '}
+                {t("Current:")} <strong>{adjustVariant.stock}</strong> {t("→ Resulting:")}{' '}
                 <strong
                   className={
                     adjustPreview !== null && adjustPreview < 0 ? 'adm-err' : undefined
@@ -614,14 +649,14 @@ function VariantsPanel(props: VariantsPanelProps) {
                 disabled={modalBusy}
                 onClick={() => setAdjustVariant(null)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="submit"
                 className="adm-btn primary"
                 disabled={modalBusy || (adjustPreview !== null && adjustPreview < 0)}
               >
-                {modalBusy ? 'Applying...' : 'Apply Adjustment'}
+                {modalBusy ? t('Applying...') : t('Apply Adjustment')}
               </button>
             </div>
           </form>
@@ -636,7 +671,7 @@ function VariantsPanel(props: VariantsPanelProps) {
         >
           <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
             <div className="adm-modal-header">
-              <h3>Delete Variant {deleteVariantTarget.sku}?</h3>
+              <h3>{t("Delete Variant")} {deleteVariantTarget.sku}?</h3>
               <button
                 type="button"
                 className="adm-modal-close"
@@ -648,10 +683,7 @@ function VariantsPanel(props: VariantsPanelProps) {
             </div>
             <div className="adm-modal-body">
               <p style={{ margin: 0 }}>
-                <strong>Referential Integrity Guard:</strong> If this SKU has never been ordered, it
-                will be permanently deleted (<code>HTTP 204</code>). If referenced by historical
-                orders, it will be safely soft-archived (<code>HTTP 200</code>) to preserve audit
-                history.
+                <strong>{t("Referential Integrity Guard:")}</strong> {t("If this SKU has never been ordered, it will be permanently deleted (")}<code>HTTP 204</code>{t("). If referenced by historical orders, it will be safely soft-archived (")}<code>HTTP 200</code>{t(") to preserve audit history.")}
               </p>
             </div>
             <div className="adm-modal-footer">
@@ -661,7 +693,7 @@ function VariantsPanel(props: VariantsPanelProps) {
                 disabled={modalBusy}
                 onClick={() => setDeleteVariantTarget(null)}
               >
-                Keep Variant
+                {t("Keep Variant")}
               </button>
               <button
                 type="button"
@@ -669,7 +701,7 @@ function VariantsPanel(props: VariantsPanelProps) {
                 disabled={modalBusy}
                 onClick={handleConfirmDeleteVariant}
               >
-                {modalBusy ? 'Processing...' : 'Confirm Delete'}
+                {modalBusy ? t('Processing...') : t('Confirm Delete')}
               </button>
             </div>
           </div>
@@ -686,6 +718,7 @@ interface ProductsPageProps {
 }
 
 export default function ProductsPage(props: ProductsPageProps) {
+  const t = useTranslation();
   const ITEMS_PER_PAGE = 10
 
   const [searchText, setSearchText] = useState('')
@@ -793,35 +826,35 @@ export default function ProductsPage(props: ProductsPageProps) {
     <>
       <div className="adm-row wrap">
         <input
-          placeholder="Search by product name, brand, or category..."
+          placeholder={t("Search by product name, brand, or category...")}
           value={searchText}
           onChange={(event) => handleSearchChange(event.target.value)}
         />
         <select value={archivedFilter} onChange={(event) => handleFilterChange(event.target.value)}>
-          <option value="">All</option>
-          <option value="false">On sale</option>
-          <option value="true">Archived</option>
+          <option value="">{t("All")}</option>
+          <option value="false">{t("On sale")}</option>
+          <option value="true">{t("Archived")}</option>
         </select>
         <button className="adm-btn primary" onClick={() => setFormMode('new')}>
-          + Add product
+          {t("+ Add product")}
         </button>
       </div>
 
       {productForm}
 
       <div className="adm-card">
-        {loading && <p className="adm-muted">Loading...</p>}
-        {error && <p className="adm-err">{error.message}</p>}
+        {loading && <p className="adm-muted">{t("Loading...")}</p>}
+        {error && <p className="adm-err">{t(error.message)}</p>}
 
         {data && (
           <>
             <table className="adm-table">
               <thead>
                 <tr>
-                  <th>Product</th>
-                  <th>Brand</th>
-                  <th>Category</th>
-                  <th>Status</th>
+                  <th>{t("Product")}</th>
+                  <th>{t("Brand")}</th>
+                  <th>{t("Category")}</th><th>{t("Price range")}</th><th>{t("Stock")}</th>
+                  <th>{t("Status")}</th>
                   <th></th>
                 </tr>
               </thead>
@@ -832,7 +865,7 @@ export default function ProductsPage(props: ProductsPageProps) {
                       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         {product.images?.[0] && (
                           <img
-                            src={product.images[0]}
+                            src={mediaUrl(product.images[0])}
                             alt=""
                             style={{
                               width: '38px',
@@ -849,27 +882,29 @@ export default function ProductsPage(props: ProductsPageProps) {
                       </div>
                     </td>
                     <td>{product.brand || '—'}</td>
-                    <td>{product.category}</td>
+                    <td>{t(product.category)}</td>
+                    <td>{product.priceMin != null ? formatPrice(product.priceMin) : '—'}{product.priceMax != null && product.priceMax !== product.priceMin ? ' – ' + formatPrice(product.priceMax) : ''}</td>
+                    <td><span className={(product.stock ?? 0) < 5 || product.emptyVariant ? 'adm-badge red' : ''}>{product.stock ?? '—'}</span></td>
                     <td>
                       <span className={product.isArchived ? 'adm-badge gray' : 'adm-badge green'}>
-                        {product.isArchived ? 'Archived' : 'On sale'}
+                        {product.isArchived ? t('Archived') : t('On sale')}
                       </span>
                     </td>
                     <td className="adm-actions">
                       <button className="adm-btn sm" onClick={() => handleToggleVariants(product)}>
-                        Variants
+                        {t("Variants")}
                       </button>
                       <button className="adm-btn sm" onClick={() => setFormMode(product)}>
-                        Edit
+                        {t("Edit")}
                       </button>
                       <button className="adm-btn sm" onClick={() => handleToggleArchive(product)}>
-                        {product.isArchived ? 'Unarchive' : 'Archive'}
+                        {product.isArchived ? t('Unarchive') : t('Archive')}
                       </button>
                       <button
                         className="adm-btn sm danger"
                         onClick={() => setDeleteProductTarget(product)}
                       >
-                        Delete
+                        {t("Delete")}
                       </button>
                     </td>
                   </tr>
@@ -877,7 +912,7 @@ export default function ProductsPage(props: ProductsPageProps) {
                 {data.items.length === 0 && (
                   <tr>
                     <td colSpan={5} className="adm-muted">
-                      No products found.
+                      {t("No products found.")}
                     </td>
                   </tr>
                 )}
@@ -890,17 +925,17 @@ export default function ProductsPage(props: ProductsPageProps) {
                 disabled={currentPage <= 1}
                 onClick={() => setCurrentPage(currentPage - 1)}
               >
-                Previous
+                {t("Previous")}
               </button>
               <span className="adm-muted">
-                Page {currentPage}/{totalPages} ({data.total} products)
+                {t("Page")} {currentPage}/{totalPages} ({data.total} {t("products)")}
               </span>
               <button
                 className="adm-btn sm"
                 disabled={currentPage >= totalPages}
                 onClick={() => setCurrentPage(currentPage + 1)}
               >
-                Next
+                {t("Next")}
               </button>
             </div>
           </>
@@ -923,7 +958,7 @@ export default function ProductsPage(props: ProductsPageProps) {
         >
           <div className="adm-modal" onClick={(e) => e.stopPropagation()}>
             <div className="adm-modal-header">
-              <h3>Delete &ldquo;{deleteProductTarget.name}&rdquo;?</h3>
+              <h3>{t("Delete “")}{deleteProductTarget.name}{t("”?")}</h3>
               <button
                 type="button"
                 className="adm-modal-close"
@@ -935,10 +970,7 @@ export default function ProductsPage(props: ProductsPageProps) {
             </div>
             <div className="adm-modal-body">
               <p style={{ margin: 0 }}>
-                <strong>Referential Integrity Rule (C11):</strong> Unreferenced products and their
-                variants are physically deleted (<code>HTTP 204</code>). Products referenced in any
-                historical customer order are automatically soft-archived (<code>HTTP 200</code>)
-                instead so order snapshots remain intact.
+                <strong>{t("Referential Integrity Rule (C11):")}</strong> {t("Unreferenced products and their variants are physically deleted (")}<code>HTTP 204</code>{t("). Products referenced in any historical customer order are automatically soft-archived (")}<code>HTTP 200</code>{t(") instead so order snapshots remain intact.")}
               </p>
             </div>
             <div className="adm-modal-footer">
@@ -948,7 +980,7 @@ export default function ProductsPage(props: ProductsPageProps) {
                 disabled={deletingProduct}
                 onClick={() => setDeleteProductTarget(null)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button
                 type="button"
@@ -956,7 +988,7 @@ export default function ProductsPage(props: ProductsPageProps) {
                 disabled={deletingProduct}
                 onClick={handleConfirmDeleteProduct}
               >
-                {deletingProduct ? 'Processing...' : 'Confirm Delete'}
+                {deletingProduct ? t('Processing...') : t('Confirm Delete')}
               </button>
             </div>
           </div>

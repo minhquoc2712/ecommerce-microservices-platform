@@ -34,8 +34,8 @@ To guarantee domain consistency and data integrity under concurrent operation, t
     \item \textbf{Cart Quantity Bounds:} A cart item's requested quantity shall satisfy $1 \le \texttt{CartItem.quantity} \le \texttt{Variant.stock}$.
     \item \textbf{Dynamic Cart Pricing:} The cart document shall not persist fixed prices; monetary subtotals are recalculated dynamically upon retrieval from live \texttt{Variant.price} values.
     \item \textbf{Immutable Order Snapshotting:} When an order is placed, each item's title, SKU, attribute configuration, thumbnail URL, and price at purchase are copied into an embedded \texttt{OrderItem} subdocument. Subsequent catalog price or name adjustments do not mutate historical orders.
-    \item \textbf{Payment Before Order Commitment:} An order record is committed to the database \textbf{only} upon verified payment clearance (\texttt{PaymentStatus == SUCCESS}). Failed payment attempts (HTTP 402) roll back reserved inventory and do not leave an active order document.
-    \item \textbf{Order Status Lifecycle Immutability:} Order state transitions shall adhere to the directed sequence $\texttt{PENDING} \rightarrow \texttt{SHIPPED} \rightarrow \texttt{DELIVERED}$. Reverting a status backward or transitioning out of terminal states (\texttt{DELIVERED}, \texttt{CANCELLED}) is rejected with HTTP 409 Conflict.
+    \item \textbf{Payment Before Order Commitment (with COD Exception):} Online orders (\texttt{MOCK\_GATEWAY}) are committed \textbf{only} upon verified payment clearance (\texttt{PaymentStatus == SUCCESS}); failed attempts (HTTP 402) roll back reserved inventory and coupon usage. Cash on Delivery (\texttt{COD}) orders start in \texttt{PENDING} with payment status \texttt{PENDING} (settled upon delivery confirmation).
+    \item \textbf{Order Status Lifecycle Immutability:} Order state transitions adhere strictly to the directed 5-step sequence $\texttt{PENDING} \rightarrow \texttt{CONFIRMED} \rightarrow \texttt{SHIPPED} \rightarrow \texttt{DELIVERED} \rightarrow \texttt{COMPLETED}$, plus guarded exception branches (\texttt{CANCELLED} from \texttt{PENDING}, and $\texttt{RETURN\_REQUESTED} \rightarrow \texttt{RETURNED}$). Reverting backward or exiting terminal states (\texttt{COMPLETED}, \texttt{CANCELLED}, \texttt{RETURNED}) is rejected with HTTP 409 Conflict.
     \item \textbf{Guarded Cancellation \& Single-Shot Restock:} Order cancellation is permitted exclusively while \texttt{Order.status == 'PENDING'}. Successful cancellation transitions status to \texttt{CANCELLED} via an atomic state guard and executes a single-shot increment on variant stocks (\texttt{\$inc: \{ stock: item.quantity \}}).
     \item \textbf{Referential Deletion Protection:} An administrator may physically delete an unreferenced product document (HTTP 204). If any variant of the product is referenced in historical orders, physical deletion is blocked, and the product is soft-archived (\texttt{isArchived = true}, HTTP 200).
     \item \textbf{Financial Decimal Precision:} All price and monetary values shall be stored as BSON \texttt{Decimal128} to ensure zero floating-point rounding divergence.
@@ -51,7 +51,7 @@ Figure~\ref{fig:mongodb_schema} illustrates the physical schema implementation a
     \label{fig:mongodb_schema}
 \end{figure}
 
-Table~\ref{tab:collections} details the physical collection specifications and their database index definitions.
+Table~\ref{tab:collections} details the six core transactional collections from Sprint~1 alongside three Sprint~2 extension collections (\texttt{coupons}, \texttt{reviews}, and \texttt{support\_tickets}) totaling nine active MongoDB collections.
 
 \begin{table}[H]
 \centering
@@ -61,7 +61,7 @@ Table~\ref{tab:collections} details the physical collection specifications and t
 \renewcommand{\arraystretch}{1.2}
 \begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{3.3cm}|X|}
 \hline
-\textbf{Collection} & \textbf{Primary Key} & \textbf{Logical References} & \textbf{Index Configurations} \\
+\textbf{Collection} & \textbf{Primary Key} & \textbf{Logical References} & \textbf{Indexes} \\
 \hline
 \texttt{users} & \texttt{\_id} (ObjectId) & None & \texttt{\{ email: 1 \}} (Unique) \\
 \hline
@@ -73,7 +73,13 @@ Table~\ref{tab:collections} details the physical collection specifications and t
 \hline
 \texttt{orders} & \texttt{\_id} (ObjectId) & \texttt{userId} $\rightarrow$ \texttt{users}, \texttt{items.variantId} $\rightarrow$ \texttt{variants} & \texttt{\{ userId: 1, createdAt: -1 \}}, \texttt{\{ status: 1 \}} \\
 \hline
-\texttt{payment\_tx} & \texttt{\_id} (ObjectId) & \texttt{orderId} $\rightarrow$ \texttt{orders} (nullable) & \texttt{\{ idempotencyKey: 1 \}} (Unique), \texttt{\{ orderId: 1 \}} \\
+\texttt{payment\_transactions} & \texttt{\_id} (ObjectId) & \texttt{orderId} $\rightarrow$ \texttt{orders} (nullable) & \texttt{\{ idempotencyKey: 1 \}} (Unique), \texttt{\{ orderId: 1 \}} \\
+\hline
+\texttt{coupons} \textit{(Sprint 2)} & \texttt{\_id} (ObjectId) & Referenced by \texttt{orders} & \texttt{\{ code: 1 \}} (Unique), \texttt{\{ active: 1 \}} \\
+\hline
+\texttt{reviews} \textit{(Sprint 2)} & \texttt{\_id} (ObjectId) & \texttt{orderId}, \texttt{productId} & \texttt{\{ orderId: 1, productId: 1 \}} (Unique) \\
+\hline
+\texttt{support\_tickets} \textit{(Sprint 2)} & \texttt{\_id} (ObjectId) & \texttt{userId} $\rightarrow$ \texttt{users} & \texttt{\{ userId: 1, createdAt: -1 \}} \\
 \hline
 \end{tabularx}
 \end{table}
@@ -113,7 +119,7 @@ Table~\ref{tab:arch_comparison} contrasts the chosen Layered Modular Monolith ag
 \caption{Architectural Alternatives Comparison and Selection Trade-Offs}
 \label{tab:arch_comparison}
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{3.4cm}|X|}
+\begin{tabularx}{\textwidth}{|p{3.0cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Pattern} & \textbf{Advantages} & \textbf{Disadvantages} & \textbf{Evaluation for \textit{ecomut}} \\
 \hline
@@ -169,7 +175,7 @@ Protected endpoints require an HTTP \texttt{Authorization} request header format
 The JWT payload encapsulates the authenticated user identifier (\texttt{sub}), user email, and assigned security role (\texttt{CUSTOMER} or \texttt{SELLER\_ADMIN}). Middleware guards inspect token validity, returning HTTP 401 Unauthorized for missing/expired tokens and HTTP 403 Forbidden when a customer attempts administrative operations.
 
 \subsection{Comprehensive REST API Endpoints Catalog}
-Table~\ref{tab:api_endpoints} catalogs all system REST API endpoints across authentication, storefront discovery, cart management, checkout, customer orders, administrative fulfillment, and observability.
+Table~\ref{tab:api_endpoints} catalogs the representative core REST API endpoints across all eight functional modules; the complete inventory of all 46 REST endpoint paths (including full Coupon CRUD, Review moderation, Support inbox, \texttt{/cdn/} photo upload, and delivery receipt/return actions) is formally defined in \path{docs/api/openapi-final.yaml}.
 
 {\footnotesize
 \renewcommand{\arraystretch}{1.22}
@@ -227,9 +233,9 @@ Table~\ref{tab:api_endpoints} catalogs all system REST API endpoints across auth
 
 \multicolumn{5}{|l|}{\textbf{Module 4: Checkout and Payment Simulation}} \\
 \hline
-\texttt{POST} & \texttt{/api/v1/checkout} & UC5 & Customer & \texttt{orders}, \texttt{variants}, \texttt{carts}, \texttt{payment\_tx}: Atomic stock reserve, charge, and order commit. \\
+\texttt{POST} & \texttt{/api/v1/checkout} & UC5 & Customer & \texttt{orders}, \texttt{variants}, \texttt{carts}, \texttt{payment\_transactions}: Atomic stock reserve, coupon check, charge, and order commit. \\
 \hline
-\texttt{POST} & \texttt{/api/v1/payments/}\newline\texttt{charge} & UC10 & Protected & \texttt{payment\_tx}: Idempotent simulated payment gateway charge endpoint. \\
+\texttt{POST} & \texttt{/api/v1/payment/}\newline\texttt{confirm} & UC10 & Protected & \texttt{payment\_transactions}: Idempotent simulated payment gateway confirmation endpoint. \\
 \hline
 
 \multicolumn{5}{|l|}{\textbf{Module 5: Customer Order Management}} \\
@@ -245,19 +251,19 @@ Table~\ref{tab:api_endpoints} catalogs all system REST API endpoints across auth
 \hline
 \texttt{GET}  & \texttt{/api/v1/admin/products} & UC8 & Admin & \texttt{products}, \texttt{variants}: List all products including archived and SKU counts. \\
 \hline
-\texttt{POST} & \texttt{/api/v1/admin/products} & UC8 & Admin & \texttt{products}, \texttt{variants}: Create new product with optional initial SKU variants. \\
+\texttt{POST} & \texttt{/api/v1/products} & UC8 & Admin & \texttt{products}, \texttt{variants}: Create new product with optional initial SKU variants. \\
 \hline
-\texttt{PATCH}& \texttt{/api/v1/admin/products/}\newline\texttt{\{productId\}} & UC8 & Admin & \texttt{products}: Update product metadata, brand, category, and image gallery. \\
+\texttt{PATCH}& \texttt{/api/v1/products/}\newline\texttt{\{productId\}} & UC8 & Admin & \texttt{products}: Update product metadata, brand, category, and image gallery. \\
 \hline
-\texttt{DELETE}& \texttt{/api/v1/admin/products/}\newline\texttt{\{productId\}} & UC8 & Admin & \texttt{products}: Physical delete (204) if unreferenced; soft-archive (200) if ordered. \\
+\texttt{DELETE}& \texttt{/api/v1/products/}\newline\texttt{\{productId\}} & UC8 & Admin & \texttt{products}: Physical delete (204) if unreferenced; soft-archive (200) if ordered. \\
 \hline
-\texttt{POST} & \texttt{/api/v1/admin/products/}\newline\texttt{\{id\}/variants} & UC8 & Admin & \texttt{variants}: Create new SKU variant with \texttt{Decimal128} price and initial stock. \\
+\texttt{POST} & \texttt{/api/v1/products/}\newline\texttt{\{id\}/variants} & UC8 & Admin & \texttt{variants}: Create new SKU variant with \texttt{Decimal128} price and initial stock. \\
 \hline
-\texttt{PATCH}& \texttt{/api/v1/admin/products/}\newline\texttt{\{id\}/variants/\{vId\}} & UC8 & Admin & \texttt{variants}: Update variant SKU, attributes, price, or archival status. \\
+\texttt{PATCH}& \texttt{/api/v1/products/}\newline\texttt{\{id\}/variants/\{vId\}} & UC8 & Admin & \texttt{variants}: Update variant SKU, attributes, price, or archival status. \\
 \hline
-\texttt{DELETE}& \texttt{/api/v1/admin/products/}\newline\texttt{\{id\}/variants/\{vId\}} & UC8 & Admin & \texttt{variants}: Physical delete (204) if unreferenced; soft-archive (200) if ordered. \\
+\texttt{DELETE}& \texttt{/api/v1/products/}\newline\texttt{\{id\}/variants/\{vId\}} & UC8 & Admin & \texttt{variants}: Physical delete (204) if unreferenced; soft-archive (200) if ordered. \\
 \hline
-\texttt{PATCH}& \texttt{/api/v1/admin/products/}\newline\texttt{\{id\}/variants/\{vId\}/stock} & UC8 & Admin & \texttt{variants}: Set or adjust physical stock atomically via \texttt{stock} or \texttt{delta} ($\ge 0$). \\
+\texttt{PATCH}& \texttt{/api/v1/products/}\newline\texttt{\{id\}/variants/\{vId\}/stock} & UC8 & Admin & \texttt{variants}: Set or adjust physical stock atomically via \texttt{stock} or \texttt{adjustment} ($\ge 0$). \\
 \hline
 
 \multicolumn{5}{|l|}{\textbf{Module 7: Seller / Admin Order Fulfillment}} \\
@@ -266,63 +272,33 @@ Table~\ref{tab:api_endpoints} catalogs all system REST API endpoints across auth
 \hline
 \texttt{GET}  & \texttt{/api/v1/admin/orders/}\newline\texttt{\{orderId\}} & UC9 & Admin & \texttt{orders}: Inspect detailed order snapshot and payment transaction record. \\
 \hline
-\texttt{PATCH}& \texttt{/api/v1/admin/orders/}\newline\texttt{\{orderId\}/status} & UC9 & Admin & \texttt{orders}: Advance status forward (\texttt{PENDING} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}). \\
+\texttt{PATCH}& \texttt{/api/v1/admin/orders/}\newline\texttt{\{orderId\}/status} & UC9 & Admin & \texttt{orders}: Advance status forward (\texttt{PENDING} $\rightarrow$ \texttt{CONFIRMED} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED}, or confirm \texttt{RETURNED}). \\
 \hline
 \texttt{POST} & \texttt{/api/v1/admin/orders/}\newline\texttt{\{orderId\}/cancel} & UC9,\newline UC11 & Admin & \texttt{orders}, \texttt{variants}: Administrative cancel if \texttt{PENDING} + single-shot restock. \\
 \hline
 
-\multicolumn{5}{|l|}{\textbf{Module 8: System Observability}} \\
+\multicolumn{5}{|l|}{\textbf{Module 8: Coupons, Reviews, Support \& System Observability}} \\
 \hline
-\texttt{GET}  & \texttt{/} & -- & Public & API gateway liveness probe returning active service status. \\
+\texttt{POST} & \texttt{/api/v1/coupons/validate} & UC5 & Customer & \texttt{coupons}: Validate promo code eligibility and calculate discount preview. \\
+\hline
+\texttt{POST} & \texttt{/api/v1/orders/\{id\}/reviews} & UC7 & Customer & \texttt{reviews}, \texttt{products}: Submit verified product rating/photos and refresh rating average. \\
+\hline
+\texttt{GET}  & \texttt{/health} \newline \texttt{/api/v1/health} & -- & Public & Operational health probe returning DB status, uptime, version, and heap/RSS memory. \\
 \hline
 \end{xltabular}
 }
 
-\subsection{Representative JSON Payloads}
+\subsection{Representative API Request and Response Structure}
 
-\subsubsection{Checkout Request and Response}
-The checkout endpoint is the core transactional interaction in the system, supporting an \texttt{Idempotency-Key} header:
-\begin{lstlisting}[language=json, caption={Checkout Request Payload (\texttt{POST /api/v1/checkout})}]
-{
-  "shippingAddress": {
-    "recipientName": "Alex Nguyen",
-    "phone": "+84 912 345 678",
-    "street": "268 Ly Thuong Kiet Street, Ward 14",
-    "city": "Ho Chi Minh City",
-    "country": "VN"
-  },
-  "paymentMethod": "MOCK_GATEWAY",
-  "paymentInfo": { "outcome": "SUCCESS" }
-}
-\end{lstlisting}
-
-\begin{lstlisting}[language=json, caption={Successful Checkout Response (\texttt{HTTP 201 Created})}]
-{
-  "order": {
-    "id": "6aeeb9cbe17ee5ba2a5ff338",
-    "status": "PENDING",
-    "totalAmount": 274.98,
-    "paymentMethod": "MOCK_GATEWAY",
-    "createdAt": "2026-11-07T05:40:00.000Z"
-  },
-  "payment": {
-    "status": "SUCCESS",
-    "amount": 274.98
-  }
-}
-\end{lstlisting}
+\subsubsection{Checkout Request and Response (\texttt{POST /api/v1/checkout})}
+The checkout endpoint is the core transactional interaction in the system and supports an \texttt{Idempotency-Key} header to prevent duplicate charges:
+\begin{itemize}
+    \item \textbf{Request Payload:} Accepts a non-empty \texttt{items} array (each specifying \texttt{variantId} and positive \texttt{quantity}), a \texttt{shippingAddress} object (\texttt{name}, \texttt{phone}, \texttt{address}), \texttt{paymentMethod} (\texttt{MOCK\_GATEWAY} or \texttt{COD}), an optional \texttt{couponCode} (e.g., \texttt{WELCOME10}), and simulated payment parameters.
+    \item \textbf{Success Response (\texttt{HTTP 201 Created}):} Returns a flat JSON summary containing \texttt{orderId}, initial \texttt{status} (\texttt{PENDING}), \texttt{totalAmount} (\texttt{amount} and \texttt{currency: USD}), \texttt{paymentMethod}, \texttt{paymentStatus}, \texttt{transactionId}, and ISO-8601 \texttt{createdAt} timestamp.
+\end{itemize}
 
 \subsection{Error Handling Architecture and Status Code Mapping}
-All API error responses conform to a unified JSON error envelope:
-\begin{lstlisting}[language=json, caption={Standard API Error Envelope}]
-{
-  "code": "INSUFFICIENT_STOCK",
-  "message": "Insufficient stock for SKU GM-LMZ-MAYAX-01",
-  "details": [
-    { "sku": "GM-LMZ-MAYAX-01", "requested": 15, "available": 12 }
-  ]
-}
-\end{lstlisting}
+All API error responses conform to a unified JSON error envelope containing three fields: a machine-readable \texttt{code} (e.g., \texttt{INSUFFICIENT\_STOCK}), a human-readable \texttt{message}, and an optional \texttt{details} array enumerating field-level validation issues or affected SKU quantities. Full JSON schemas are documented in \path{docs/api/openapi-final.yaml}.
 
 Table~\ref{tab:error_mapping} maps standard HTTP status codes to system use cases and semantic integrity constraints.
 
@@ -332,8 +308,8 @@ Table~\ref{tab:error_mapping} maps standard HTTP status codes to system use case
 \caption{System Error Codes and HTTP Status Code Mapping Table}
 \label{tab:error_mapping}
 \renewcommand{\arraystretch}{1.22}
-\setlength{\tabcolsep}{5pt}
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.9cm}|>{\raggedright\arraybackslash}p{3.9cm}|>{\raggedright\arraybackslash}p{1.9cm}|X|}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{|p{2.7cm}|>{\raggedright\arraybackslash}p{4.1cm}|>{\raggedright\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{HTTP Status} & \textbf{Error Code} & \textbf{Use Cases} & \textbf{Semantic Constraint \& Condition} \\
 \hline
@@ -353,7 +329,7 @@ Table~\ref{tab:error_mapping} maps standard HTTP status codes to system use case
 \hline
 \texttt{409 Conflict} & \texttt{INSUFFICIENT\_STOCK} & UC4, UC5, UC8 & Stock race or requested quantity exceeds variant inventory (C3, C5). \\
 \hline
-\texttt{409 Conflict} & \texttt{INVALID\_STATE\_}\newline\texttt{TRANSITION} & UC6, UC9,\newline UC11 & Cancellation on non-\texttt{PENDING} order or invalid backward status transition (C9, C10). \\
+\texttt{409 Conflict} & \texttt{INVALID\_STATUS\_}\newline\texttt{TRANSITION} /\newline\texttt{ORDER\_NOT\_CANCELLABLE} & UC6, UC9,\newline UC11 & Cancellation on non-\texttt{PENDING} order or invalid backward status transition (C9, C10). \\
 \hline
 \texttt{500 Internal Error} & \texttt{INTERNAL\_ERROR} & All & Unhandled database driver error or unexpected server exception. \\
 \hline

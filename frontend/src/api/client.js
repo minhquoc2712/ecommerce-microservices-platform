@@ -15,11 +15,13 @@ export const getStoredUser = () => {
 };
 
 export const saveSession = (token, user) => {
+  localStorage.removeItem('ecomut_admin_token');
   if (token) localStorage.setItem(TOKEN_KEY, token);
   if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
 };
 
 export const clearSession = () => {
+  localStorage.removeItem('ecomut_admin_token');
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
 };

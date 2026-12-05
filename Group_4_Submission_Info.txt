@@ -1,0 +1,61 @@
+==============================================================================
+CO3103 - SOFTWARE ENGINEERING PROJECT (SEMESTER 1 / 2026-2027)
+HO CHI MINH CITY UNIVERSITY OF TECHNOLOGY (HCMUT)
+GROUP 4 (CLASS CC01) - PROJECT SUBMISSION INFORMATION
+==============================================================================
+
+1. PROJECT OVERVIEW
+------------------------------------------------------------------------------
+Project Name : ecomut - E-Commerce Web Application Platform (Esports Gear & Laptops)
+Architecture : Layered Modular Monolith (React 19 + Vite 8 + Node.js/Express 5 + MongoDB)
+Course       : CO3103 - Software Engineering Project
+Advisor      : M.Sc. Nguyen Minh Tam
+Completed    : Tasks 1 - 5 & Advanced Track 6a (Cloud-Native Deployment & DevOps)
+
+2. GROUP 4 MEMBERS
+------------------------------------------------------------------------------
+- Ma Tran Minh Quoc   (ID: 2353026) - Team Captain, Storefront UI/UX, Integration, Report
+- Huynh Minh Tam      (ID: 2453145) - Order Delivery/Tracking, OpenAPI Spec, Cloud DB Guide
+- Nguyen Duy Tan      (ID: 2453152) - Admin Portal, Coupons, Security/Ops Tests, Runbook
+
+3. PROJECT LINKS & VIDEO DEMO
+------------------------------------------------------------------------------
+- Video Demo (YouTube / Google Drive): [PASTE YOUR PUBLIC VIDEO DEMO LINK HERE]
+- GitHub Repository                  : https://github.com/minhquoc2712/ecommerce-microservices-platform
+- Overleaf LaTeX Project             : https://www.overleaf.com/project/6adf00f998e1731c214fd698
+- Figma UI Wireframes & Mockups      : https://www.figma.com/design/0sIibK9XVmEfTnrpyXuqkn?node-id=4-2
+
+4. QUICK RUN INSTRUCTIONS (LOCAL DEMO)
+------------------------------------------------------------------------------
+Prerequisites: Node.js 20+ (no external MongoDB installation required; embedded
+MongoDB fallback starts automatically if local port 27017 is offline).
+
+Step 1: Extract the source code ZIP and open PowerShell (or Git Bash) in the root folder.
+Step 2: Install dependencies:
+        PowerShell: npm.cmd run install:all
+        Git Bash  : npm run install:all
+Step 3: Start both Backend API (:5000) and Frontend (:5173):
+        PowerShell: npm.cmd run dev
+        Git Bash  : npm run dev
+Step 4: Open in browser:
+        - Customer Storefront : http://localhost:5173
+        - Seller/Admin Portal : http://localhost:5173/#/admin
+        - Health Telemetry    : http://localhost:5000/api/v1/health
+
+Docker Deployment (Track 6a):
+        docker compose up --build -d
+        (Production hardened stack: docker compose -f docker-compose.prod.yml up --build -d)
+
+Run Automated Test Suite (117 / 117 Passing):
+        npm.cmd run test:all
+
+Run MongoDB Backup Script (Track 6a):
+        npm.cmd run backup
+
+5. PRE-SEEDED DEMO ACCOUNTS (Password for all accounts: Password123!)
+------------------------------------------------------------------------------
+- Customer Account 1 : customer@shop.com      (Role: CUSTOMER)
+- Customer Account 2 : alex@ecomut.edu.vn     (Role: CUSTOMER)
+- Seller / Admin     : admin@shop.com         (Role: SELLER_ADMIN)
+- Sample Promo Code  : WELCOME10              (10% off at Checkout)
+==============================================================================

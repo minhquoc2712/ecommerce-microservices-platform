@@ -144,9 +144,9 @@ In the event of database corruption or hardware failure:
 .\scripts\restore-db.ps1 -BackupFile "./backups/ecomut_mongo_backup_20261122_120000.gz"
 ```
 
-**Disaster Recovery Metrics:**
-- **Recovery Point Objective (RPO):** $< 24$ hours (via daily automated scheduled snapshots).
-- **Recovery Time Objective (RTO):** $< 30$ minutes (deterministic single-command restoration with drop & replay).
+Set `MONGO_URI` to the intended database. The scripts use MongoDB Database Tools from PATH or `MONGO_TOOLS_BIN`, or the running project MongoDB container. Keep the generated gzip archive and its adjacent SHA-256 JSON manifest together. Restore verifies the checksum, then replaces matching collections in the target database. Use a separate database for a recovery drill. For a legacy archive without a manifest, set `BACKUP_SOURCE_DB` when restoring under a different name.
+
+The seven-day retention policy runs after a successful backup. A daily recovery point depends on scheduling the command and retaining the archives outside the database host.
 
 ---
 
@@ -189,24 +189,6 @@ When running in production or with `LOG_FORMAT=json`, the backend outputs struct
 
 ---
 
-## 6. Automated Testing Verification (56 Automated Tests)
+## 6. Automated verification
 
-To execute the complete deterministic backend unit & Sprint 2 system-scenario test harness (**38 / 38 passing**):
-
-```bash
-npm.cmd test
-```
-
-To execute the live Express + MongoDB HTTP integration test suite (**18 / 18 passing** in CI and local MongoDB environments):
-
-```bash
-npm.cmd run test:integration
-```
-
-Verification output demonstrates zero regressions:
-```text
-✔ 20 Sprint 1 Domain Unit Tests (Auth, RBAC, Cart, Catalog, Checkout)
-✔ 18 Sprint 2 System & Ops Tests (Normal N1-N6, Edge E1-E6, Failure F1-F5, Ops O1)
-ℹ tests 38 | pass 38 | fail 0 | cancelled 0
-+ 18 Live HTTP/MongoDB Integration Tests (tests/unit/admin-api.test.js) = 56 Total Automated Tests
-```
+Run `npm run test:all` for domain, system, MongoDB-backed integration, authorization and operational tests. Run `npm run lint`, `npm run typecheck` and `npm run build` for frontend verification.

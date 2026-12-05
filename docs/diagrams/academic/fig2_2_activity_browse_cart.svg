@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="390" viewBox="0 0 1160 390">
+  <rect width="1160" height="390" fill="#ffffff" />
+  
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111" />
+    </marker>
+    <marker id="openArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#111111" stroke-width="1.4" />
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Segoe UI", "Liberation Sans", Arial, sans-serif; fill: #111111; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 12.5px; fill: #444444; }
+    .sec { font-size: 14px; font-weight: 700; }
+    .box-title { font-size: 13px; font-weight: 700; }
+    .act { font-size: 12.5px; font-weight: 500; }
+    .small { font-size: 11.5px; fill: #222222; }
+    .guard { font-size: 11px; fill: #222222; font-style: italic; }
+    .mono { font-family: "Consolas", "Courier New", monospace; font-size: 11px; fill: #111111; }
+    .frame { fill: #ffffff; stroke: #222222; stroke-width: 1.5; }
+    .lane-hdr { fill: #f1f3f5; stroke: #222222; stroke-width: 1.4; }
+    .lane { fill: #ffffff; stroke: #222222; stroke-width: 1.4; }
+    .box { fill: #ffffff; stroke: #111111; stroke-width: 1.4; }
+    .box-tint { fill: #f3f4f6; stroke: #111111; stroke-width: 1.4; }
+    .box-dash { fill: #fafafa; stroke: #555555; stroke-width: 1.3; stroke-dasharray: 6 4; }
+    .oval { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .diamond { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .line { stroke: #111111; stroke-width: 1.4; fill: none; }
+    .line-dash { stroke: #333333; stroke-width: 1.3; stroke-dasharray: 6 4; fill: none; }
+    .label-bg { fill: #ffffff; }
+  </style>
+
+
+  <rect x="24" y="18" width="1112" height="32" class="lane-hdr" />
+  <rect x="24" y="50" width="1112" height="320" class="lane" />
+  <line x1="460" y1="18" x2="460" y2="370" class="line" />
+  <text x="242" y="39" text-anchor="middle" class="box-title">Customer</text>
+  <text x="798" y="39" text-anchor="middle" class="box-title">System (Catalog &amp; Cart)</text>
+
+  <circle cx="64" cy="110" r="9" fill="#111111" />
+  <line x1="73" y1="110" x2="112" y2="110" class="line" marker-end="url(#arrow)" />
+
+  <rect x="116" y="86" width="290" height="48" rx="10" class="box" />
+  <text x="261" y="106" text-anchor="middle" class="act">Search by keyword or filter by</text>
+  <text x="261" y="122" text-anchor="middle" class="act">category, brand, and price</text>
+
+  <line x1="406" y1="110" x2="496" y2="110" class="line" marker-end="url(#arrow)" />
+
+  <rect x="500" y="86" width="256" height="48" rx="10" class="box" />
+  <text x="628" y="106" text-anchor="middle" class="act">Query active products and</text>
+  <text x="628" y="122" text-anchor="middle" class="act">compute variant availability</text>
+
+  <line x1="756" y1="110" x2="806" y2="110" class="line" marker-end="url(#arrow)" />
+  <polygon points="822,96 836,110 822,124 808,110" class="diamond" />
+
+  <line x1="836" y1="110" x2="906" y2="110" class="line" marker-end="url(#arrow)" />
+  <text x="870" y="102" text-anchor="middle" class="guard">[no match]</text>
+
+  <rect x="910" y="86" width="176" height="48" rx="10" class="box-tint" />
+  <text x="998" y="106" text-anchor="middle" class="act">Show empty state &amp;</text>
+  <text x="998" y="122" text-anchor="middle" class="act">suggest reset filters</text>
+  <line x1="1086" y1="110" x2="1104" y2="110" class="line" marker-end="url(#arrow)" />
+  <circle cx="1116" cy="110" r="11" fill="#ffffff" stroke="#111111" stroke-width="1.6" /><circle cx="1116" cy="110" r="6.5" fill="#111111" />
+
+  <!-- Match found -> Customer picks variant & adds to cart -->
+  <path d="M 822 124 L 822 174 L 261 174 L 261 206" class="line" marker-end="url(#arrow)" />
+  <text x="748" y="166" class="guard">[products found]</text>
+
+  <rect x="116" y="210" width="290" height="48" rx="10" class="box" />
+  <text x="261" y="230" text-anchor="middle" class="act">Open product details, choose</text>
+  <text x="261" y="246" text-anchor="middle" class="act">variant &amp; quantity, and add to cart</text>
+
+  <line x1="406" y1="234" x2="496" y2="234" class="line" marker-end="url(#arrow)" />
+
+  <rect x="500" y="210" width="224" height="48" rx="10" class="box" />
+  <text x="612" y="230" text-anchor="middle" class="act">Check requested quantity</text>
+  <text x="612" y="246" text-anchor="middle" class="act">against available stock</text>
+
+  <line x1="724" y1="234" x2="770" y2="234" class="line" marker-end="url(#arrow)" />
+  <polygon points="786,220 800,234 786,248 772,234" class="diamond" />
+
+  <line x1="800" y1="234" x2="876" y2="234" class="line" marker-end="url(#arrow)" />
+  <text x="838" y="226" text-anchor="middle" class="guard">[in stock]</text>
+
+  <rect x="880" y="210" width="196" height="48" rx="10" class="box" />
+  <text x="978" y="230" text-anchor="middle" class="act">Save cart item and</text>
+  <text x="978" y="246" text-anchor="middle" class="act">recalculate live subtotal</text>
+
+  <line x1="1076" y1="234" x2="1104" y2="234" class="line" marker-end="url(#arrow)" />
+  <circle cx="1116" cy="234" r="11" fill="#ffffff" stroke="#111111" stroke-width="1.6" /><circle cx="1116" cy="234" r="6.5" fill="#111111" />
+
+  <!-- Stock exceeded -->
+  <line x1="786" y1="248" x2="786" y2="296" class="line" marker-end="url(#arrow)" />
+  <text x="796" y="276" class="guard">[exceeds stock]</text>
+
+  <rect x="652" y="300" width="268" height="46" rx="10" class="box-tint" />
+  <text x="786" y="319" text-anchor="middle" class="act">Cap quantity to remaining stock</text>
+  <text x="786" y="335" text-anchor="middle" class="act">and show stock warning</text>
+
+  <line x1="920" y1="323" x2="1104" y2="323" class="line" marker-end="url(#arrow)" />
+  <circle cx="1116" cy="323" r="11" fill="#ffffff" stroke="#111111" stroke-width="1.6" /><circle cx="1116" cy="323" r="6.5" fill="#111111" />
+</svg>

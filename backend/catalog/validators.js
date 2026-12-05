@@ -18,8 +18,9 @@ function isPlainObject(value) {
 }
 
 function isValidUrl(text) {
+  if (/^\/(?:cdn|images|api\/v1\/cdn)\/[a-zA-Z0-9._/-]+$/.test(text) && !text.includes('..')) return true;
   try {
-    new URL(text);
+    if (!['https:', 'http:'].includes(new URL(text).protocol)) return false;
     return true;
   } catch (error) {
     return false;
@@ -27,6 +28,13 @@ function isValidUrl(text) {
 }
 
 // Check the list of image links. If it is wrong, add an error entry to "details".
+function checkExternalReviews(rows, details) {
+  if (!Array.isArray(rows) || rows.length > 8 || rows.some(row => {
+    if (!row || typeof row.title !== 'string' || !row.title.trim() || row.title.length > 160 ||
+        typeof row.url !== 'string' || row.url.length > 2048) return true;
+    try { return new URL(row.url).protocol !== 'https:'; } catch { return true; }
+  })) details.push({ field: 'externalReviews', issue: 'Use up to 8 titles and HTTPS links.' });
+}
 function checkImages(images, details) {
   if (!Array.isArray(images)) {
     details.push({ field: "images", issue: "must be an array of valid URLs" });
@@ -99,6 +107,7 @@ function validateProductCreate(body) {
   if (body.featured !== undefined && typeof body.featured !== "boolean") {
     details.push({ field: "featured", issue: "must be a boolean" });
   }
+  if (body.externalReviews !== undefined) checkExternalReviews(body.externalReviews, details);
   if (body.images !== undefined) {
     checkImages(body.images, details);
   }
@@ -139,6 +148,7 @@ function validateProductUpdate(body) {
     "rating",
     "featured",
     "images",
+    "externalReviews",
     "isArchived",
   ];
   const sentFields = Object.keys(body);
@@ -183,6 +193,7 @@ function validateProductUpdate(body) {
   if ("featured" in body && typeof body.featured !== "boolean") {
     details.push({ field: "featured", issue: "must be a boolean" });
   }
+  if (body.externalReviews !== undefined) checkExternalReviews(body.externalReviews, details);
   if ("images" in body) {
     checkImages(body.images, details);
   }

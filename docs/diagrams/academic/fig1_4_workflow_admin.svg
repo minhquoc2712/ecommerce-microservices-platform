@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
+  <rect width="1200" height="520" fill="#ffffff" />
+  
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111" />
+    </marker>
+    <marker id="openArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#111111" stroke-width="1.4" />
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Segoe UI", "Liberation Sans", Arial, sans-serif; fill: #111111; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 12.5px; fill: #444444; }
+    .sec { font-size: 14px; font-weight: 700; }
+    .box-title { font-size: 13px; font-weight: 700; }
+    .act { font-size: 12.5px; font-weight: 500; }
+    .small { font-size: 11.5px; fill: #222222; }
+    .guard { font-size: 11px; fill: #222222; font-style: italic; }
+    .mono { font-family: "Consolas", "Courier New", monospace; font-size: 11px; fill: #111111; }
+    .frame { fill: #ffffff; stroke: #222222; stroke-width: 1.5; }
+    .lane-hdr { fill: #f1f3f5; stroke: #222222; stroke-width: 1.4; }
+    .lane { fill: #ffffff; stroke: #222222; stroke-width: 1.4; }
+    .box { fill: #ffffff; stroke: #111111; stroke-width: 1.4; }
+    .box-tint { fill: #f3f4f6; stroke: #111111; stroke-width: 1.4; }
+    .box-dash { fill: #fafafa; stroke: #555555; stroke-width: 1.3; stroke-dasharray: 6 4; }
+    .oval { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .diamond { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .line { stroke: #111111; stroke-width: 1.4; fill: none; }
+    .line-dash { stroke: #333333; stroke-width: 1.3; stroke-dasharray: 6 4; fill: none; }
+    .label-bg { fill: #ffffff; }
+  </style>
+
+
+  <text x="600" y="30" text-anchor="middle" class="title">Seller / Admin Catalog Management and Order Fulfillment Workflow</text>
+
+  <circle cx="600" cy="62" r="9" fill="#111111" />
+  <line x1="600" y1="71" x2="600" y2="96" class="line" marker-end="url(#arrow)" />
+
+  <rect x="435" y="100" width="330" height="40" rx="10" class="box" />
+  <text x="600" y="125" text-anchor="middle" class="act">Sign in to Seller / Admin Portal</text>
+
+  <line x1="600" y1="140" x2="600" y2="164" class="line" marker-end="url(#arrow)" />
+  <polygon points="600,166 614,180 600,194 586,180" class="diamond" />
+
+  <!-- Left Branch: Catalog & Inventory -->
+  <path d="M 586 180 L 290 180 L 290 218" class="line" marker-end="url(#arrow)" />
+  <text x="435" y="172" text-anchor="middle" class="guard">[catalog &amp; inventory]</text>
+
+  <rect x="140" y="222" width="300" height="44" rx="10" class="box" />
+  <text x="290" y="241" text-anchor="middle" class="act">Create or update products, variants,</text>
+  <text x="290" y="257" text-anchor="middle" class="act">CDN photos, and stock levels</text>
+
+  <line x1="290" y1="266" x2="290" y2="298" class="line" marker-end="url(#arrow)" />
+  <polygon points="290,300 304,314 290,328 276,314" class="diamond" />
+  <text x="308" y="318" class="guard">[delete requested?]</text>
+
+  <!-- Left-left: Has past orders -> Soft-archive -->
+  <path d="M 276 314 L 160 314 L 160 368" class="line" marker-end="url(#arrow)" />
+  <text x="160" y="306" text-anchor="middle" class="guard">[referenced in orders]</text>
+
+  <rect x="44" y="372" width="232" height="48" rx="10" class="box-tint" />
+  <text x="160" y="392" text-anchor="middle" class="act">Archive product to preserve</text>
+  <text x="160" y="408" text-anchor="middle" class="act">historical order records</text>
+
+  <!-- Left-right: No orders -> Remove -->
+  <path d="M 290 328 L 290 344 L 424 344 L 424 368" class="line" marker-end="url(#arrow)" />
+  <text x="424" y="338" text-anchor="middle" class="guard">[never ordered]</text>
+
+  <rect x="308" y="372" width="232" height="48" rx="10" class="box" />
+  <text x="424" y="392" text-anchor="middle" class="act">Permanently remove product</text>
+  <text x="424" y="408" text-anchor="middle" class="act">and its variants</text>
+
+  <!-- Right Branch: Order Fulfillment, Coupons & Reviews -->
+  <path d="M 614 180 L 900 180 L 900 218" class="line" marker-end="url(#arrow)" />
+  <text x="760" y="172" text-anchor="middle" class="guard">[order fulfillment &amp; support]</text>
+
+  <rect x="740" y="222" width="320" height="44" rx="10" class="box" />
+  <text x="900" y="241" text-anchor="middle" class="act">Filter customer orders, verify payment,</text>
+  <text x="900" y="257" text-anchor="middle" class="act">and inspect shipping details</text>
+
+  <line x1="900" y1="266" x2="900" y2="298" class="line" marker-end="url(#arrow)" />
+  <polygon points="900,300 914,314 900,328 886,314" class="diamond" />
+
+  <!-- Right-left: Fulfill forward -->
+  <path d="M 886 314 L 748 314 L 748 368" class="line" marker-end="url(#arrow)" />
+  <text x="802" y="306" text-anchor="middle" class="guard">[approve &amp; ship]</text>
+
+  <rect x="614" y="372" width="268" height="48" rx="10" class="box" />
+  <text x="748" y="392" text-anchor="middle" class="act">Approve order, assign carrier &amp; tracking,</text>
+  <text x="748" y="408" text-anchor="middle" class="act">and mark delivered with photo</text>
+
+  <!-- Right-right: Cancel or Confirm Return -->
+  <path d="M 914 314 L 1044 314 L 1044 368" class="line" marker-end="url(#arrow)" />
+  <text x="996" y="306" text-anchor="middle" class="guard">[cancel or return]</text>
+
+  <rect x="916" y="372" width="248" height="48" rx="10" class="box-tint" />
+  <text x="1040" y="392" text-anchor="middle" class="act">Cancel pending order or confirm</text>
+  <text x="1040" y="408" text-anchor="middle" class="act">returned goods &amp; restore stock</text>
+
+  <!-- Merge all branches to End Node -->
+  <line x1="160" y1="420" x2="160" y2="462" class="line" />
+  <line x1="424" y1="420" x2="424" y2="462" class="line" />
+  <line x1="748" y1="420" x2="748" y2="462" class="line" />
+  <line x1="1040" y1="420" x2="1040" y2="462" class="line" />
+  <line x1="160" y1="462" x2="1040" y2="462" class="line" />
+  <line x1="600" y1="462" x2="600" y2="486" class="line" marker-end="url(#arrow)" />
+  <circle cx="600" cy="498" r="11" fill="#ffffff" stroke="#111111" stroke-width="1.6" /><circle cx="600" cy="498" r="6.5" fill="#111111" />
+</svg>

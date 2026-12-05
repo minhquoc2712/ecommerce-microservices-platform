@@ -114,8 +114,9 @@ test('checkout restores stock and leaves the cart intact when mock payment fails
   let updateStatusArgs = null;
   t.mock.method(orderRepository, 'updateStatusGuarded', async (...args) => {
     updateStatusArgs = args;
-    return {};
+    return { _id: mockOrderId, items: request().items, pendingEffect: 'RESTOCK' };
   });
+  t.mock.method(orderRepository, 'clearPendingEffect', async () => {});
 
   t.mock.method(paymentService, 'processMockPayment', async () => ({
     success: false,

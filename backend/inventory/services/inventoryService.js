@@ -39,19 +39,17 @@ async function checkStockAvailability(items) {
 async function deductStockWithCompensation(items, options = {}) {
   const deductedItems = [];
 
-  for (const item of items) {
-    const updated = await variantRepository.deductStock(item.variantId, item.quantity, options);
-
-    if (!updated) {
-      for (const rolledBack of deductedItems) {
-        await variantRepository.restoreStock(rolledBack.variantId, rolledBack.quantity, options);
+  try {
+    for (const item of items) {
+      const updated = await variantRepository.deductStock(item.variantId, item.quantity, options);
+      if (!updated) {
+        throw Object.assign(new Error(`Insufficient stock for variant ${item.variantId}`), { code: 'INSUFFICIENT_STOCK' });
       }
-      const err = new Error(`Insufficient stock for variant ${item.variantId}`);
-      err.code = 'INSUFFICIENT_STOCK';
-      throw err;
+      deductedItems.push(item);
     }
-
-    deductedItems.push(item);
+  } catch (error) {
+    await restoreStock(deductedItems, options);
+    throw error;
   }
 
   return true;

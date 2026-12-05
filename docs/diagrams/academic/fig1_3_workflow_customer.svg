@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500">
+  <rect width="1200" height="500" fill="#ffffff" />
+  
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111111" />
+    </marker>
+    <marker id="openArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9" fill="none" stroke="#111111" stroke-width="1.4" />
+    </marker>
+  </defs>
+  <style>
+    text { font-family: "Segoe UI", "Liberation Sans", Arial, sans-serif; fill: #111111; }
+    .title { font-size: 18px; font-weight: 700; }
+    .subtitle { font-size: 12.5px; fill: #444444; }
+    .sec { font-size: 14px; font-weight: 700; }
+    .box-title { font-size: 13px; font-weight: 700; }
+    .act { font-size: 12.5px; font-weight: 500; }
+    .small { font-size: 11.5px; fill: #222222; }
+    .guard { font-size: 11px; fill: #222222; font-style: italic; }
+    .mono { font-family: "Consolas", "Courier New", monospace; font-size: 11px; fill: #111111; }
+    .frame { fill: #ffffff; stroke: #222222; stroke-width: 1.5; }
+    .lane-hdr { fill: #f1f3f5; stroke: #222222; stroke-width: 1.4; }
+    .lane { fill: #ffffff; stroke: #222222; stroke-width: 1.4; }
+    .box { fill: #ffffff; stroke: #111111; stroke-width: 1.4; }
+    .box-tint { fill: #f3f4f6; stroke: #111111; stroke-width: 1.4; }
+    .box-dash { fill: #fafafa; stroke: #555555; stroke-width: 1.3; stroke-dasharray: 6 4; }
+    .oval { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .diamond { fill: #ffffff; stroke: #111111; stroke-width: 1.5; }
+    .line { stroke: #111111; stroke-width: 1.4; fill: none; }
+    .line-dash { stroke: #333333; stroke-width: 1.3; stroke-dasharray: 6 4; fill: none; }
+    .label-bg { fill: #ffffff; }
+  </style>
+
+
+  <text x="600" y="30" text-anchor="middle" class="title">Customer End-to-End Shopping, Delivery Confirmation &amp; Review Workflow</text>
+
+  <!-- Swimlanes -->
+  <rect x="24" y="48" width="1152" height="32" class="lane-hdr" />
+  <line x1="590" y1="48" x2="590" y2="478" class="line" />
+  <rect x="24" y="80" width="1152" height="398" class="lane" />
+  <line x1="590" y1="80" x2="590" y2="478" class="line" />
+  <text x="307" y="69" text-anchor="middle" class="box-title">Customer</text>
+  <text x="883" y="69" text-anchor="middle" class="box-title">System (ecomut)</text>
+
+  <!-- Row 1: Browse & Cart -->
+  <circle cx="64" cy="126" r="9" fill="#111111" />
+  <line x1="73" y1="126" x2="118" y2="126" class="line" marker-end="url(#arrow)" />
+
+  <rect x="122" y="102" width="210" height="48" rx="10" class="box" />
+  <text x="227" y="122" text-anchor="middle" class="act">Search, filter catalog, and</text>
+  <text x="227" y="138" text-anchor="middle" class="act">select product variant</text>
+
+  <line x1="332" y1="126" x2="368" y2="126" class="line" marker-end="url(#arrow)" />
+
+  <rect x="372" y="102" width="194" height="48" rx="10" class="box" />
+  <text x="469" y="122" text-anchor="middle" class="act">Add items to cart and</text>
+  <text x="469" y="138" text-anchor="middle" class="act">enter shipping &amp; voucher</text>
+
+  <line x1="566" y1="126" x2="626" y2="126" class="line" marker-end="url(#arrow)" />
+
+  <rect x="630" y="102" width="210" height="48" rx="10" class="box" />
+  <text x="735" y="122" text-anchor="middle" class="act">Verify variant stock,</text>
+  <text x="735" y="138" text-anchor="middle" class="act">voucher, and payment</text>
+
+  <line x1="840" y1="126" x2="884" y2="126" class="line" marker-end="url(#arrow)" />
+  <polygon points="900,112 914,126 900,140 886,126" class="diamond" />
+
+  <!-- Branch: Failed -> top right -->
+  <line x1="900" y1="140" x2="900" y2="194" class="line" marker-end="url(#arrow)" />
+  <text x="910" y="172" class="guard">[stock short or payment declined]</text>
+
+  <rect x="780" y="198" width="240" height="44" rx="10" class="box-tint" />
+  <text x="900" y="217" text-anchor="middle" class="act">Restore reserved stock &amp;</text>
+  <text x="900" y="233" text-anchor="middle" class="act">keep cart intact for retry</text>
+
+  <path d="M 780 220 L 469 220 L 469 154" class="line" marker-end="url(#arrow)" />
+
+  <!-- Branch: Success -> right -->
+  <line x1="914" y1="126" x2="964" y2="126" class="line" marker-end="url(#arrow)" />
+  <text x="938" y="116" text-anchor="middle" class="guard">[valid]</text>
+
+  <rect x="968" y="102" width="186" height="48" rx="10" class="box" />
+  <text x="1061" y="122" text-anchor="middle" class="act">Create pending order</text>
+  <text x="1061" y="138" text-anchor="middle" class="act">and clear shopping cart</text>
+
+  <!-- Move down to Order Tracking & Post-Purchase -->
+  <path d="M 1061 150 L 1061 278 L 568 278" class="line" marker-end="url(#arrow)" />
+
+  <rect x="336" y="254" width="228" height="48" rx="10" class="box" />
+  <text x="450" y="274" text-anchor="middle" class="act">Track order timeline and</text>
+  <text x="450" y="290" text-anchor="middle" class="act">delivery carrier updates</text>
+
+  <line x1="336" y1="278" x2="226" y2="278" class="line" marker-end="url(#arrow)" />
+  <polygon points="210,264 224,278 210,292 196,278" class="diamond" />
+
+  <!-- Branch 1: Cancel while pending (up-left) -->
+  <line x1="196" y1="278" x2="112" y2="278" class="line" />
+  <line x1="112" y1="278" x2="112" y2="338" class="line" marker-end="url(#arrow)" />
+  <text x="116" y="268" class="guard">[cancel pending]</text>
+
+  <rect x="44" y="342" width="186" height="48" rx="10" class="box" />
+  <text x="137" y="362" text-anchor="middle" class="act">Submit cancellation</text>
+  <text x="137" y="378" text-anchor="middle" class="act">or reject delivery</text>
+
+  <line x1="230" y1="366" x2="646" y2="366" class="line" marker-end="url(#arrow)" />
+
+  <rect x="650" y="342" width="256" height="48" rx="10" class="box-tint" />
+  <text x="778" y="362" text-anchor="middle" class="act">Record reason, mark cancelled/return,</text>
+  <text x="778" y="378" text-anchor="middle" class="act">and restore stock &amp; voucher</text>
+
+  <line x1="906" y1="366" x2="1086" y2="366" class="line" />
+  <line x1="1086" y1="366" x2="1086" y2="416" class="line" marker-end="url(#arrow)" />
+
+  <!-- Branch 2: Delivered -> Confirm & Review -->
+  <line x1="210" y1="292" x2="210" y2="432" class="line" />
+  <line x1="210" y1="432" x2="294" y2="432" class="line" marker-end="url(#arrow)" />
+  <text x="218" y="422" class="guard">[order delivered]</text>
+
+  <rect x="298" y="408" width="266" height="48" rx="10" class="box" />
+  <text x="431" y="428" text-anchor="middle" class="act">Confirm receipt with photo, rate</text>
+  <text x="431" y="444" text-anchor="middle" class="act">delivery, and submit product review</text>
+
+  <line x1="564" y1="432" x2="646" y2="432" class="line" marker-end="url(#arrow)" />
+
+  <rect x="650" y="408" width="276" height="48" rx="10" class="box" />
+  <text x="788" y="428" text-anchor="middle" class="act">Mark order completed, save verified</text>
+  <text x="788" y="444" text-anchor="middle" class="act">review, and update product rating</text>
+
+  <line x1="926" y1="432" x2="1072" y2="432" class="line" marker-end="url(#arrow)" />
+  <circle cx="1086" cy="432" r="11" fill="#ffffff" stroke="#111111" stroke-width="1.6" /><circle cx="1086" cy="432" r="6.5" fill="#111111" />
+</svg>

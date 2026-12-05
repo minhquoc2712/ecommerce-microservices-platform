@@ -1,5 +1,8 @@
+import { FeedbackPage, OverviewPage } from './FeedbackPage'
+import { useTranslation } from '../src/lib/preferences';
+import Preferences from '../src/components/Preferences'
 // Main component of the Seller/Admin portal: login screen, ecomut brand header,
-// sidebar navigation, and two management views (Products, Orders).
+// sidebar navigation, and the management views (Products, Orders, Coupons, System Health).
 // Open at: http://localhost:5173/#/admin
 
 import { useState } from 'react'
@@ -7,6 +10,7 @@ import type { FormEvent } from 'react'
 import { api, getErrorMessage, getToken, saveToken, removeToken, isMockMode } from './api'
 import ProductsPage from './ProductsPage'
 import OrdersPage from './OrdersPage'
+import CouponsPage from './CouponsPage'
 import SystemHealthPage from './SystemHealthPage'
 import type { ShowMessage } from './types'
 import './admin.css'
@@ -18,6 +22,7 @@ interface LoginFormProps {
 }
 
 function LoginForm(props: LoginFormProps) {
+  const t = useTranslation();
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -52,10 +57,10 @@ function LoginForm(props: LoginFormProps) {
         <img src="/logo-icon.svg" alt="" className="adm-logo-img" />
         <span className="adm-logo-word dark">ecomut</span>
       </div>
-      <h2>Seller / Admin Login</h2>
+      <h2>{t("Seller / Admin Login")}</h2>
 
       <label>
-        Email
+        {t("Email")}
         <input
           type="email"
           required
@@ -66,7 +71,7 @@ function LoginForm(props: LoginFormProps) {
       </label>
 
       <label>
-        Password
+        {t("Password")}
         <div className="adm-pwd-wrap">
           <input
             type={showPassword ? 'text' : 'password'}
@@ -78,8 +83,8 @@ function LoginForm(props: LoginFormProps) {
           <button
             type="button"
             className="adm-eye-btn"
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
-            title={showPassword ? 'Hide password' : 'Show password'}
+            aria-label={t(showPassword ? 'Hide password' : 'Show password')}
+            title={t(showPassword ? 'Hide password' : 'Show password')}
             onClick={() => setShowPassword((prev) => !prev)}
           >
             {showPassword ? (
@@ -99,14 +104,14 @@ function LoginForm(props: LoginFormProps) {
         </div>
       </label>
 
-      {errorMessage !== '' && <p className="adm-err">{errorMessage}</p>}
+      {errorMessage !== '' && <p className="adm-err">{t(errorMessage)}</p>}
 
       <button className="adm-btn primary" type="submit">
-        Log in
+        {t("Log in")}
       </button>
 
       <button className="adm-btn sm" type="button" onClick={fillAdminDemo}>
-        Fill Demo Admin (admin@shop.com)
+        {t("Fill Demo Admin (admin@shop.com)")}
       </button>
     </form>
   )
@@ -114,7 +119,7 @@ function LoginForm(props: LoginFormProps) {
 
 /* ---------- Admin page ---------- */
 
-type TabName = 'products' | 'orders' | 'health'
+type TabName = 'products' | 'orders' | 'coupons' | 'health' | 'overview' | 'feedback' | 'returns'
 
 interface ToastMessage {
   text: string
@@ -122,6 +127,7 @@ interface ToastMessage {
 }
 
 export default function AdminApp() {
+  const t = useTranslation();
   const [isLoggedIn, setIsLoggedIn] = useState(Boolean(getToken()))
   const [currentTab, setCurrentTab] = useState<TabName>('products')
   const [toast, setToast] = useState<ToastMessage | null>(null)
@@ -136,6 +142,10 @@ export default function AdminApp() {
     setIsLoggedIn(false)
   }
 
+  function openCouponsTab() {
+    setCurrentTab('coupons')
+  }
+
   function goToStorefront() {
     window.location.hash = ''
   }
@@ -145,8 +155,16 @@ export default function AdminApp() {
     mainContent = <LoginForm onLoginSuccess={() => setIsLoggedIn(true)} />
   } else if (currentTab === 'products') {
     mainContent = <ProductsPage showMessage={showMessage} />
+  } else if (currentTab === 'overview') {
+    mainContent = <OverviewPage openReturns={() => setCurrentTab('returns')} />
+  } else if (currentTab === 'feedback') {
+    mainContent = <FeedbackPage openReturns={() => setCurrentTab('returns')} showMessage={showMessage} />
+  } else if (currentTab === 'returns') {
+    mainContent = <OrdersPage key="returns" initialStatus="RETURN_REQUESTED" showMessage={showMessage} />
   } else if (currentTab === 'orders') {
     mainContent = <OrdersPage showMessage={showMessage} />
+  } else if (currentTab === 'coupons') {
+    mainContent = <CouponsPage showMessage={showMessage} />
   } else {
     mainContent = <SystemHealthPage />
   }
@@ -157,51 +175,61 @@ export default function AdminApp() {
         <div className="adm-brand">
           <img src="/logo-icon.svg" alt="" className="adm-logo-img" />
           <span className="adm-logo-word">ecomut</span>
-          <span className="adm-sub">Admin</span>
+          <span className="adm-sub">{t("Admin")}</span>
         </div>
-        {isMockMode && <span className="adm-badge amber">MOCK DATA</span>}
+        {isMockMode && <span className="adm-badge amber">{t("MOCK DATA")}</span>}
 
         <div className="adm-head-right">
+          <Preferences />
           <button className="adm-link-btn" type="button" onClick={goToStorefront}>
-            ← Storefront
+            {t("← Storefront")}
           </button>
 
           {isLoggedIn && (
             <>
-              <span className="adm-greeting">Hello, admin</span>
+              <span className="adm-greeting">{t("Hello, admin")}</span>
               <button className="adm-link-btn" type="button" onClick={handleLogout}>
-                Log out
+                {t("Log out")}
               </button>
             </>
           )}
         </div>
       </header>
 
-      {toast !== null && <div className={'adm-toast ' + toast.type}>{toast.text}</div>}
+      {toast !== null && <div className={'adm-toast ' + toast.type}>{t(toast.text)}</div>}
 
       {isLoggedIn ? (
         <div className="adm-shell">
           <aside className="adm-side">
+            {!isMockMode && <button className={currentTab === 'overview' ? 'active' : ''} onClick={() => setCurrentTab('overview')}>{t('Overview')}</button>}
+            {!isMockMode && <button className={currentTab === 'feedback' || currentTab === 'returns' ? 'active' : ''} onClick={() => setCurrentTab('feedback')}>{t('Reviews & returns')}</button>}
             <button
               type="button"
               className={currentTab === 'products' ? 'active' : ''}
               onClick={() => setCurrentTab('products')}
             >
-              Products
+              {t("Products")}
             </button>
             <button
               type="button"
               className={currentTab === 'orders' ? 'active' : ''}
               onClick={() => setCurrentTab('orders')}
             >
-              Orders
+              {t("Orders")}
+            </button>
+            <button
+              type="button"
+              className={currentTab === 'coupons' ? 'active' : ''}
+              onClick={openCouponsTab}
+            >
+              {t("Coupons")}
             </button>
             <button
               type="button"
               className={currentTab === 'health' ? 'active' : ''}
               onClick={() => setCurrentTab('health')}
             >
-              System Health
+              {t("System Health")}
             </button>
           </aside>
           <main>{mainContent}</main>

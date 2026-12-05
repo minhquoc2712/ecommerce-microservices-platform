@@ -1,6 +1,6 @@
 /**
  * Curated Gaming Gear, Ergonomic Chair & Creator Laptop Catalog (70 Products · 7 Categories × 10 Items)
- * Local studio product images stored under frontend/public/images/products/<category>/ (273 files)
+ * Local studio product images stored under frontend/public/cdn/products/<category>/ (273 files)
  * Original verified CDN feeds preserved in sourceImages for provenance.
  */
 const CATALOG_SEED_DATA = [
@@ -21,10 +21,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/gaming-mice/gm-lmz-mayax-1.webp",
-      "/images/products/gaming-mice/gm-lmz-mayax-2.webp",
-      "/images/products/gaming-mice/gm-lmz-mayax-3.webp",
-      "/images/products/gaming-mice/gm-lmz-mayax-4.webp"
+      "/cdn/products/gaming-mice/gm-lmz-mayax-1.webp",
+      "/cdn/products/gaming-mice/gm-lmz-mayax-2.webp",
+      "/cdn/products/gaming-mice/gm-lmz-mayax-3.webp",
+      "/cdn/products/gaming-mice/gm-lmz-mayax-4.webp"
     ],
     "variants": [
       {
@@ -70,10 +70,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/gaming-mice/gm-rzr-dav4p-1.webp",
-      "/images/products/gaming-mice/gm-rzr-dav4p-2.webp",
-      "/images/products/gaming-mice/gm-rzr-dav4p-3.webp",
-      "/images/products/gaming-mice/gm-rzr-dav4p-4.webp"
+      "/cdn/products/gaming-mice/gm-rzr-dav4p-1.webp",
+      "/cdn/products/gaming-mice/gm-rzr-dav4p-2.webp",
+      "/cdn/products/gaming-mice/gm-rzr-dav4p-3.webp",
+      "/cdn/products/gaming-mice/gm-rzr-dav4p-4.webp"
     ],
     "variants": [
       {
@@ -113,10 +113,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/gaming-mice/gm-atk-f1v3-1.webp",
-      "/images/products/gaming-mice/gm-atk-f1v3-2.webp",
-      "/images/products/gaming-mice/gm-atk-f1v3-3.webp",
-      "/images/products/gaming-mice/gm-atk-f1v3-4.webp"
+      "/cdn/products/gaming-mice/gm-atk-f1v3-1.webp",
+      "/cdn/products/gaming-mice/gm-atk-f1v3-2.webp",
+      "/cdn/products/gaming-mice/gm-atk-f1v3-3.webp",
+      "/cdn/products/gaming-mice/gm-atk-f1v3-4.webp"
     ],
     "variants": [
       {
@@ -162,10 +162,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/gaming-mice/gm-atk-phantom-1.webp",
-      "/images/products/gaming-mice/gm-atk-phantom-2.webp",
-      "/images/products/gaming-mice/gm-atk-phantom-3.webp",
-      "/images/products/gaming-mice/gm-atk-phantom-4.webp"
+      "/cdn/products/gaming-mice/gm-atk-phantom-1.webp",
+      "/cdn/products/gaming-mice/gm-atk-phantom-2.webp",
+      "/cdn/products/gaming-mice/gm-atk-phantom-3.webp",
+      "/cdn/products/gaming-mice/gm-atk-phantom-4.webp"
     ],
     "variants": [
       {
@@ -205,10 +205,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/gaming-mice/gm-wlm-bxpro-1.webp",
-      "/images/products/gaming-mice/gm-wlm-bxpro-2.webp",
-      "/images/products/gaming-mice/gm-wlm-bxpro-3.webp",
-      "/images/products/gaming-mice/gm-wlm-bxpro-4.webp"
+      "/cdn/products/gaming-mice/gm-wlm-bxpro-1.webp",
+      "/cdn/products/gaming-mice/gm-wlm-bxpro-2.webp",
+      "/cdn/products/gaming-mice/gm-wlm-bxpro-3.webp",
+      "/cdn/products/gaming-mice/gm-wlm-bxpro-4.webp"
     ],
     "variants": [
       {
@@ -254,10 +254,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/gaming-mice/gm-pls-x2cl-1.webp",
-      "/images/products/gaming-mice/gm-pls-x2cl-2.webp",
-      "/images/products/gaming-mice/gm-pls-x2cl-3.webp",
-      "/images/products/gaming-mice/gm-pls-x2cl-4.webp"
+      "/cdn/products/gaming-mice/gm-pls-x2cl-1.webp",
+      "/cdn/products/gaming-mice/gm-pls-x2cl-2.webp",
+      "/cdn/products/gaming-mice/gm-pls-x2cl-3.webp",
+      "/cdn/products/gaming-mice/gm-pls-x2cl-4.webp"
     ],
     "variants": [
       {
@@ -297,10 +297,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/gaming-mice/gm-pls-fein01-1.webp",
-      "/images/products/gaming-mice/gm-pls-fein01-2.webp",
-      "/images/products/gaming-mice/gm-pls-fein01-3.webp",
-      "/images/products/gaming-mice/gm-pls-fein01-4.webp"
+      "/cdn/products/gaming-mice/gm-pls-fein01-1.webp",
+      "/cdn/products/gaming-mice/gm-pls-fein01-2.webp",
+      "/cdn/products/gaming-mice/gm-pls-fein01-3.webp",
+      "/cdn/products/gaming-mice/gm-pls-fein01-4.webp"
     ],
     "variants": [
       {
@@ -340,10 +340,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/gaming-mice/gm-mch-a7v3-1.webp",
-      "/images/products/gaming-mice/gm-mch-a7v3-2.webp",
-      "/images/products/gaming-mice/gm-mch-a7v3-3.webp",
-      "/images/products/gaming-mice/gm-mch-a7v3-4.webp"
+      "/cdn/products/gaming-mice/gm-mch-a7v3-1.webp",
+      "/cdn/products/gaming-mice/gm-mch-a7v3-2.webp",
+      "/cdn/products/gaming-mice/gm-mch-a7v3-3.webp",
+      "/cdn/products/gaming-mice/gm-mch-a7v3-4.webp"
     ],
     "variants": [
       {
@@ -389,10 +389,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/gaming-mice/gm-mch-a5v3-1.webp",
-      "/images/products/gaming-mice/gm-mch-a5v3-2.webp",
-      "/images/products/gaming-mice/gm-mch-a5v3-3.webp",
-      "/images/products/gaming-mice/gm-mch-a5v3-4.webp"
+      "/cdn/products/gaming-mice/gm-mch-a5v3-1.webp",
+      "/cdn/products/gaming-mice/gm-mch-a5v3-2.webp",
+      "/cdn/products/gaming-mice/gm-mch-a5v3-3.webp",
+      "/cdn/products/gaming-mice/gm-mch-a5v3-4.webp"
     ],
     "variants": [
       {
@@ -432,10 +432,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/gaming-mice/gm-log-gpx3-1.webp",
-      "/images/products/gaming-mice/gm-log-gpx3-2.webp",
-      "/images/products/gaming-mice/gm-log-gpx3-3.webp",
-      "/images/products/gaming-mice/gm-log-gpx3-4.webp"
+      "/cdn/products/gaming-mice/gm-log-gpx3-1.webp",
+      "/cdn/products/gaming-mice/gm-log-gpx3-2.webp",
+      "/cdn/products/gaming-mice/gm-log-gpx3-3.webp",
+      "/cdn/products/gaming-mice/gm-log-gpx3-4.webp"
     ],
     "variants": [
       {
@@ -475,10 +475,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "48 Months Wooting Official"
     },
     "images": [
-      "/images/products/keyboards/kb-wtg-80he-1.webp",
-      "/images/products/keyboards/kb-wtg-80he-2.webp",
-      "/images/products/keyboards/kb-wtg-80he-3.webp",
-      "/images/products/keyboards/kb-wtg-80he-4.webp"
+      "/cdn/products/keyboards/kb-wtg-80he-1.webp",
+      "/cdn/products/keyboards/kb-wtg-80he-2.webp",
+      "/cdn/products/keyboards/kb-wtg-80he-3.webp",
+      "/cdn/products/keyboards/kb-wtg-80he-4.webp"
     ],
     "variants": [
       {
@@ -524,10 +524,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "48 Months Wooting Official"
     },
     "images": [
-      "/images/products/keyboards/kb-wtg-60hev2-1.webp",
-      "/images/products/keyboards/kb-wtg-60hev2-2.webp",
-      "/images/products/keyboards/kb-wtg-60hev2-3.webp",
-      "/images/products/keyboards/kb-wtg-60hev2-4.webp"
+      "/cdn/products/keyboards/kb-wtg-60hev2-1.webp",
+      "/cdn/products/keyboards/kb-wtg-60hev2-2.webp",
+      "/cdn/products/keyboards/kb-wtg-60hev2-3.webp",
+      "/cdn/products/keyboards/kb-wtg-60hev2-4.webp"
     ],
     "variants": [
       {
@@ -567,9 +567,9 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/keyboards/kb-atk-rs6v2-1.webp",
-      "/images/products/keyboards/kb-atk-rs6v2-2.webp",
-      "/images/products/keyboards/kb-atk-rs6v2-3.webp"
+      "/cdn/products/keyboards/kb-atk-rs6v2-1.webp",
+      "/cdn/products/keyboards/kb-atk-rs6v2-2.webp",
+      "/cdn/products/keyboards/kb-atk-rs6v2-3.webp"
     ],
     "variants": [
       {
@@ -614,10 +614,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/keyboards/kb-atk-rs8-1.webp",
-      "/images/products/keyboards/kb-atk-rs8-2.webp",
-      "/images/products/keyboards/kb-atk-rs8-3.webp",
-      "/images/products/keyboards/kb-atk-rs8-4.webp"
+      "/cdn/products/keyboards/kb-atk-rs8-1.webp",
+      "/cdn/products/keyboards/kb-atk-rs8-2.webp",
+      "/cdn/products/keyboards/kb-atk-rs8-3.webp",
+      "/cdn/products/keyboards/kb-atk-rs8-4.webp"
     ],
     "variants": [
       {
@@ -657,10 +657,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/keyboards/kb-mch-ace68v2-1.webp",
-      "/images/products/keyboards/kb-mch-ace68v2-2.webp",
-      "/images/products/keyboards/kb-mch-ace68v2-3.webp",
-      "/images/products/keyboards/kb-mch-ace68v2-4.webp"
+      "/cdn/products/keyboards/kb-mch-ace68v2-1.webp",
+      "/cdn/products/keyboards/kb-mch-ace68v2-2.webp",
+      "/cdn/products/keyboards/kb-mch-ace68v2-3.webp",
+      "/cdn/products/keyboards/kb-mch-ace68v2-4.webp"
     ],
     "variants": [
       {
@@ -700,10 +700,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/keyboards/kb-mch-ace68gt-1.webp",
-      "/images/products/keyboards/kb-mch-ace68gt-2.webp",
-      "/images/products/keyboards/kb-mch-ace68gt-3.webp",
-      "/images/products/keyboards/kb-mch-ace68gt-4.webp"
+      "/cdn/products/keyboards/kb-mch-ace68gt-1.webp",
+      "/cdn/products/keyboards/kb-mch-ace68gt-2.webp",
+      "/cdn/products/keyboards/kb-mch-ace68gt-3.webp",
+      "/cdn/products/keyboards/kb-mch-ace68gt-4.webp"
     ],
     "variants": [
       {
@@ -743,10 +743,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/keyboards/kb-iqx-ez63-1.webp",
-      "/images/products/keyboards/kb-iqx-ez63-2.webp",
-      "/images/products/keyboards/kb-iqx-ez63-3.webp",
-      "/images/products/keyboards/kb-iqx-ez63-4.webp"
+      "/cdn/products/keyboards/kb-iqx-ez63-1.webp",
+      "/cdn/products/keyboards/kb-iqx-ez63-2.webp",
+      "/cdn/products/keyboards/kb-iqx-ez63-3.webp",
+      "/cdn/products/keyboards/kb-iqx-ez63-4.webp"
     ],
     "variants": [
       {
@@ -786,10 +786,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/keyboards/kb-iqx-magi65-1.webp",
-      "/images/products/keyboards/kb-iqx-magi65-2.webp",
-      "/images/products/keyboards/kb-iqx-magi65-3.webp",
-      "/images/products/keyboards/kb-iqx-magi65-4.webp"
+      "/cdn/products/keyboards/kb-iqx-magi65-1.webp",
+      "/cdn/products/keyboards/kb-iqx-magi65-2.webp",
+      "/cdn/products/keyboards/kb-iqx-magi65-3.webp",
+      "/cdn/products/keyboards/kb-iqx-magi65-4.webp"
     ],
     "variants": [
       {
@@ -829,10 +829,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/keyboards/kb-iqx-ec75-1.webp",
-      "/images/products/keyboards/kb-iqx-ec75-2.jpg",
-      "/images/products/keyboards/kb-iqx-ec75-3.webp",
-      "/images/products/keyboards/kb-iqx-ec75-4.webp"
+      "/cdn/products/keyboards/kb-iqx-ec75-1.webp",
+      "/cdn/products/keyboards/kb-iqx-ec75-2.jpg",
+      "/cdn/products/keyboards/kb-iqx-ec75-3.webp",
+      "/cdn/products/keyboards/kb-iqx-ec75-4.webp"
     ],
     "variants": [
       {
@@ -872,10 +872,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/keyboards/kb-mlg-made68u-1.webp",
-      "/images/products/keyboards/kb-mlg-made68u-2.jpg",
-      "/images/products/keyboards/kb-mlg-made68u-3.webp",
-      "/images/products/keyboards/kb-mlg-made68u-4.webp"
+      "/cdn/products/keyboards/kb-mlg-made68u-1.webp",
+      "/cdn/products/keyboards/kb-mlg-made68u-2.jpg",
+      "/cdn/products/keyboards/kb-mlg-made68u-3.webp",
+      "/cdn/products/keyboards/kb-mlg-made68u-4.webp"
     ],
     "variants": [
       {
@@ -915,10 +915,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "Authentic Japan Import"
     },
     "images": [
-      "/images/products/mousepads/mp-art-zero-1.webp",
-      "/images/products/mousepads/mp-art-zero-2.jpg",
-      "/images/products/mousepads/mp-art-zero-3.webp",
-      "/images/products/mousepads/mp-art-zero-4.jpg"
+      "/cdn/products/mousepads/mp-art-zero-1.webp",
+      "/cdn/products/mousepads/mp-art-zero-2.jpg",
+      "/cdn/products/mousepads/mp-art-zero-3.webp",
+      "/cdn/products/mousepads/mp-art-zero-4.jpg"
     ],
     "variants": [
       {
@@ -964,10 +964,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "Authentic Japan Import"
     },
     "images": [
-      "/images/products/mousepads/mp-art-type99-1.webp",
-      "/images/products/mousepads/mp-art-type99-2.jpg",
-      "/images/products/mousepads/mp-art-type99-3.webp",
-      "/images/products/mousepads/mp-art-type99-4.jpg"
+      "/cdn/products/mousepads/mp-art-type99-1.webp",
+      "/cdn/products/mousepads/mp-art-type99-2.jpg",
+      "/cdn/products/mousepads/mp-art-type99-3.webp",
+      "/cdn/products/mousepads/mp-art-type99-4.jpg"
     ],
     "variants": [
       {
@@ -1007,10 +1007,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "Authentic Japan Import"
     },
     "images": [
-      "/images/products/mousepads/mp-art-otsu2-1.webp",
-      "/images/products/mousepads/mp-art-otsu2-2.jpg",
-      "/images/products/mousepads/mp-art-otsu2-3.webp",
-      "/images/products/mousepads/mp-art-otsu2-4.jpg"
+      "/cdn/products/mousepads/mp-art-otsu2-1.webp",
+      "/cdn/products/mousepads/mp-art-otsu2-2.jpg",
+      "/cdn/products/mousepads/mp-art-otsu2-3.webp",
+      "/cdn/products/mousepads/mp-art-otsu2-4.jpg"
     ],
     "variants": [
       {
@@ -1050,10 +1050,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "Authentic Japan Import"
     },
     "images": [
-      "/images/products/mousepads/mp-art-raiden-1.webp",
-      "/images/products/mousepads/mp-art-raiden-2.webp",
-      "/images/products/mousepads/mp-art-raiden-3.jpg",
-      "/images/products/mousepads/mp-art-raiden-4.webp"
+      "/cdn/products/mousepads/mp-art-raiden-1.webp",
+      "/cdn/products/mousepads/mp-art-raiden-2.webp",
+      "/cdn/products/mousepads/mp-art-raiden-3.jpg",
+      "/cdn/products/mousepads/mp-art-raiden-4.webp"
     ],
     "variants": [
       {
@@ -1093,10 +1093,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "Authentic Japan Import"
     },
     "images": [
-      "/images/products/mousepads/mp-art-hien-1.webp",
-      "/images/products/mousepads/mp-art-hien-2.webp",
-      "/images/products/mousepads/mp-art-hien-3.jpg",
-      "/images/products/mousepads/mp-art-hien-4.webp"
+      "/cdn/products/mousepads/mp-art-hien-1.webp",
+      "/cdn/products/mousepads/mp-art-hien-2.webp",
+      "/cdn/products/mousepads/mp-art-hien-3.jpg",
+      "/cdn/products/mousepads/mp-art-hien-4.webp"
     ],
     "variants": [
       {
@@ -1136,10 +1136,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/mousepads/mp-pls-saturn-1.png",
-      "/images/products/mousepads/mp-pls-saturn-2.png",
-      "/images/products/mousepads/mp-pls-saturn-3.png",
-      "/images/products/mousepads/mp-pls-saturn-4.png"
+      "/cdn/products/mousepads/mp-pls-saturn-1.png",
+      "/cdn/products/mousepads/mp-pls-saturn-2.png",
+      "/cdn/products/mousepads/mp-pls-saturn-3.png",
+      "/cdn/products/mousepads/mp-pls-saturn-4.png"
     ],
     "variants": [
       {
@@ -1179,10 +1179,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/mousepads/mp-pls-parac2-1.jpg",
-      "/images/products/mousepads/mp-pls-parac2-2.jpg",
-      "/images/products/mousepads/mp-pls-parac2-3.jpg",
-      "/images/products/mousepads/mp-pls-parac2-4.jpg"
+      "/cdn/products/mousepads/mp-pls-parac2-1.jpg",
+      "/cdn/products/mousepads/mp-pls-parac2-2.jpg",
+      "/cdn/products/mousepads/mp-pls-parac2-3.jpg",
+      "/cdn/products/mousepads/mp-pls-parac2-4.jpg"
     ],
     "variants": [
       {
@@ -1222,10 +1222,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/mousepads/mp-atk-riffle-1.webp",
-      "/images/products/mousepads/mp-atk-riffle-2.webp",
-      "/images/products/mousepads/mp-atk-riffle-3.webp",
-      "/images/products/mousepads/mp-atk-riffle-4.webp"
+      "/cdn/products/mousepads/mp-atk-riffle-1.webp",
+      "/cdn/products/mousepads/mp-atk-riffle-2.webp",
+      "/cdn/products/mousepads/mp-atk-riffle-3.webp",
+      "/cdn/products/mousepads/mp-atk-riffle-4.webp"
     ],
     "variants": [
       {
@@ -1265,10 +1265,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/mousepads/mp-atk-lev-1.webp",
-      "/images/products/mousepads/mp-atk-lev-2.webp",
-      "/images/products/mousepads/mp-atk-lev-3.webp",
-      "/images/products/mousepads/mp-atk-lev-4.webp"
+      "/cdn/products/mousepads/mp-atk-lev-1.webp",
+      "/cdn/products/mousepads/mp-atk-lev-2.webp",
+      "/cdn/products/mousepads/mp-atk-lev-3.webp",
+      "/cdn/products/mousepads/mp-atk-lev-4.webp"
     ],
     "variants": [
       {
@@ -1302,10 +1302,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/mousepads/mp-fnc-dash2-1.webp",
-      "/images/products/mousepads/mp-fnc-dash2-2.webp",
-      "/images/products/mousepads/mp-fnc-dash2-3.webp",
-      "/images/products/mousepads/mp-fnc-dash2-4.webp"
+      "/cdn/products/mousepads/mp-fnc-dash2-1.webp",
+      "/cdn/products/mousepads/mp-fnc-dash2-2.webp",
+      "/cdn/products/mousepads/mp-fnc-dash2-3.webp",
+      "/cdn/products/mousepads/mp-fnc-dash2-4.webp"
     ],
     "variants": [
       {
@@ -1339,10 +1339,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/mouse-accessories/ma-pls-8kdgl-1.webp",
-      "/images/products/mouse-accessories/ma-pls-8kdgl-2.webp",
-      "/images/products/mouse-accessories/ma-pls-8kdgl-3.webp",
-      "/images/products/mouse-accessories/ma-pls-8kdgl-4.webp"
+      "/cdn/products/mouse-accessories/ma-pls-8kdgl-1.webp",
+      "/cdn/products/mouse-accessories/ma-pls-8kdgl-2.webp",
+      "/cdn/products/mouse-accessories/ma-pls-8kdgl-3.webp",
+      "/cdn/products/mouse-accessories/ma-pls-8kdgl-4.webp"
     ],
     "variants": [
       {
@@ -1382,10 +1382,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/mouse-accessories/ma-lmz-8kdgl-1.webp",
-      "/images/products/mouse-accessories/ma-lmz-8kdgl-2.webp",
-      "/images/products/mouse-accessories/ma-lmz-8kdgl-3.webp",
-      "/images/products/mouse-accessories/ma-lmz-8kdgl-4.webp"
+      "/cdn/products/mouse-accessories/ma-lmz-8kdgl-1.webp",
+      "/cdn/products/mouse-accessories/ma-lmz-8kdgl-2.webp",
+      "/cdn/products/mouse-accessories/ma-lmz-8kdgl-3.webp",
+      "/cdn/products/mouse-accessories/ma-lmz-8kdgl-4.webp"
     ],
     "variants": [
       {
@@ -1425,10 +1425,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/mouse-accessories/ma-hit-8kdgl-1.webp",
-      "/images/products/mouse-accessories/ma-hit-8kdgl-2.webp",
-      "/images/products/mouse-accessories/ma-hit-8kdgl-3.webp",
-      "/images/products/mouse-accessories/ma-hit-8kdgl-4.webp"
+      "/cdn/products/mouse-accessories/ma-hit-8kdgl-1.webp",
+      "/cdn/products/mouse-accessories/ma-hit-8kdgl-2.webp",
+      "/cdn/products/mouse-accessories/ma-hit-8kdgl-3.webp",
+      "/cdn/products/mouse-accessories/ma-hit-8kdgl-4.webp"
     ],
     "variants": [
       {
@@ -1468,8 +1468,8 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/mouse-accessories/ma-rzr-8kdgl-1.webp",
-      "/images/products/mouse-accessories/ma-rzr-8kdgl-2.webp"
+      "/cdn/products/mouse-accessories/ma-rzr-8kdgl-1.webp",
+      "/cdn/products/mouse-accessories/ma-rzr-8kdgl-2.webp"
     ],
     "variants": [
       {
@@ -1501,10 +1501,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "Authentic Pulsar Gear"
     },
     "images": [
-      "/images/products/mouse-accessories/ma-pls-sglide2-1.webp",
-      "/images/products/mouse-accessories/ma-pls-sglide2-2.webp",
-      "/images/products/mouse-accessories/ma-pls-sglide2-3.webp",
-      "/images/products/mouse-accessories/ma-pls-sglide2-4.webp"
+      "/cdn/products/mouse-accessories/ma-pls-sglide2-1.webp",
+      "/cdn/products/mouse-accessories/ma-pls-sglide2-2.webp",
+      "/cdn/products/mouse-accessories/ma-pls-sglide2-3.webp",
+      "/cdn/products/mouse-accessories/ma-pls-sglide2-4.webp"
     ],
     "variants": [
       {
@@ -1550,10 +1550,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "Authentic ESPTiger"
     },
     "images": [
-      "/images/products/mouse-accessories/ma-esp-icev2-1.webp",
-      "/images/products/mouse-accessories/ma-esp-icev2-2.webp",
-      "/images/products/mouse-accessories/ma-esp-icev2-3.webp",
-      "/images/products/mouse-accessories/ma-esp-icev2-4.webp"
+      "/cdn/products/mouse-accessories/ma-esp-icev2-1.webp",
+      "/cdn/products/mouse-accessories/ma-esp-icev2-2.webp",
+      "/cdn/products/mouse-accessories/ma-esp-icev2-3.webp",
+      "/cdn/products/mouse-accessories/ma-esp-icev2-4.webp"
     ],
     "variants": [
       {
@@ -1587,10 +1587,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "Authentic ESPTiger"
     },
     "images": [
-      "/images/products/mouse-accessories/ma-esp-yanziq-1.webp",
-      "/images/products/mouse-accessories/ma-esp-yanziq-2.webp",
-      "/images/products/mouse-accessories/ma-esp-yanziq-3.webp",
-      "/images/products/mouse-accessories/ma-esp-yanziq-4.webp"
+      "/cdn/products/mouse-accessories/ma-esp-yanziq-1.webp",
+      "/cdn/products/mouse-accessories/ma-esp-yanziq-2.webp",
+      "/cdn/products/mouse-accessories/ma-esp-yanziq-3.webp",
+      "/cdn/products/mouse-accessories/ma-esp-yanziq-4.webp"
     ],
     "variants": [
       {
@@ -1624,9 +1624,9 @@ const CATALOG_SEED_DATA = [
       "warranty": "Authentic Corepad"
     },
     "images": [
-      "/images/products/mouse-accessories/ma-cpd-skatepro-1.webp",
-      "/images/products/mouse-accessories/ma-cpd-skatepro-2.webp",
-      "/images/products/mouse-accessories/ma-cpd-skatepro-3.webp"
+      "/cdn/products/mouse-accessories/ma-cpd-skatepro-1.webp",
+      "/cdn/products/mouse-accessories/ma-cpd-skatepro-2.webp",
+      "/cdn/products/mouse-accessories/ma-cpd-skatepro-3.webp"
     ],
     "variants": [
       {
@@ -1665,10 +1665,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "Authentic Pulsar"
     },
     "images": [
-      "/images/products/mouse-accessories/ma-pls-sgrip-1.webp",
-      "/images/products/mouse-accessories/ma-pls-sgrip-2.webp",
-      "/images/products/mouse-accessories/ma-pls-sgrip-3.webp",
-      "/images/products/mouse-accessories/ma-pls-sgrip-4.webp"
+      "/cdn/products/mouse-accessories/ma-pls-sgrip-1.webp",
+      "/cdn/products/mouse-accessories/ma-pls-sgrip-2.webp",
+      "/cdn/products/mouse-accessories/ma-pls-sgrip-3.webp",
+      "/cdn/products/mouse-accessories/ma-pls-sgrip-4.webp"
     ],
     "variants": [
       {
@@ -1708,10 +1708,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "Authentic Corepad"
     },
     "images": [
-      "/images/products/mouse-accessories/ma-cpd-softgrp-1.webp",
-      "/images/products/mouse-accessories/ma-cpd-softgrp-2.jpg",
-      "/images/products/mouse-accessories/ma-cpd-softgrp-3.jpg",
-      "/images/products/mouse-accessories/ma-cpd-softgrp-4.jpg"
+      "/cdn/products/mouse-accessories/ma-cpd-softgrp-1.webp",
+      "/cdn/products/mouse-accessories/ma-cpd-softgrp-2.jpg",
+      "/cdn/products/mouse-accessories/ma-cpd-softgrp-3.jpg",
+      "/cdn/products/mouse-accessories/ma-cpd-softgrp-4.jpg"
     ],
     "variants": [
       {
@@ -1751,10 +1751,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/headsets/hs-atk-n9v2-1.webp",
-      "/images/products/headsets/hs-atk-n9v2-2.webp",
-      "/images/products/headsets/hs-atk-n9v2-3.webp",
-      "/images/products/headsets/hs-atk-n9v2-4.webp"
+      "/cdn/products/headsets/hs-atk-n9v2-1.webp",
+      "/cdn/products/headsets/hs-atk-n9v2-2.webp",
+      "/cdn/products/headsets/hs-atk-n9v2-3.webp",
+      "/cdn/products/headsets/hs-atk-n9v2-4.webp"
     ],
     "variants": [
       {
@@ -1794,10 +1794,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/headsets/hs-mch-r9-1.webp",
-      "/images/products/headsets/hs-mch-r9-2.webp",
-      "/images/products/headsets/hs-mch-r9-3.webp",
-      "/images/products/headsets/hs-mch-r9-4.webp"
+      "/cdn/products/headsets/hs-mch-r9-1.webp",
+      "/cdn/products/headsets/hs-mch-r9-2.webp",
+      "/cdn/products/headsets/hs-mch-r9-3.webp",
+      "/cdn/products/headsets/hs-mch-r9-4.webp"
     ],
     "variants": [
       {
@@ -1837,10 +1837,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/headsets/hs-rzr-bsv3pcs-1.webp",
-      "/images/products/headsets/hs-rzr-bsv3pcs-2.webp",
-      "/images/products/headsets/hs-rzr-bsv3pcs-3.webp",
-      "/images/products/headsets/hs-rzr-bsv3pcs-4.webp"
+      "/cdn/products/headsets/hs-rzr-bsv3pcs-1.webp",
+      "/cdn/products/headsets/hs-rzr-bsv3pcs-2.webp",
+      "/cdn/products/headsets/hs-rzr-bsv3pcs-3.webp",
+      "/cdn/products/headsets/hs-rzr-bsv3pcs-4.webp"
     ],
     "variants": [
       {
@@ -1880,10 +1880,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/headsets/hs-rzr-bsv3x-1.webp",
-      "/images/products/headsets/hs-rzr-bsv3x-2.webp",
-      "/images/products/headsets/hs-rzr-bsv3x-3.webp",
-      "/images/products/headsets/hs-rzr-bsv3x-4.webp"
+      "/cdn/products/headsets/hs-rzr-bsv3x-1.webp",
+      "/cdn/products/headsets/hs-rzr-bsv3x-2.webp",
+      "/cdn/products/headsets/hs-rzr-bsv3x-3.webp",
+      "/cdn/products/headsets/hs-rzr-bsv3x-4.webp"
     ],
     "variants": [
       {
@@ -1917,10 +1917,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/headsets/hs-hpx-c3sw-1.webp",
-      "/images/products/headsets/hs-hpx-c3sw-2.webp",
-      "/images/products/headsets/hs-hpx-c3sw-3.webp",
-      "/images/products/headsets/hs-hpx-c3sw-4.webp"
+      "/cdn/products/headsets/hs-hpx-c3sw-1.webp",
+      "/cdn/products/headsets/hs-hpx-c3sw-2.webp",
+      "/cdn/products/headsets/hs-hpx-c3sw-3.webp",
+      "/cdn/products/headsets/hs-hpx-c3sw-4.webp"
     ],
     "variants": [
       {
@@ -1960,10 +1960,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/headsets/hs-hpx-c3wr-1.webp",
-      "/images/products/headsets/hs-hpx-c3wr-2.webp",
-      "/images/products/headsets/hs-hpx-c3wr-3.webp",
-      "/images/products/headsets/hs-hpx-c3wr-4.webp"
+      "/cdn/products/headsets/hs-hpx-c3wr-1.webp",
+      "/cdn/products/headsets/hs-hpx-c3wr-2.webp",
+      "/cdn/products/headsets/hs-hpx-c3wr-3.webp",
+      "/cdn/products/headsets/hs-hpx-c3wr-4.webp"
     ],
     "variants": [
       {
@@ -2003,10 +2003,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/headsets/hs-log-gpx3h-1.webp",
-      "/images/products/headsets/hs-log-gpx3h-2.webp",
-      "/images/products/headsets/hs-log-gpx3h-3.webp",
-      "/images/products/headsets/hs-log-gpx3h-4.webp"
+      "/cdn/products/headsets/hs-log-gpx3h-1.webp",
+      "/cdn/products/headsets/hs-log-gpx3h-2.webp",
+      "/cdn/products/headsets/hs-log-gpx3h-3.webp",
+      "/cdn/products/headsets/hs-log-gpx3h-4.webp"
     ],
     "variants": [
       {
@@ -2046,8 +2046,8 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/headsets/hs-log-g733-1.webp",
-      "/images/products/headsets/hs-log-g733-2.webp"
+      "/cdn/products/headsets/hs-log-g733-1.webp",
+      "/cdn/products/headsets/hs-log-g733-2.webp"
     ],
     "variants": [
       {
@@ -2085,10 +2085,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/headsets/hs-wlm-huan-1.webp",
-      "/images/products/headsets/hs-wlm-huan-2.webp",
-      "/images/products/headsets/hs-wlm-huan-3.webp",
-      "/images/products/headsets/hs-wlm-huan-4.webp"
+      "/cdn/products/headsets/hs-wlm-huan-1.webp",
+      "/cdn/products/headsets/hs-wlm-huan-2.webp",
+      "/cdn/products/headsets/hs-wlm-huan-3.webp",
+      "/cdn/products/headsets/hs-wlm-huan-4.webp"
     ],
     "variants": [
       {
@@ -2122,10 +2122,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "12 Months Official"
     },
     "images": [
-      "/images/products/headsets/hs-wlm-yuiem-1.webp",
-      "/images/products/headsets/hs-wlm-yuiem-2.webp",
-      "/images/products/headsets/hs-wlm-yuiem-3.webp",
-      "/images/products/headsets/hs-wlm-yuiem-4.jpg"
+      "/cdn/products/headsets/hs-wlm-yuiem-1.webp",
+      "/cdn/products/headsets/hs-wlm-yuiem-2.webp",
+      "/cdn/products/headsets/hs-wlm-yuiem-3.webp",
+      "/cdn/products/headsets/hs-wlm-yuiem-4.jpg"
     ],
     "variants": [
       {
@@ -2159,10 +2159,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "60 Months Structural"
     },
     "images": [
-      "/images/products/ergonomic-chairs/ec-oka-cont2-1.webp",
-      "/images/products/ergonomic-chairs/ec-oka-cont2-2.webp",
-      "/images/products/ergonomic-chairs/ec-oka-cont2-3.webp",
-      "/images/products/ergonomic-chairs/ec-oka-cont2-4.webp"
+      "/cdn/products/ergonomic-chairs/ec-oka-cont2-1.webp",
+      "/cdn/products/ergonomic-chairs/ec-oka-cont2-2.webp",
+      "/cdn/products/ergonomic-chairs/ec-oka-cont2-3.webp",
+      "/cdn/products/ergonomic-chairs/ec-oka-cont2-4.webp"
     ],
     "variants": [
       {
@@ -2202,10 +2202,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "60 Months Structural"
     },
     "images": [
-      "/images/products/ergonomic-chairs/ec-oka-sabrina-1.jpg",
-      "/images/products/ergonomic-chairs/ec-oka-sabrina-2.jpg",
-      "/images/products/ergonomic-chairs/ec-oka-sabrina-3.jpg",
-      "/images/products/ergonomic-chairs/ec-oka-sabrina-4.jpg"
+      "/cdn/products/ergonomic-chairs/ec-oka-sabrina-1.jpg",
+      "/cdn/products/ergonomic-chairs/ec-oka-sabrina-2.jpg",
+      "/cdn/products/ergonomic-chairs/ec-oka-sabrina-3.jpg",
+      "/cdn/products/ergonomic-chairs/ec-oka-sabrina-4.jpg"
     ],
     "variants": [
       {
@@ -2245,10 +2245,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "60 Months Structural"
     },
     "images": [
-      "/images/products/ergonomic-chairs/ec-oka-finora-1.jpg",
-      "/images/products/ergonomic-chairs/ec-oka-finora-2.jpg",
-      "/images/products/ergonomic-chairs/ec-oka-finora-3.jpg",
-      "/images/products/ergonomic-chairs/ec-oka-finora-4.jpg"
+      "/cdn/products/ergonomic-chairs/ec-oka-finora-1.jpg",
+      "/cdn/products/ergonomic-chairs/ec-oka-finora-2.jpg",
+      "/cdn/products/ergonomic-chairs/ec-oka-finora-3.jpg",
+      "/cdn/products/ergonomic-chairs/ec-oka-finora-4.jpg"
     ],
     "variants": [
       {
@@ -2282,10 +2282,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "60 Months Structural"
     },
     "images": [
-      "/images/products/ergonomic-chairs/ec-oka-sylphy-1.webp",
-      "/images/products/ergonomic-chairs/ec-oka-sylphy-2.webp",
-      "/images/products/ergonomic-chairs/ec-oka-sylphy-3.webp",
-      "/images/products/ergonomic-chairs/ec-oka-sylphy-4.webp"
+      "/cdn/products/ergonomic-chairs/ec-oka-sylphy-1.webp",
+      "/cdn/products/ergonomic-chairs/ec-oka-sylphy-2.webp",
+      "/cdn/products/ergonomic-chairs/ec-oka-sylphy-3.webp",
+      "/cdn/products/ergonomic-chairs/ec-oka-sylphy-4.webp"
     ],
     "variants": [
       {
@@ -2325,9 +2325,9 @@ const CATALOG_SEED_DATA = [
       "warranty": "60 Months Official"
     },
     "images": [
-      "/images/products/ergonomic-chairs/ec-and-kaiser3-1.webp",
-      "/images/products/ergonomic-chairs/ec-and-kaiser3-2.webp",
-      "/images/products/ergonomic-chairs/ec-and-kaiser3-3.webp"
+      "/cdn/products/ergonomic-chairs/ec-and-kaiser3-1.webp",
+      "/cdn/products/ergonomic-chairs/ec-and-kaiser3-2.webp",
+      "/cdn/products/ergonomic-chairs/ec-and-kaiser3-3.webp"
     ],
     "variants": [
       {
@@ -2366,10 +2366,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "60 Months Official"
     },
     "images": [
-      "/images/products/ergonomic-chairs/ec-and-kaiser4-1.webp",
-      "/images/products/ergonomic-chairs/ec-and-kaiser4-2.webp",
-      "/images/products/ergonomic-chairs/ec-and-kaiser4-3.webp",
-      "/images/products/ergonomic-chairs/ec-and-kaiser4-4.webp"
+      "/cdn/products/ergonomic-chairs/ec-and-kaiser4-1.webp",
+      "/cdn/products/ergonomic-chairs/ec-and-kaiser4-2.webp",
+      "/cdn/products/ergonomic-chairs/ec-and-kaiser4-3.webp",
+      "/cdn/products/ergonomic-chairs/ec-and-kaiser4-4.webp"
     ],
     "variants": [
       {
@@ -2409,10 +2409,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "36 Months Official"
     },
     "images": [
-      "/images/products/ergonomic-chairs/ec-and-xair-1.webp",
-      "/images/products/ergonomic-chairs/ec-and-xair-2.webp",
-      "/images/products/ergonomic-chairs/ec-and-xair-3.webp",
-      "/images/products/ergonomic-chairs/ec-and-xair-4.webp"
+      "/cdn/products/ergonomic-chairs/ec-and-xair-1.webp",
+      "/cdn/products/ergonomic-chairs/ec-and-xair-2.webp",
+      "/cdn/products/ergonomic-chairs/ec-and-xair-3.webp",
+      "/cdn/products/ergonomic-chairs/ec-and-xair-4.webp"
     ],
     "variants": [
       {
@@ -2446,10 +2446,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "36 Months Official"
     },
     "images": [
-      "/images/products/ergonomic-chairs/ec-sih-c300v2-1.webp",
-      "/images/products/ergonomic-chairs/ec-sih-c300v2-2.webp",
-      "/images/products/ergonomic-chairs/ec-sih-c300v2-3.webp",
-      "/images/products/ergonomic-chairs/ec-sih-c300v2-4.webp"
+      "/cdn/products/ergonomic-chairs/ec-sih-c300v2-1.webp",
+      "/cdn/products/ergonomic-chairs/ec-sih-c300v2-2.webp",
+      "/cdn/products/ergonomic-chairs/ec-sih-c300v2-3.webp",
+      "/cdn/products/ergonomic-chairs/ec-sih-c300v2-4.webp"
     ],
     "variants": [
       {
@@ -2489,10 +2489,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "36 Months Official"
     },
     "images": [
-      "/images/products/ergonomic-chairs/ec-hbd-e3ultra-1.webp",
-      "/images/products/ergonomic-chairs/ec-hbd-e3ultra-2.webp",
-      "/images/products/ergonomic-chairs/ec-hbd-e3ultra-3.webp",
-      "/images/products/ergonomic-chairs/ec-hbd-e3ultra-4.webp"
+      "/cdn/products/ergonomic-chairs/ec-hbd-e3ultra-1.webp",
+      "/cdn/products/ergonomic-chairs/ec-hbd-e3ultra-2.webp",
+      "/cdn/products/ergonomic-chairs/ec-hbd-e3ultra-3.webp",
+      "/cdn/products/ergonomic-chairs/ec-hbd-e3ultra-4.webp"
     ],
     "variants": [
       {
@@ -2532,10 +2532,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "36 Months Official"
     },
     "images": [
-      "/images/products/ergonomic-chairs/ec-hbd-p2ultra-1.webp",
-      "/images/products/ergonomic-chairs/ec-hbd-p2ultra-2.webp",
-      "/images/products/ergonomic-chairs/ec-hbd-p2ultra-3.webp",
-      "/images/products/ergonomic-chairs/ec-hbd-p2ultra-4.webp"
+      "/cdn/products/ergonomic-chairs/ec-hbd-p2ultra-1.webp",
+      "/cdn/products/ergonomic-chairs/ec-hbd-p2ultra-2.webp",
+      "/cdn/products/ergonomic-chairs/ec-hbd-p2ultra-3.webp",
+      "/cdn/products/ergonomic-chairs/ec-hbd-p2ultra-4.webp"
     ],
     "variants": [
       {
@@ -2575,10 +2575,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months ASUS Global"
     },
     "images": [
-      "/images/products/laptops/lp-asu-g14-1.webp",
-      "/images/products/laptops/lp-asu-g14-2.webp",
-      "/images/products/laptops/lp-asu-g14-3.webp",
-      "/images/products/laptops/lp-asu-g14-4.webp"
+      "/cdn/products/laptops/lp-asu-g14-1.webp",
+      "/cdn/products/laptops/lp-asu-g14-2.webp",
+      "/cdn/products/laptops/lp-asu-g14-3.webp",
+      "/cdn/products/laptops/lp-asu-g14-4.webp"
     ],
     "variants": [
       {
@@ -2618,10 +2618,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months ASUS Global"
     },
     "images": [
-      "/images/products/laptops/lp-asu-g16-1.webp",
-      "/images/products/laptops/lp-asu-g16-2.webp",
-      "/images/products/laptops/lp-asu-g16-3.webp",
-      "/images/products/laptops/lp-asu-g16-4.webp"
+      "/cdn/products/laptops/lp-asu-g16-1.webp",
+      "/cdn/products/laptops/lp-asu-g16-2.webp",
+      "/cdn/products/laptops/lp-asu-g16-3.webp",
+      "/cdn/products/laptops/lp-asu-g16-4.webp"
     ],
     "variants": [
       {
@@ -2661,10 +2661,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months ASUS Global"
     },
     "images": [
-      "/images/products/laptops/lp-asu-scar16-1.webp",
-      "/images/products/laptops/lp-asu-scar16-2.webp",
-      "/images/products/laptops/lp-asu-scar16-3.webp",
-      "/images/products/laptops/lp-asu-scar16-4.webp"
+      "/cdn/products/laptops/lp-asu-scar16-1.webp",
+      "/cdn/products/laptops/lp-asu-scar16-2.webp",
+      "/cdn/products/laptops/lp-asu-scar16-3.webp",
+      "/cdn/products/laptops/lp-asu-scar16-4.webp"
     ],
     "variants": [
       {
@@ -2704,10 +2704,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months ASUS Global"
     },
     "images": [
-      "/images/products/laptops/lp-asu-strixg16-1.webp",
-      "/images/products/laptops/lp-asu-strixg16-2.webp",
-      "/images/products/laptops/lp-asu-strixg16-3.webp",
-      "/images/products/laptops/lp-asu-strixg16-4.webp"
+      "/cdn/products/laptops/lp-asu-strixg16-1.webp",
+      "/cdn/products/laptops/lp-asu-strixg16-2.webp",
+      "/cdn/products/laptops/lp-asu-strixg16-3.webp",
+      "/cdn/products/laptops/lp-asu-strixg16-4.webp"
     ],
     "variants": [
       {
@@ -2747,10 +2747,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months ASUS Global"
     },
     "images": [
-      "/images/products/laptops/lp-asu-flowz13-1.webp",
-      "/images/products/laptops/lp-asu-flowz13-2.webp",
-      "/images/products/laptops/lp-asu-flowz13-3.webp",
-      "/images/products/laptops/lp-asu-flowz13-4.webp"
+      "/cdn/products/laptops/lp-asu-flowz13-1.webp",
+      "/cdn/products/laptops/lp-asu-flowz13-2.webp",
+      "/cdn/products/laptops/lp-asu-flowz13-3.webp",
+      "/cdn/products/laptops/lp-asu-flowz13-4.webp"
     ],
     "variants": [
       {
@@ -2776,7 +2776,7 @@ const CATALOG_SEED_DATA = [
   {
     "skuPrefix": "LP-ASU-TUFA14",
     "name": "ASUS TUF Gaming A14 Ultraportable",
-    "brand": "ASUS ROG",
+    "brand": "ASUS",
     "category": "Laptops",
     "featured": false,
     "rating": 4.8,
@@ -2790,10 +2790,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/laptops/lp-asu-tufa14-1.webp",
-      "/images/products/laptops/lp-asu-tufa14-2.webp",
-      "/images/products/laptops/lp-asu-tufa14-3.webp",
-      "/images/products/laptops/lp-asu-tufa14-4.webp"
+      "/cdn/products/laptops/lp-asu-tufa14-1.webp",
+      "/cdn/products/laptops/lp-asu-tufa14-2.webp",
+      "/cdn/products/laptops/lp-asu-tufa14-3.webp",
+      "/cdn/products/laptops/lp-asu-tufa14-4.webp"
     ],
     "variants": [
       {
@@ -2813,7 +2813,7 @@ const CATALOG_SEED_DATA = [
   {
     "skuPrefix": "LP-ASU-ZENDUO",
     "name": "ASUS Zenbook DUO Dual-14\" 3K OLED",
-    "brand": "ASUS ROG",
+    "brand": "ASUS",
     "category": "Laptops",
     "featured": false,
     "rating": 4.9,
@@ -2827,10 +2827,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months Official"
     },
     "images": [
-      "/images/products/laptops/lp-asu-zenduo-1.webp",
-      "/images/products/laptops/lp-asu-zenduo-2.webp",
-      "/images/products/laptops/lp-asu-zenduo-3.webp",
-      "/images/products/laptops/lp-asu-zenduo-4.jpg"
+      "/cdn/products/laptops/lp-asu-zenduo-1.webp",
+      "/cdn/products/laptops/lp-asu-zenduo-2.webp",
+      "/cdn/products/laptops/lp-asu-zenduo-3.webp",
+      "/cdn/products/laptops/lp-asu-zenduo-4.jpg"
     ],
     "variants": [
       {
@@ -2864,10 +2864,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months MSI Global"
     },
     "images": [
-      "/images/products/laptops/lp-msi-stl16-1.webp",
-      "/images/products/laptops/lp-msi-stl16-2.webp",
-      "/images/products/laptops/lp-msi-stl16-3.webp",
-      "/images/products/laptops/lp-msi-stl16-4.webp"
+      "/cdn/products/laptops/lp-msi-stl16-1.webp",
+      "/cdn/products/laptops/lp-msi-stl16-2.webp",
+      "/cdn/products/laptops/lp-msi-stl16-3.webp",
+      "/cdn/products/laptops/lp-msi-stl16-4.webp"
     ],
     "variants": [
       {
@@ -2907,10 +2907,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months MSI Global"
     },
     "images": [
-      "/images/products/laptops/lp-msi-stla18-1.webp",
-      "/images/products/laptops/lp-msi-stla18-2.webp",
-      "/images/products/laptops/lp-msi-stla18-3.webp",
-      "/images/products/laptops/lp-msi-stla18-4.webp"
+      "/cdn/products/laptops/lp-msi-stla18-1.webp",
+      "/cdn/products/laptops/lp-msi-stla18-2.webp",
+      "/cdn/products/laptops/lp-msi-stla18-3.webp",
+      "/cdn/products/laptops/lp-msi-stla18-4.webp"
     ],
     "variants": [
       {
@@ -2944,10 +2944,10 @@ const CATALOG_SEED_DATA = [
       "warranty": "24 Months MSI Official"
     },
     "images": [
-      "/images/products/laptops/lp-msi-cyb15-1.webp",
-      "/images/products/laptops/lp-msi-cyb15-2.webp",
-      "/images/products/laptops/lp-msi-cyb15-3.webp",
-      "/images/products/laptops/lp-msi-cyb15-4.webp"
+      "/cdn/products/laptops/lp-msi-cyb15-1.webp",
+      "/cdn/products/laptops/lp-msi-cyb15-2.webp",
+      "/cdn/products/laptops/lp-msi-cyb15-3.webp",
+      "/cdn/products/laptops/lp-msi-cyb15-4.webp"
     ],
     "variants": [
       {

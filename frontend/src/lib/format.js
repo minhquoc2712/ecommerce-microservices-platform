@@ -1,3 +1,7 @@
+import { mediaUrl } from './media';
+import { formatPrice } from './pricing';
+import { locale } from './preferences';
+
 /**
  * Safely extract a numeric USD amount from either a number/string or a Money object ({ amount, currency }).
  */
@@ -13,11 +17,11 @@ export const amountOf = (v) => {
 };
 
 export const money = (n) =>
-  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amountOf(n));
+  formatPrice(amountOf(n));
 
 export const dateText = (d) =>
   d
-    ? new Date(d).toLocaleDateString('en-US', {
+    ? new Date(d).toLocaleDateString(locale(), {
         year: 'numeric',
         month: 'long',
         day: '2-digit',
@@ -57,7 +61,7 @@ export const totalStock = (p) =>
   p?.stock ??
   (p?.variants ?? []).reduce((s, v) => s + Number(v.stock ?? 0), 0);
 
-export const thumb = (p) => p?.thumbnail ?? p?.imageUrl ?? p?.images?.[0] ?? '';
+export const thumb = (p) => mediaUrl(p?.thumbnail ?? p?.imageUrl ?? p?.images?.[0]) ?? '';
 
 export const shortOrderCode = (order) => {
   if (order?.orderNumber) return order.orderNumber;
