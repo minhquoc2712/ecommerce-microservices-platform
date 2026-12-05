@@ -1,0 +1,53 @@
+\chapter*{Project Demonstration Video \& Quick Execution Guide}
+\addcontentsline{toc}{chapter}{Project Demonstration Video \& Quick Execution Guide}
+\label{ch:demo_video}
+\section*{1. System Demonstration Video}
+The end-to-end live demonstration of the \textit{ecomut} e-commerce platform (storefront UX, checkout rollback, 5-step order fulfillment, admin portal, automated tests, and Docker deployment) is publicly accessible at:
+\begin{center}
+\fbox{%
+\begin{minipage}{0.94\textwidth}
+\vspace{4pt}
+\centering
+\textbf{Video Demo Link (Group 4 -- \textit{ecomut}):}\\[4pt]
+\href{https://drive.google.com/drive/folders/1u5SrO8C2sRt9RydgdqzaxsppDPzfilzP?usp=sharing}{\url{https://drive.google.com/drive/folders/1u5SrO8C2sRt9RydgdqzaxsppDPzfilzP?usp=sharing}}
+\vspace{4pt}
+\end{minipage}%
+}
+\end{center}
+\noindent\textbf{Highlights Covered in the Video:}
+\begin{itemize}
+    \item \textbf{Storefront \& Localization:} Browsing 70 seeded products across 7 categories with local \texttt{/cdn/} multi-angle images, AJAX search/filters, VN/EN toggle, and Dark/Light theme.
+    \item \textbf{Cart, Coupon \& Atomic Rollback:} Applying promo code \texttt{WELCOME10}, simulating a payment failure to verify atomic inventory/coupon rollback, and completing checkout (Online \& COD).
+    \item \textbf{5-Step Fulfillment \& Verified Reviews:} Seller/Admin dispatching an order with 3PL tracking metadata (\texttt{PENDING} $\rightarrow$ \texttt{CONFIRMED} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED} $\rightarrow$ \texttt{COMPLETED}), followed by customer confirmation and verified product review.
+    \item \textbf{Admin Portal, Tests \& DevOps:} Product/SKU management, live \texttt{/health} observability tab, and automated verification suite execution (\texttt{npm run test:all}).
+\end{itemize}
+\section*{2. Quick Execution Instructions (Local \& Docker)}
+Complete setup guides are also provided in \texttt{README.md} and \texttt{runbook.md} at the root of the submitted source-code archive.
+\vspace{6pt}
+
+\noindent\textbf{Option A -- Fastest Local Run (Node.js 22+, No Docker Required):}
+\begin{lstlisting}[language=]
+npm run install:all
+npm run dev
+\end{lstlisting}
+\textit{Note:} If local MongoDB (\texttt{port 27017}) is not running, the backend automatically starts an embedded MongoDB instance and seeds all 70 products, 135 SKU variants, and demo accounts. Open \nolinkurl{http://localhost:5173} (Storefront), \nolinkurl{http://localhost:5173/#/admin} (Seller/Admin Portal), and \nolinkurl{http://localhost:5000/health}.
+\vspace{6pt}
+
+\noindent\textbf{Option B -- Full Containerized Stack (Docker Compose):}
+\begin{lstlisting}[language=]
+cp .env.example .env
+docker compose up --build -d
+\end{lstlisting}
+Open \nolinkurl{http://localhost:3000} (Storefront via Nginx) and \nolinkurl{http://localhost:3000/#/admin}.
+\vspace{6pt}
+
+\noindent\textbf{Automated Verification Suite:}
+\begin{lstlisting}[language=]
+npm run test:all
+\end{lstlisting}
+\vspace{4pt}
+\noindent\textbf{Pre-Seeded Demo Accounts (Password: \texttt{Password123!}):}
+\begin{itemize}
+    \item \textbf{Customer:} \texttt{customer@shop.com} \quad|\quad \textbf{Customer 2:} \texttt{alex@ecomut.edu.vn}
+    \item \textbf{Seller / Admin:} \texttt{admin@shop.com}
+\end{itemize}

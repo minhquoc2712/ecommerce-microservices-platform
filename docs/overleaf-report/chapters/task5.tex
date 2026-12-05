@@ -7,7 +7,7 @@ Building upon the Sprint~1 Minimum Viable Product (Task~4), Sprint~2 focused on 
 \section{Task 5.1: System Completion and Sprint 2 Refinements}
 \label{sec:t5_refinements}
 
-Following Sprint~1 and advisor review across both the Customer Storefront (\path{frontend/src/}) and the TypeScript Seller/Admin Portal (\path{frontend/admin/}), nine major refinements were delivered in Sprint~2 (Table~\ref{tab:t5_refinements}).
+Following Sprint~1 and advisor review across both the Customer Storefront (\texttt{frontend/src/}) and the TypeScript Seller/Admin Portal (\texttt{frontend/admin/}), nine major refinements were delivered in Sprint~2 (Table~\ref{tab:t5_refinements}).
 
 {\footnotesize
 \renewcommand{\arraystretch}{1.22}
@@ -29,23 +29,23 @@ Following Sprint~1 and advisor review across both the Customer Storefront (\path
 \endfoot
 \hline
 \endlastfoot
-Admin Cancel Order Modal (Screen A6) & {\scriptsize\path{frontend/admin/OrdersPage.tsx}}\newline{\scriptsize\path{frontend/admin/admin.css}} & Replaced native browser \texttt{prompt()} with a branded confirmation modal capturing the audit cancellation reason, displaying the atomic restock notice, and preventing double submission (UC9, UC11). \\
+Admin Cancel Order Modal (Screen A6) & {\scriptsize\texttt{frontend/admin/\allowbreak OrdersPage.tsx}}\newline{\scriptsize\texttt{frontend/admin/\allowbreak admin.css}} & Replaced native browser \texttt{prompt()} with a branded confirmation modal capturing the audit cancellation reason, displaying the atomic restock notice, and preventing double submission (UC9, UC11). \\
 \hline
-Admin Stock \& Safe-Delete Modals & {\scriptsize\path{frontend/admin/ProductsPage.tsx}}\newline{\scriptsize\path{frontend/admin/admin.css}} & Replaced all four remaining browser dialogs with dedicated modals: exact stock setter, atomic \texttt{+/-} delta adjuster with preset chips (\texttt{-10} to \texttt{+20}) and live non-negative preview, plus delete dialogs explaining HTTP~204 physical delete vs HTTP~200 soft-archival (UC8, C11). \\
+Admin Stock \& Safe-Delete Modals & {\scriptsize\texttt{frontend/admin/\allowbreak ProductsPage.tsx}}\newline{\scriptsize\texttt{frontend/admin/\allowbreak admin.css}} & Replaced all four remaining browser dialogs with dedicated modals: exact stock setter, atomic \texttt{+/-} delta adjuster with preset chips (\texttt{-10} to \texttt{+20}) and live non-negative preview, plus delete dialogs explaining HTTP~204 physical delete vs HTTP~200 soft-archival (UC8, C11). \\
 \hline
-Order Date-Range Filtering & {\scriptsize\path{frontend/admin/OrdersPage.tsx}}\newline{\scriptsize\path{frontend/admin/api.ts}} & Added \texttt{startDate} and \texttt{endDate} date pickers and a \textit{Clear filters} button to the Admin Orders view, matching the full backend \path{GET /api/v1/admin/orders} contract (UC9). \\
+Order Date-Range Filtering & {\scriptsize\texttt{frontend/admin/\allowbreak OrdersPage.tsx}}\newline{\scriptsize\texttt{frontend/admin/\allowbreak api.ts}} & Added \texttt{startDate} and \texttt{endDate} date pickers and a \textit{Clear filters} button to the Admin Orders view, matching the full backend \texttt{GET /api/v1/admin/orders} contract (UC9). \\
 \hline
-Admin Login RBAC Role Guard & {\scriptsize\path{frontend/admin/AdminApp.tsx}}\newline{\scriptsize\path{frontend/admin/types.ts}} & Verified \path{user.role === 'SELLER_ADMIN'} immediately upon administrative login so \texttt{CUSTOMER} credentials receive an inline \textit{Access denied} message rather than entering a 403-failing session (UC1, UC8, UC9). \\
+Admin Login RBAC Role Guard & {\scriptsize\texttt{frontend/admin/\allowbreak AdminApp.tsx}}\newline{\scriptsize\texttt{frontend/admin/\allowbreak types.ts}} & Verified \texttt{user.role === 'SELLER\_ADMIN'} immediately upon administrative login so \texttt{CUSTOMER} credentials receive an inline \textit{Access denied} message rather than entering a 403-failing session (UC1, UC8, UC9). \\
 \hline
-5-Step Delivery, Return \& Tracking & {\scriptsize\path{backend/orders/}}\newline{\scriptsize\path{backend/orders-admin/}} & Expanded order lifecycle to \texttt{PENDING} $\rightarrow$ \texttt{CONFIRMED} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED} $\rightarrow$ \texttt{COMPLETED} plus \texttt{RETURN\_REQUESTED} $\rightarrow$ \texttt{RETURNED} with carrier, tracking code, shipper info, delivery proof photo, and receipt confirmation (UC6, UC9). \\
+5-Step Delivery, Return \& Tracking & {\scriptsize\texttt{backend/orders/}}\newline{\scriptsize\texttt{backend/orders-admin/}} & Expanded order lifecycle to \texttt{PENDING} $\rightarrow$ \texttt{CONFIRMED} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED} $\rightarrow$ \texttt{COMPLETED} plus \texttt{RETURN\_REQUESTED} $\rightarrow$ \texttt{RETURNED} with carrier, tracking code, shipper info, delivery proof photo, and receipt confirmation (UC6, UC9). \\
 \hline
-Verified Reviews, Coupons \& Support & {\scriptsize\path{backend/reviews/}}\newline{\scriptsize\path{backend/coupons/}}\newline{\scriptsize\path{backend/support/}} & Added verified-buyer 1--5 star reviews with public photos and Admin replies (UC7), promo codes (\texttt{WELCOME10}) with atomic usage restoration on cancel/return (UC5), and 2-way support tickets. \\
+Verified Reviews, Coupons \& Support & {\scriptsize\texttt{backend/reviews/}}\newline{\scriptsize\texttt{backend/coupons/}}\newline{\scriptsize\texttt{backend/support/}} & Added verified-buyer 1--5 star reviews with public photos and Admin replies (UC7), promo codes (\texttt{WELCOME10}) with atomic usage restoration on cancel/return (UC5), and 2-way support tickets. \\
 \hline
-Shop-Owned \texttt{/cdn/} \& Bilingual UX & {\scriptsize\path{frontend/public/cdn/}}\newline{\scriptsize\path{frontend/src/}} & Migrated all 276 product and banner images into the shop's \texttt{/cdn/} media directory with Nginx caching; added VN/EN switcher, Dark/Light mode, Best Sellers ranking, and HCMUT campus map footer. \\
+Shop-Owned \texttt{/cdn/} \& Bilingual UX & {\scriptsize\texttt{frontend/public/cdn/}}\newline{\scriptsize\texttt{frontend/src/}} & Migrated all 276 product and banner images into the shop's \texttt{/cdn/} media directory with Nginx caching; added VN/EN switcher, Dark/Light mode, Best Sellers ranking, and HCMUT campus map footer. \\
 \hline
-Live System Health Dashboard & {\scriptsize\path{frontend/admin/SystemHealthPage.tsx}}\newline{\scriptsize\path{frontend/admin/AdminApp.tsx}} & Added a \textbf{System Health} tab querying \path{GET /api/v1/health} with 10-second auto-refresh, showing MongoDB state, uptime, Node.js runtime, heap/RSS memory bar, and Track~6a DevOps controls. \\
+Live System Health Dashboard & {\scriptsize\texttt{frontend/admin/\allowbreak SystemHealthPage.tsx}}\newline{\scriptsize\texttt{frontend/admin/\allowbreak AdminApp.tsx}} & Added a \textbf{System Health} tab querying \texttt{GET /api/v1/health} with 10-second auto-refresh, showing MongoDB state, uptime, Node.js runtime, heap/RSS memory bar, and Track~6a DevOps controls. \\
 \hline
-Storefront 404 Route Fallback & {\scriptsize\path{frontend/src/App.jsx}} & Added a wildcard fallback route rendering a branded 404 recovery page with one-click navigation back to the storefront catalog. \\
+Storefront 404 Route Fallback & {\scriptsize\texttt{frontend/src/App.jsx}} & Added a wildcard fallback route rendering a branded 404 recovery page with one-click navigation back to the storefront catalog. \\
 \hline
 \end{xltabular}
 }
@@ -96,21 +96,21 @@ To ensure complete quality assurance across both backend business logic and end-
 \hline
 \textbf{Test Suite / Verification Activity} & \textbf{Count} & \textbf{Execution Mode} & \textbf{Verification Scope} \\
 \hline
-{\scriptsize\path{backend/tests/unit/auth/*}} & 8 & Automated & RBAC \texttt{requireRole} 401/403 guards, bcrypt 12-round hashing, JWT login. \\
+{\scriptsize\texttt{backend/tests/unit/auth/*}} & 8 & Automated & RBAC \texttt{requireRole} 401/403 guards, bcrypt 12-round hashing, JWT login. \\
 \hline
-{\scriptsize\path{backend/tests/unit/cart/*} \& \path{catalog/*}} & 8 & Automated & Live \texttt{Decimal128} cart pricing, stock-drop caps, facet filters, archived 404. \\
+{\scriptsize\texttt{backend/tests/unit/cart/*}\newline\& \texttt{catalog/*}} & 8 & Automated & Live \texttt{Decimal128} cart pricing, stock-drop caps, facet filters, archived 404. \\
 \hline
-{\scriptsize\path{backend/tests/unit/checkout/*}} & 9 & Automated & Atomic reserve, coupon discount/rollback, payment decline rollback, COD. \\
+{\scriptsize\texttt{backend/tests/unit/checkout/*}} & 9 & Automated & Atomic reserve, coupon discount/rollback, payment decline rollback, COD. \\
 \hline
-{\scriptsize\path{backend/tests/unit/coupons/*}} & 30 & Automated & Coupon normalization, percent/fixed math, expiry, usage limits, Admin CRUD. \\
+{\scriptsize\texttt{backend/tests/unit/coupons/*}} & 30 & Automated & Coupon normalization, percent/fixed math, expiry, usage limits, Admin CRUD. \\
 \hline
-{\scriptsize\path{backend/tests/unit/system/system-scenarios.test.js}} & 18 & Automated & Sprint~2 System Suite: Normal N1--N6, Edge E1--E6, Failure F1--F5, Ops O1. \\
+{\scriptsize\texttt{backend/tests/unit/system/\allowbreak system-scenarios.test.js}} & 18 & Automated & Sprint~2 System Suite: Normal N1--N6, Edge E1--E6, Failure F1--F5, Ops O1. \\
 \hline
-{\scriptsize\path{tests/unit/admin-api.test.js}} & 25 & Automated & Live Express + MongoDB~7 HTTP suite (catalog, stock, 5-step delivery, returns, reviews). \\
+{\scriptsize\texttt{tests/unit/admin-api.test.js}} & 25 & Automated & Live Express + MongoDB~7 HTTP suite (catalog, stock, 5-step delivery, returns, reviews). \\
 \hline
-{\scriptsize\path{tests/security/authorization.test.js}} & 7 & Automated & Missing/forged/expired JWT (401) and \texttt{CUSTOMER} vs \texttt{SELLER\_ADMIN} RBAC (403). \\
+{\scriptsize\texttt{tests/security/\allowbreak authorization.test.js}} & 7 & Automated & Missing/forged/expired JWT (401) and \texttt{CUSTOMER} vs \texttt{SELLER\_ADMIN} RBAC (403). \\
 \hline
-{\scriptsize\path{tests/ops/*.test.js}} & 12 & Automated & \texttt{/health} telemetry, malformed JSON 400, error hygiene, redacted request logging. \\
+{\scriptsize\texttt{tests/ops/*.test.js}} & 12 & Automated & \texttt{/health} telemetry, malformed JSON 400, error hygiene, redacted request logging. \\
 \hline
 Dual-Session Browser \& Mobile QA & 14 flows & Manual & COD + \texttt{WELCOME10} checkout, delivery rejection \& warehouse restock, receipt photo + verified review, VN/EN \& Dark mode (320\,px--1440\,px), MongoDB restore check. \\
 \hline
@@ -147,13 +147,13 @@ N1 & Registration \& JWT authentication & Invokes \path{authService.register()} 
 \hline
 N2 & Multi-facet catalog search \& sorting & Invokes \path{catalogReadService.listPublicProducts()} across active products/variants; verifies exact \path{price_asc} and \path{price_desc} ordering. & UC2, UC3 \\
 \hline
-N3 & Live cart \texttt{Decimal128} calculation & Invokes \path{cartService.getCart()}; asserts live recomputed total (\texttt{\$239.98 USD}) and \path{stockWarning === null} when inventory suffices. & UC4 \\
+N3 & Live cart \texttt{Decimal128} calculation & Invokes \texttt{cartService.getCart()}; asserts live recomputed total (\texttt{\$239.98 USD}) and \texttt{stockWarning === null} when inventory suffices. & UC4 \\
 \hline
-N4 & End-to-end checkout orchestration & Invokes \path{checkoutService.checkout()}; verifies stock check, coupon discount, atomic stock deduction, \texttt{MOCK\_GATEWAY} approval, order creation, and cart clearance. & UC5, UC10 \\
+N4 & End-to-end checkout orchestration & Invokes \texttt{checkoutService.checkout()}; verifies stock check, coupon discount, atomic stock deduction, \texttt{MOCK\_GATEWAY} approval, order creation, and cart clearance. & UC5, UC10 \\
 \hline
-N5 & Forward-only order status progression & Invokes \path{orderService.adminUpdateStatus()}; verifies forward delivery progression succeeds while illegal skips or reversals throw \path{INVALID_STATUS_TRANSITION}. & UC9 \\
+N5 & Forward-only order status progression & Invokes \texttt{orderService.adminUpdateStatus()}; verifies forward delivery progression succeeds while illegal skips or reversals throw \texttt{INVALID\_STATUS\_TRANSITION}. & UC9 \\
 \hline
-N6 & Catalog referential integrity on delete & Invokes the Express \path{DELETE /products/:productId} handler; verifies HTTP~204 physical deletion when unreferenced vs HTTP~200 soft-archival (\path{isArchived: true}) when ordered. & UC8, UC11 \\
+N6 & Catalog referential integrity on delete & Invokes the Express \texttt{DELETE /products/:productId} handler; verifies HTTP~204 physical deletion when unreferenced vs HTTP~200 soft-archival (\texttt{isArchived: true}) when ordered. & UC8, UC11 \\
 \hline
 \end{tabularx}
 \end{table}
@@ -259,7 +259,7 @@ Complete API contracts, architecture rationale, and reproducible run instruction
 \label{sec:t5_demo}
 
 \subsection{Submission Information and External Links}
-In accordance with course submission guidelines, all external project URLs (GitHub repository, Overleaf source, Figma mockups, Video Demo link), local/containerized demo endpoints, and pre-seeded demo credentials are maintained cleanly in the accompanying plain-text file \textbf{\texttt{Group\_4\_Submission\_Info.txt}} packaged alongside this PDF report and the full source-code archive.
+In accordance with course submission guidelines, all external project URLs (GitHub repository, Overleaf source, Figma mockups, Video Demo link), local/containerized demo endpoints, and pre-seeded demo credentials are maintained cleanly in the accompanying plain-text file \textbf{\texttt{Group\_4\_Submission\_Info.txt}} packaged alongside this PDF report and the full source-code archive while the direct clickable demonstration video link and quick execution commands are also embedded in the Project Demonstration Video \& Quick Execution Guide section immediately preceding the References.
 
 \subsection{Live Demonstration Walkthrough and Engineering Lessons Learned}
 Table~\ref{tab:t5_demo_walkthrough} structures the concise 10-minute live presentation covering all end-to-end user journeys, fault recovery, administrative controls, automated tests, and Track~6a observability.

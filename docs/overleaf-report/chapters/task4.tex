@@ -28,7 +28,7 @@ The repository is organized into strictly encapsulated backend domain modules an
 \hline
 \textbf{Repository Path} & \textbf{Use Cases} & \textbf{Implemented Responsibility} \\
 \hline
-\texttt{backend/auth/} & UC1 & User registration, \texttt{bcryptjs} (12 rounds) password hashing, JWT issuance, \texttt{authenticate} and \texttt{requireRole} RBAC middlewares. \\
+\texttt{backend/auth/} & UC1 & User registration, \texttt{bcryptjs} (12 rounds) password hashing, JWT issuance, \texttt{verifyToken} and \texttt{requireRole} RBAC middlewares. \\
 \hline
 \texttt{backend/catalog/} & UC2, UC3, UC8 & Public search, multi-facet filtering (\texttt{category}, \texttt{brand}, \texttt{inStock}, \texttt{connection}, \texttt{minPrice}, \texttt{maxPrice}), and Admin SKU/stock management. \\
 \hline
@@ -75,14 +75,14 @@ Two tightly integrated business workflows operate end-to-end across the implemen
 \subsection{MongoDB Persistence, Decimal Precision, and Concurrency Guards}
 All six Sprint~1 core transactional collections (\path{users}, \path{products}, \path{variants}, \path{carts}, \path{orders}, and \path{payment_transactions})---extended in Sprint~2 with \path{coupons}, \path{reviews}, and \path{support_tickets}---are persisted in MongoDB via Mongoose~9 ODM schemas. Monetary fields use BSON \texttt{Decimal128} to eliminate IEEE-754 floating-point rounding errors.
 
-To prevent overselling when multiple requests target the same SKU simultaneously, inventory reservation in \path{checkoutService.js} and stock adjustments in \path{catalogRoutes.js} execute conditional atomic MongoDB updates rather than unsafe read-modify-write loops: each variant deduction verifies both non-archived status and sufficient remaining stock in a single atomic operation, and if any item in a multi-item order fails or payment is declined, the service immediately executes a compensating increment to restore all previously reserved quantities.
+To prevent overselling when multiple requests target the same SKU simultaneously, inventory reservation in \texttt{checkoutService.js} and stock adjustments in \texttt{catalogRoutes.js} execute conditional atomic MongoDB updates rather than unsafe read-modify-write loops: each variant deduction verifies both non-archived status and sufficient remaining stock in a single atomic operation, and if any item in a multi-item order fails or payment is declined, the service immediately executes a compensating increment to restore all previously reserved quantities.
 
 Similarly, order cancellation in \texttt{orderRepository.js} uses an atomic state transition guard (\texttt{findOneAndUpdate(\{ \_id: orderId, status: 'PENDING' \}, \{ \$set: \{ status: 'CANCELLED' \} \})}) so concurrent cancellation requests from customer and admin sessions can transition the order and restore variant stock \textbf{at most once}.
 
 \subsection{Zero-Configuration Database Resolver and 70-Product Studio Dataset}
-To ensure deterministic execution across developer workstations with or without Docker Desktop running, \path{backend/db.js} connects first to the configured \path{MONGO_URI} (\path{mongodb://127.0.0.1:27017/ecommerce}) and automatically falls back to a local persistent WiredTiger \path{MongoMemoryServer} instance if port~27017 is unreachable.
+To ensure deterministic execution across developer workstations with or without Docker Desktop running, \texttt{backend/db.js} connects first to the configured \texttt{MONGO\_URI} (\texttt{mongodb://127.0.0.1:27017/\allowbreak ecommerce}) and automatically falls back to a local persistent WiredTiger \texttt{MongoMemoryServer} instance if port~27017 is unreachable.
 
-On startup (or via \texttt{npm run seed}), \path{backend/migrations/seed.js} populates a realistic retail catalog defined in \path{catalogData.js} comprising \textbf{70 active products} (10 products per category across 7 categories), \textbf{135 active SKU variants}, \textbf{273 local studio product images} (plus 3 hero banners = \textbf{276 media assets} migrated to the shop-owned \path{frontend/public/cdn/} directory in Sprint~2), 3 demo accounts, an active shopping cart, and 3 sample orders (Table~\ref{tab:seed_catalog}).
+On startup (or via \texttt{npm run seed}), \texttt{backend/migrations/seed.js} populates a realistic retail catalog defined in \texttt{catalogData.js} comprising \textbf{70 active products} (10 products per category across 7 categories), \textbf{135 active SKU variants}, \textbf{273 local studio product images} (plus 3 hero banners = \textbf{276 media assets} migrated to the shop-owned \texttt{frontend/public/cdn/} directory in Sprint~2), 3 demo accounts, an active shopping cart, and 3 sample orders (Table~\ref{tab:seed_catalog}).
 
 \begin{table}[H]
 \centering
@@ -119,8 +119,8 @@ On startup (or via \texttt{npm run seed}), \path{backend/migrations/seed.js} pop
 All frontend-to-backend communication traverses the versioned RESTful interface \texttt{/api/v1/*} proxied by Vite (\texttt{frontend/vite.config.js}) in development and Nginx in containerized deployment:
 \begin{itemize}
     \item \textbf{Public Discovery Interfaces:} \texttt{GET /api/v1/products}, \texttt{GET /api/v1/products/:id}, \texttt{GET /api/v1/categories}, and \texttt{GET /api/v1/brands} power live AJAX search suggestions, multi-select brand facets, price/stock filtering, and product detail views without requiring authentication.
-    \item \textbf{Authenticated Customer Interfaces:} Protected by \texttt{verifyToken} middleware (\path{backend/auth/middlewares/authMiddleware.js}), \path{/api/v1/cart}, \path{/api/v1/checkout}, and \path{/api/v1/orders} bind every operation strictly to \path{req.user.id} extracted from the verified JWT bearer token, preventing horizontal privilege escalation across customer accounts.
-    \item \textbf{Role-Guarded Administrative Interfaces:} Protected by both \texttt{verifyToken} and \path{requireRole('SELLER_ADMIN')} (and \path{backend/common/requireAdmin.js}), administrative catalog, coupon, review moderation, support, and order fulfillment routes enforce HTTP 401 for unauthenticated requests and HTTP 403 (\texttt{FORBIDDEN}) for non-admin tokens.
+    \item \textbf{Authenticated Customer Interfaces:} Protected by \texttt{verifyToken} middleware (\texttt{backend/auth/middlewares/\allowbreak authMiddleware.js}), \texttt{/api/v1/cart}, \texttt{/api/v1/checkout}, and \texttt{/api/v1/orders} bind every operation strictly to \texttt{req.user.id} extracted from the verified JWT bearer token, preventing horizontal privilege escalation across customer accounts.
+    \item \textbf{Role-Guarded Administrative Interfaces:} Protected by both \texttt{verifyToken} and \texttt{requireRole('SELLER\_ADMIN')} (and \texttt{backend/common/\allowbreak requireAdmin.js}), administrative catalog, coupon, review moderation, support, and order fulfillment routes enforce HTTP 401 for unauthenticated requests and HTTP 403 (\texttt{FORBIDDEN}) for non-admin tokens.
 \end{itemize}
 
 % -------------------------------------------------------------

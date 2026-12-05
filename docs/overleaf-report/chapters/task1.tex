@@ -466,7 +466,7 @@ The order entity traverses a strictly guarded finite state machine to prevent il
 
 The state machine enforces four essential domain invariants:
 \begin{enumerate}
-    \item Online orders (\texttt{MOCK\_GATEWAY}) are committed exclusively upon verified payment clearance (\texttt{PaymentStatus == SUCCESS}) in the initial \texttt{PENDING} state, whereas Cash on Delivery (\texttt{COD}) orders start in \texttt{PENDING} with payment status \texttt{PENDING} (collected upon delivery). A failed online payment creates no order record.
+    \item Online orders (\texttt{MOCK\_GATEWAY}) are committed exclusively upon verified payment clearance (\texttt{PaymentStatus == SUCCESS}) in the initial \texttt{PENDING} state, whereas Cash on Delivery (\texttt{COD}) orders start in \texttt{PENDING} with payment status \texttt{PENDING} (collected upon delivery). A failed online payment leaves no active order record.
     \item Forward status progression follows the unidirectional 5-step sequence: $\texttt{PENDING} \rightarrow \texttt{CONFIRMED} \rightarrow \texttt{SHIPPED} \rightarrow \texttt{DELIVERED} \rightarrow \texttt{COMPLETED}$. Reverting status backward is rejected with HTTP 409 Conflict (\texttt{INVALID\_STATUS\_TRANSITION}).
     \item Self-cancellation is permitted while the order resides in \texttt{PENDING}; once in transit or delivered, customers may submit a rejection/return request (\texttt{RETURN\_REQUESTED}), and inventory plus coupon usage are restored atomically once the warehouse confirms goods returned (\texttt{RETURNED}).
     \item \texttt{COMPLETED}, \texttt{CANCELLED}, and \texttt{RETURNED} represent terminal states. Transitioning out of a terminal state is strictly prohibited.

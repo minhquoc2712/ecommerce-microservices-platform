@@ -3,7 +3,7 @@
 \section{Data Design and Persistent Storage Modeling}
 
 \subsection{Data Requirements Specification}
-The persistent storage layer of \textit{ecomut} is designed to manage six core operational entities:
+The persistent storage layer of \textit{ecomut} is designed around six core Sprint~1 transactional entities (extended in Sprint~2 with promo coupons, verified reviews, and support tickets as summarized in Table~\ref{tab:collections}):
 \begin{enumerate}
     \item \textbf{User Account:} Stores customer and administrative credentials, identifying users uniquely by email address, storing salted password hashes, and recording authorization roles (\texttt{CUSTOMER} vs \texttt{SELLER\_ADMIN}).
     \item \textbf{Product Catalog:} Represents base retail merchandise with brand metadata, searchable titles, technical specifications, categorization tags, and studio gallery image paths. Products support soft-archival (\texttt{isArchived}) to maintain historical referential integrity.
@@ -42,12 +42,12 @@ To guarantee domain consistency and data integrity under concurrent operation, t
 \end{enumerate}
 
 \subsection{Physical MongoDB Collection Schema and Mapping}
-Figure~\ref{fig:mongodb_schema} illustrates the physical schema implementation across all six MongoDB collections, specifying document schemas, embedded arrays, primary/foreign key mappings, and index structures.
+Figure~\ref{fig:mongodb_schema} illustrates the physical schema implementation across the six core Sprint~1 MongoDB collections, specifying document schemas, embedded arrays, primary/foreign key mappings, and index structures (extended to nine collections with \texttt{coupons}, \texttt{reviews}, and \texttt{support\_tickets} in Table~\ref{tab:collections}).
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/diagrams/fig3_2_mongodb_schema.png}
-    \caption{Physical MongoDB Collection and Reference Schema Diagram}
+    \caption{Physical MongoDB Collection and Reference Schema Diagram (Sprint~1 Core Collections)}
     \label{fig:mongodb_schema}
 \end{figure}
 
@@ -198,7 +198,7 @@ Table~\ref{tab:api_endpoints} catalogs the representative core REST API endpoint
 \hline
 \endlastfoot
 
-\multicolumn{5}{|l|}{\textbf{Module 1: Authentication and Session Management}} \\
+\multicolumn{5}{|l|}{\textbf{Module 1: Authentication and Session Management}} \\*
 \hline
 \texttt{POST} & \texttt{/api/v1/auth/register} & UC1 & Public & \texttt{users}: Validate email uniqueness, hash password, insert customer document. \\
 \hline
@@ -209,7 +209,7 @@ Table~\ref{tab:api_endpoints} catalogs the representative core REST API endpoint
 \texttt{GET}  & \texttt{/api/v1/auth/me} & UC1 & Protected & \texttt{users}: Return current authenticated profile and role claims. \\
 \hline
 
-\multicolumn{5}{|l|}{\textbf{Module 2: Customer Product Catalog \& Facets}} \\
+\multicolumn{5}{|l|}{\textbf{Module 2: Customer Product Catalog \& Facets}} \\*
 \hline
 \texttt{GET}  & \texttt{/api/v1/products} & UC2 & Public & \texttt{products}, \texttt{variants}: Paginated search, category, brand, stock, and price filters. \\
 \hline
@@ -220,7 +220,7 @@ Table~\ref{tab:api_endpoints} catalogs the representative core REST API endpoint
 \texttt{GET}  & \texttt{/api/v1/brands} & UC2 & Public & \texttt{products}: Distinct brand facets with active item counts. \\
 \hline
 
-\multicolumn{5}{|l|}{\textbf{Module 3: Shopping Cart Operations}} \\
+\multicolumn{5}{|l|}{\textbf{Module 3: Shopping Cart Operations}} \\*
 \hline
 \texttt{GET}  & \texttt{/api/v1/cart} & UC4 & Customer & \texttt{carts}: Retrieve user's cart; dynamically calculate live subtotal and stock caps. \\
 \hline
@@ -231,14 +231,14 @@ Table~\ref{tab:api_endpoints} catalogs the representative core REST API endpoint
 \texttt{DELETE}& \texttt{/api/v1/cart/items/}\newline\texttt{\{variantId\}} & UC4 & Customer & \texttt{carts}: Remove specific variant item from active cart. \\
 \hline
 
-\multicolumn{5}{|l|}{\textbf{Module 4: Checkout and Payment Simulation}} \\
+\multicolumn{5}{|l|}{\textbf{Module 4: Checkout and Payment Simulation}} \\*
 \hline
 \texttt{POST} & \texttt{/api/v1/checkout} & UC5 & Customer & \texttt{orders}, \texttt{variants}, \texttt{carts}, \texttt{payment\_transactions}: Atomic stock reserve, coupon check, charge, and order commit. \\
 \hline
 \texttt{POST} & \texttt{/api/v1/payment/}\newline\texttt{confirm} & UC10 & Protected & \texttt{payment\_transactions}: Idempotent simulated payment gateway confirmation endpoint. \\
 \hline
 
-\multicolumn{5}{|l|}{\textbf{Module 5: Customer Order Management}} \\
+\multicolumn{5}{|l|}{\textbf{Module 5: Customer Order Management}} \\*
 \hline
 \texttt{GET}  & \texttt{/api/v1/orders} & UC6 & Customer & \texttt{orders}: List authenticated customer's historical orders with thumbnail previews. \\
 \hline
@@ -247,7 +247,7 @@ Table~\ref{tab:api_endpoints} catalogs the representative core REST API endpoint
 \texttt{POST} & \texttt{/api/v1/orders/}\newline\texttt{\{orderId\}/cancel} & UC6,\newline UC11 & Customer & \texttt{orders}, \texttt{variants}: Self-service cancellation if \texttt{PENDING} + atomic restock. \\
 \hline
 
-\multicolumn{5}{|l|}{\textbf{Module 6: Seller / Admin Catalog Management}} \\
+\multicolumn{5}{|l|}{\textbf{Module 6: Seller / Admin Catalog Management}} \\*
 \hline
 \texttt{GET}  & \texttt{/api/v1/admin/products} & UC8 & Admin & \texttt{products}, \texttt{variants}: List all products including archived and SKU counts. \\
 \hline
@@ -266,7 +266,7 @@ Table~\ref{tab:api_endpoints} catalogs the representative core REST API endpoint
 \texttt{PATCH}& \texttt{/api/v1/products/}\newline\texttt{\{id\}/variants/\{vId\}/stock} & UC8 & Admin & \texttt{variants}: Set or adjust physical stock atomically via \texttt{stock} or \texttt{adjustment} ($\ge 0$). \\
 \hline
 
-\multicolumn{5}{|l|}{\textbf{Module 7: Seller / Admin Order Fulfillment}} \\
+\multicolumn{5}{|l|}{\textbf{Module 7: Seller / Admin Order Fulfillment}} \\*
 \hline
 \texttt{GET}  & \texttt{/api/v1/admin/orders} & UC9 & Admin & \texttt{orders}: Filter and paginate all customer orders with payment status. \\
 \hline
@@ -277,11 +277,11 @@ Table~\ref{tab:api_endpoints} catalogs the representative core REST API endpoint
 \texttt{POST} & \texttt{/api/v1/admin/orders/}\newline\texttt{\{orderId\}/cancel} & UC9,\newline UC11 & Admin & \texttt{orders}, \texttt{variants}: Administrative cancel if \texttt{PENDING} + single-shot restock. \\
 \hline
 
-\multicolumn{5}{|l|}{\textbf{Module 8: Coupons, Reviews, Support \& System Observability}} \\
+\multicolumn{5}{|l|}{\textbf{Module 8: Coupons, Reviews, Support \& System Observability}} \\*
 \hline
 \texttt{POST} & \texttt{/api/v1/coupons/validate} & UC5 & Customer & \texttt{coupons}: Validate promo code eligibility and calculate discount preview. \\
 \hline
-\texttt{POST} & \texttt{/api/v1/orders/\{id\}/reviews} & UC7 & Customer & \texttt{reviews}, \texttt{products}: Submit verified product rating/photos and refresh rating average. \\
+\texttt{POST} & \texttt{/api/v1/orders/}\newline\texttt{\{id\}/reviews} & UC7 & Customer & \texttt{reviews}, \texttt{products}: Submit verified product rating/photos and refresh rating average. \\
 \hline
 \texttt{GET}  & \texttt{/health} \newline \texttt{/api/v1/health} & -- & Public & Operational health probe returning DB status, uptime, version, and heap/RSS memory. \\
 \hline

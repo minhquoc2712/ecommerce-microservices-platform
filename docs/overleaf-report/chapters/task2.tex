@@ -319,23 +319,23 @@ Figure~\ref{fig:seq_admin_catalog} shows the administrative catalog workflow, de
 \end{figure}
 
 \subsection{Admin Order Fulfillment and Stock Recovery (UC9, UC11)}
-Figure~\ref{fig:seq_admin_orders} models administrative order fulfillment across the 5-step delivery lifecycle (\texttt{PENDING} $\rightarrow$ \texttt{CONFIRMED} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED} $\rightarrow$ \texttt{COMPLETED}), return confirmation (\texttt{RETURN\_REQUESTED} $\rightarrow$ \texttt{RETURNED}), and administrative cancellation with atomic variant and coupon restocking.
+Figure~\ref{fig:seq_admin_orders} models the Sprint~1 MVP administrative fulfillment transition (\texttt{PENDING} $\rightarrow$ \texttt{SHIPPED}) and administrative cancellation with atomic variant restocking; in Sprint~2 (Section~\ref{sec:t5_refinements}, Figure~\ref{fig:t5_state_rollback}), this guarded transition pattern is extended to the full 5-step delivery lifecycle (\texttt{PENDING} $\rightarrow$ \texttt{CONFIRMED} $\rightarrow$ \texttt{SHIPPED} $\rightarrow$ \texttt{DELIVERED} $\rightarrow$ \texttt{COMPLETED}) and return confirmation (\texttt{RETURN\_REQUESTED} $\rightarrow$ \texttt{RETURNED}) with coupon restoration.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth]{figures/diagrams/fig2_10_sequence_admin_orders.png}
-    \caption{UML Sequence Diagram for Admin Order Fulfillment and Restocking (UC9, UC11)}
+    \caption{UML Sequence Diagram for Admin Order Fulfillment and Restocking (Sprint~1 MVP Baseline; Extended in Sprint~2)}
     \label{fig:seq_admin_orders}
 \end{figure}
 
 % -------------------------------------------------------------
 \section{Implementation-Oriented Domain Class Modeling}
-Figure~\ref{fig:class_diagram} presents the comprehensive UML Class Diagram for the \textit{ecomut} platform, modeling architectural layers, boundary controllers, domain services, interface abstractions, entity documents, and embedded value objects.
+Figure~\ref{fig:class_diagram} presents the Sprint~1 core UML Class Diagram for the \textit{ecomut} platform, modeling architectural layers, boundary controllers, domain services, interface abstractions, entity documents, and embedded value objects (extended in Sprint~2 with coupon, review, support, and 5-step delivery/return modules summarized in Table~\ref{tab:collections} and Section~\ref{sec:t5_refinements}).
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.98\textwidth]{figures/diagrams/fig2_11_class_diagram.png}
-    \caption{Implementation-Oriented UML Class Diagram of the \textit{ecomut} Monolith}
+    \caption{Implementation-Oriented UML Class Diagram of the \textit{ecomut} Monolith (Sprint~1 Core Entities)}
     \label{fig:class_diagram}
 \end{figure}
 

@@ -20,9 +20,9 @@ Completed    : Tasks 1 - 5 & Advanced Track 6a (Cloud-Native Deployment & DevOps
 
 3. PROJECT LINKS & VIDEO DEMO
 ------------------------------------------------------------------------------
-- Video Demo (YouTube / Google Drive): [PASTE YOUR PUBLIC VIDEO DEMO LINK HERE]
+- Video Demo (YouTube / Google Drive): https://drive.google.com/drive/folders/1u5SrO8C2sRt9RydgdqzaxsppDPzfilzP?usp=sharing
 - GitHub Repository                  : https://github.com/minhquoc2712/ecommerce-microservices-platform
-- Overleaf LaTeX Project             : https://www.overleaf.com/project/6adf00f998e1731c214fd698
+- Overleaf LaTeX Project             : import the report from docs/ecomut-overleaf-project.zip in Overleaf.
 - Figma UI Wireframes & Mockups      : https://www.figma.com/design/0sIibK9XVmEfTnrpyXuqkn?node-id=4-2
 
 4. QUICK RUN INSTRUCTIONS (LOCAL DEMO)

@@ -33,11 +33,8 @@ A full-stack **Layered Modular Monolith** e-commerce platform built for **CO3103
 Works identically on **Windows (PowerShell / CMD / Git Bash)**, **macOS**, and **Linux**:
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/minhquoc2712/ecommerce-microservices-platform.git
-cd ecommerce-microservices-platform
 
-# 2. Install backend + frontend dependencies & start both servers
+# Install backend + frontend dependencies & start both servers
 npm run install:all
 npm run dev
 ```
@@ -51,7 +48,7 @@ Once started, open in your browser:
 - **Seller / Admin Portal:** `http://localhost:5173/#/admin` (or click the **`Seller Portal`** button in the top navigation bar)
 - **Backend Health Check:** `http://localhost:5000/health`
 
-Trên thanh đầu trang, chọn **VN / EN** để đổi ngôn ngữ hoặc biểu tượng mặt trăng/mặt trời để đổi giao diện. ecomut lưu hai lựa chọn trên trình duyệt. Có thể tìm theo tên mẫu, thương hiệu hoặc danh mục tiếng Việt như “bàn phím”. Mục bán chạy xếp sản phẩm theo tổng số lượng đã giao thành công. Địa chỉ và bản đồ cơ sở Lý Thường Kiệt của trường nằm ở cuối trang.
+In the top header, click **VN / EN** to switch languages or the moon/sun icon to toggle Dark/Light mode (both preferences are persisted in browser storage). Search supports model names, brands, and Vietnamese category keywords such as `"bàn phím"`. The **Best Sellers** section ranks products by total delivered quantity, and the HCMUT Lý Thường Kiệt campus address and interactive map appear in the footer.
 
 ---
 
@@ -86,7 +83,7 @@ cp .env.example .env   # first time only: sets JWT_SECRET for the containers
 docker compose up --build -d
 ```
 
-This builds and starts three containers (`ecommerce-mongo`, `ecommerce-backend`, and `ecommerce-frontend` with Nginx reverse proxy) with zero manual `.env` setup required:
+This builds and starts three containers (`ecommerce-mongo`, `ecommerce-backend`, and `ecommerce-frontend` with Nginx reverse proxy) and automatically seeds the demo catalog on first startup:
 - **Customer Storefront (Nginx + SPA):** `http://localhost:3000`
 - **Seller / Admin Portal:** `http://localhost:3000/#/admin`
 - **Backend API Direct:** `http://localhost:5000/health`
@@ -135,18 +132,17 @@ All demo accounts are automatically seeded on startup with password **`Password1
 
 ---
 
-## Demo luồng mua hàng và giao hàng
+## End-to-End Purchase & Fulfillment Walkthrough
 
-1. Chạy `npm run dev` từ thư mục chứa tệp này. Mở `http://localhost:5173` cho khách và `http://localhost:5173/#/admin` trong cửa sổ riêng cho quản trị viên. Dùng hai tài khoản demo trong bảng phía trên.
-2. Khách chọn sản phẩm, thêm vào giỏ, rồi mở Checkout. Bấm **Choose a voucher** để xem điều kiện và chọn mã. Mã demo `WELCOME10` giảm 10%. Chọn **Cash on Delivery** và lưu mã đơn trên màn hình xác nhận.
-3. Trong **Orders**, quản trị viên nhập mã đơn, bấm **Find order**, mở đơn rồi bấm **Accept order**. Chọn **Ship order**, nhập đơn vị vận chuyển và mã vận đơn, sau đó xác nhận bàn giao.
-4. Khách mở **My Orders**, tra mã đơn hoặc mã vận đơn. **Refresh tracking** cập nhật trạng thái, thời gian và ghi chú. Các mốc vận chuyển do quản trị viên nhập thủ công.
-5. Khi giao thành công, quản trị viên bấm **Mark delivered & COD collected**. Để demo từ chối nhận, dùng một đơn đang vận chuyển khác. Khách bấm **Refuse delivery** và nhập lý do. Khi hàng về kho, quản trị viên bấm **Reload** rồi **Confirm parcel returned to stock**. Hệ thống hoàn tồn kho và lượt dùng mã giảm giá. Khách cũng có thể hủy đơn đang chờ cửa hàng xác nhận.
+1. Run `npm run dev` from the repository root. Open `http://localhost:5173` as a customer and `http://localhost:5173/#/admin` in a separate window/tab as an administrator using the demo accounts in the table above.
+2. As the customer, browse products, add items to the cart, and open **Checkout**. Click **Choose a voucher** to inspect eligibility and select a promo code (`WELCOME10` applies a 10% discount). Choose **Cash on Delivery** (or Online Mock Payment) and note the Order ID on the confirmation screen.
+3. In the Admin **Orders** tab, search by Order ID (**Find order**), open the order, and click **Accept order**. Click **Ship order**, enter the carrier and tracking code, and confirm handoff to transition the order to `SHIPPED`.
+4. As the customer, open **My Orders** and look up the order by Order ID or tracking code. Click **Refresh tracking** to view updated status history, timestamps, and carrier notes.
+5. Once delivered, the admin clicks **Mark delivered & COD collected**. To test delivery refusal on another `SHIPPED` order, the customer clicks **Refuse delivery** and submits a reason; when the parcel returns to the warehouse, the admin clicks **Reload** and **Confirm parcel returned to stock** to atomically restore inventory and release coupon usage. Customers can also self-cancel orders still in `PENDING` status.
+6. After **Delivered**, the customer can either request a return or click **Confirm receipt**, rate the delivery, and optionally upload private delivery-proof photos. Once the order is **Completed**, click **Write a review** under a purchased item to submit a star rating and optional public review photos (limited to one verified review per product per order).
+7. Reopen the product detail page to inspect the updated average rating, star filter, and review photos. In **Reviews & returns**, the admin can reply to reviews and use **Record refund** to log simulated refunds on cancelled or returned paid orders.
 
-6. Sau bước **Delivered**, khách có thể yêu cầu trả hàng hoặc bấm **Confirm receipt**, chấm điểm giao hàng và thêm ảnh xác nhận riêng tư. Khi đơn **Completed**, bấm **Write a review** dưới tên sản phẩm, chọn sao và thêm ảnh công khai nếu muốn. Mỗi sản phẩm trong đơn chỉ được đánh giá một lần.
-7. Mở lại trang sản phẩm để kiểm tra điểm trung bình, bộ lọc sao và ảnh. Admin vào **Reviews & returns** để phản hồi. Với đơn đã thu tiền bị hủy hoặc đã hoàn hàng, admin có thể dùng **Record refund** để ghi nhận hoàn tiền mô phỏng.
-
-Ảnh catalog và banner nằm trong `frontend/public/cdn`. Ảnh tải lên qua giao diện được chuyển sang WebP và lưu trong MongoDB, nên bản sao lưu DB bao gồm ảnh mới. Ảnh bàn giao chỉ hiển thị cho chủ đơn và quản trị viên. Bản tiếng Việt dùng tỷ giá demo cố định 25.000 ₫/USD, còn dữ liệu đơn và thanh toán được lưu bằng USD.
+Catalog and banner assets live in `frontend/public/cdn`. User-uploaded images are converted to WebP and stored in MongoDB so database backups automatically include uploaded media. Delivery-proof photos are restricted to the order owner and administrators. Vietnamese mode formats prices with a fixed demo rate of `25,000 ₫/USD`, while all persisted order and payment records are stored in USD (`Decimal128`).
 
 ## Automated testing
 
@@ -165,7 +161,7 @@ npm run build
 
 ## System Architecture
 
-The platform implements a **Layered Modular Monolith** (`docs/architecture-decision.md`), isolating domain modules cleanly inside one deployable Node.js + Express 5 runtime backed by MongoDB:
+The platform implements a **Layered Modular Monolith** (`docs/task3/architecture-decision.md`), isolating domain modules cleanly inside one deployable Node.js + Express 5 runtime backed by MongoDB:
 
 ```text
         ┌───────────────────────────────────────────────────────┐
@@ -177,8 +173,8 @@ The platform implements a **Layered Modular Monolith** (`docs/architecture-decis
         │           Express 5 Modular Monolith (Port 5000)      │
         │     routes  →  controllers  →  services  →  models    │
         │                                                       │
-        │  auth │ catalog │ cart │ checkout │ inventory         │
-        │  orders (customer) │ orders-admin │ payment           │
+        │  auth │ catalog │ cart │ coupons │ checkout │ payment │
+        │  inventory │ orders │ orders-admin │ reviews │ support│
         └──────────────────┬─────────────────────────┬──────────┘
                            │                         │
                 ┌──────────▼──────────┐   ┌──────────▼──────────┐
@@ -229,10 +225,14 @@ The unified API specification is in `docs/api/openapi-final.yaml`.
 │   ├── catalog/                 # Public & Admin product/variant controllers & services
 │   ├── cart/                    # Live stock-capped shopping cart module
 │   ├── checkout/                # Atomic stock reservation, payment & rollback orchestration
+│   ├── common/                  # Shared media upload (WebP) & utility helpers
+│   ├── coupons/                 # Promo code validation, redemption & release logic
 │   ├── inventory/               # Conditional stock decrement & restock helpers
-│   ├── orders/                  # Customer order history, detail & self-service cancel
-│   ├── orders-admin/            # Seller/Admin order listing, status progression & cancel
+│   ├── orders/                  # Customer order history, tracking, cancel & return flows
+│   ├── orders-admin/            # Seller/Admin order listing, 5-step progression, cancel & refunds
 │   ├── payment/                 # Idempotent simulated payment gateway service
+│   ├── reviews/                 # Verified purchase reviews & admin replies
+│   ├── support/                 # Customer support ticket endpoints
 │   ├── migrations/              # catalogData.js (70 products) & seed.js
 │   ├── tests/unit/              # Domain, coupon and system scenario tests
 │   ├── db.js                    # Zero-config MongoDB resolver (Docker -> Embedded fallback)
@@ -241,12 +241,16 @@ The unified API specification is in `docs/api/openapi-final.yaml`.
 ├── frontend/                    # React 19 + Vite 8 + Tailwind CSS v4 SPA
 │   ├── src/                     # Customer Storefront (JSX)
 │   ├── admin/                   # Seller/Admin Portal (Strict TypeScript TSX + System Health)
-│   ├── public/cdn/products/  # 273 local studio product photos across 7 categories
+│   ├── public/cdn/products/     # 273 local studio product photos across 7 categories
 │   ├── nginx.conf               # SPA + /api/v1 reverse proxy config for Docker
 │   └── Dockerfile               # Multi-stage Node build -> Nginx Alpine image
-├── tests/unit/                  # 18 HTTP + MongoDB persistence integration tests
-├── scripts/                     # dev-all.js + backup-db.{js,sh,ps1} & restore-db.{sh,ps1}
+├── tests/
+│   ├── unit/                    # 25 HTTP + MongoDB persistence integration tests
+│   ├── security/                # Role-based authorization & ownership tests
+│   └── ops/                     # Health check, error handling & structured logging tests
+├── scripts/                     # dev-all.js, mongo-tools.js, backup-db.{js,sh,ps1}, restore-db.{js,sh,ps1}
 ├── docs/
+│   ├── api/openapi-final.yaml   # Unified OpenAPI 3.0.3 specification (all REST endpoints)
 │   ├── DEPLOYMENT-RUN-GUIDE.md  # Task 5.3 & Track 6a deployment, DR & observability runbook
 │   ├── DESIGN-PROOF-INDEX.md    # Complete 1-to-1 map of all report figures to editable sources
 │   ├── diagrams/                # all-21-report-diagrams.drawio (22 tabs) + academic/*.drawio
@@ -254,11 +258,12 @@ The unified API specification is in `docs/api/openapi-final.yaml`.
 │   ├── wireframes/              # 13 editable Figma wireframe SVGs + .fig + Draw.io workbook
 │   ├── overleaf-report/         # Full LaTeX report source (Tasks 1–5 + Track 6a)
 │   ├── ecomut-overleaf-project.zip # Ready-to-upload Overleaf project archive
-│   └── task3/                   # OpenAPI 3.0 YAML specifications
+│   └── task3/                   # architecture-decision.md & earlier OpenAPI drafts
+├── runbook.md                   # Concise operational runbook (startup, health, backup/restore)
 ├── docker-compose.yml           # 1-command MongoDB 7 + Backend + Frontend dev stack
 ├── docker-compose.prod.yml      # Production Docker Compose (resource limits, JSON logs, DR mounts)
 ├── render.yaml                  # Cloud PaaS Blueprint (Render + MongoDB Atlas, Track 6a)
-├── package.json                 # Root convenience scripts (install:all, dev, test, backup, docker:prod)
+├── package.json                 # Root convenience scripts (install:all, dev, test:all, backup, docker:prod)
 └── .github/workflows/ci.yml     # Automated GitHub Actions CI/CD pipeline (Track 6a)
 ```
 
