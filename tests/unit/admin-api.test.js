@@ -773,6 +773,23 @@ test("Refusing a discounted COD shipment defers restock until receipt and safely
   assert.equal(await PaymentTransaction.countDocuments({ orderId: id }), 0);
 });
 
+test("A customer can report a delivered parcel as not received and the admin sees it", async () => {
+  const product = (await sendRequest("POST", "/products", buildProductData())).body;
+  const order = await createOrderInDatabase({ variantId: product.variants[0].id, status: "DELIVERED" });
+  const owner = jsonwebtoken.sign({ sub: String(order.userId), role: "CUSTOMER" }, process.env.JWT_SECRET);
+  const url = "/orders/" + order.id;
+  const reportResponse = await sendRequest("POST", url + "/report-not-received", { note: "Nothing at my door" }, owner);
+  assert.equal(reportResponse.status, 200);
+  const customerDetail = (await sendRequest("GET", url, undefined, owner)).body;
+  assert.equal(customerDetail.status, "DELIVERED");
+  assert.equal(customerDetail.notReceivedReport.note, "Nothing at my door");
+  const adminDetail = (await sendRequest("GET", "/admin/orders/" + order.id)).body;
+  assert.equal(adminDetail.notReceivedReport.note, "Nothing at my door");
+  const secondResponse = await sendRequest("POST", url + "/report-not-received", { note: "Again" }, owner);
+  assert.equal(secondResponse.status, 200);
+  assert.equal(secondResponse.body.note, "Nothing at my door");
+});
+
 test("Receipt photos stay with the order and only product stars affect the public rating", async () => {
   const product = (await sendRequest("POST", "/products", buildProductData())).body;
   const order = await createOrderInDatabase({ variantId: product.variants[0].id, status: "DELIVERED" });

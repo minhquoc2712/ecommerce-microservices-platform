@@ -150,6 +150,10 @@ const orderSchema = new mongoose.Schema(
       hasPhoto: Boolean,
       photo: { type: Buffer, select: false },
     },
+    notReceivedReport: {
+      reportedAt: Date,
+      note: String,
+    },
     refundedAt: Date,
     pendingEffect: { type: String, enum: ['RESTOCK', 'COLLECT_COD'], default: undefined },
     totalAmount: {

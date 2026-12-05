@@ -211,6 +211,12 @@ function OrderDetailCard(props: OrderDetailCardProps) {
         {formatDate(order.createdAt)}
       </p>
 
+      {order.notReceivedReport && (
+        <p className="adm-err">
+          {t('Customer reports the parcel has not arrived.')} {formatDate(order.notReceivedReport.reportedAt)}
+          {order.notReceivedReport.note ? ' — ' + order.notReceivedReport.note : ''}
+        </p>
+      )}
       {order.receipt?.deliveryRating && <p>{t('Delivery rating')} · {order.receipt.deliveryRating}/5</p>}
       {order.receipt?.hasPhoto && <button className="adm-btn" onClick={async () => {
         try { setProof(proof ? '' : (await sendRequest<{photo:string}>('GET', '/orders/' + orderId + '/receipt-photo')).photo) }

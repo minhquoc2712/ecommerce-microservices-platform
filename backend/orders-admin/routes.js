@@ -156,6 +156,10 @@ function formatOrderDetail(order, paymentStatus, customerEmail) {
 
   result.hasDeliveryPhoto = Boolean(order.hasDeliveryPhoto);
   result.receipt = order.receipt?.confirmedAt ? { hasPhoto: Boolean(order.receipt.hasPhoto), deliveryRating: order.receipt.deliveryRating || null } : null;
+  result.notReceivedReport = order.notReceivedReport?.reportedAt ? {
+    reportedAt: order.notReceivedReport.reportedAt,
+    note: order.notReceivedReport.note || '',
+  } : null;
   result.cancelReason = order.cancelReason || null;
   result.shipment = orderService.formatShipment(order.shipment);
   result.statusHistory = orderService.formatStatusHistory(order);

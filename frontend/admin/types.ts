@@ -159,6 +159,7 @@ export interface OrderSummary {
 export interface OrderDetail extends OrderSummary {
   hasDeliveryPhoto?: boolean
   receipt?: { hasPhoto?: boolean; deliveryRating?: number }
+  notReceivedReport?: { reportedAt: string; note?: string } | null
   deliveryInfo?: { name: string; phone: string; address: string }
   items: OrderItem[]
   cancelReason?: string | null

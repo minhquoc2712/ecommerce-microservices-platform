@@ -115,6 +115,9 @@ function _formatOrderDetail(order) {
     receipt: order.receipt?.confirmedAt ? {
       confirmedAt: order.receipt.confirmedAt, deliveryRating: order.receipt.deliveryRating || null, hasPhoto: Boolean(order.receipt.hasPhoto),
     } : null,
+    notReceivedReport: order.notReceivedReport?.reportedAt ? {
+      reportedAt: order.notReceivedReport.reportedAt, note: order.notReceivedReport.note || '',
+    } : null,
     paymentMethod: order.paymentMethod || 'MOCK_GATEWAY',
     items,
     cancelReason: order.cancelReason || null,
